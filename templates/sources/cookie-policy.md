@@ -60,3 +60,21 @@ Template: `templates/ro/cookie-policy.md`. Inventory entries covered: 051 Cookie
 7. **Cookie walls and "pay or OK"** are not addressed, because the template states that refusing does not block access. If a client uses a consent-or-pay model, this needs legal review (CJEU C-252/21 Meta v Bundeskartellamt; EDPB Opinion 08/2024).
 8. **ANSPDCP guidance on Legea 219/2026:** I found no ANSPDCP communiqué or guide on the new rules as of today. Check dataprotection.ro again before the 22.03.2027 deadline.
 9. **Category filtering:** the template expects the generator to set `consent.has_preferences`, `consent.has_statistics` and `consent.has_marketing` from `cookies[]`. Cookie `.category` values must match exactly: `necesare`, `preferințe` (with diacritics), `statistici`, `marketing`.
+
+## Reference drafts comparison
+
+Two private lawyer-drafted cookie policies (October–November 2026) were compared with this template. Ours was already stronger on the Legea 219/2026 banner rules (first-layer refusal, no pre-ticked boxes, withdrawal as easy as consent, proof of consent) and on third-party/joint-controller wording, so it was kept. Adopted, generalised and made conditional:
+
+- an explicit statement that closing the banner without a choice equals refusal and that only strictly necessary cookies are then set;
+- a retention period for the proof-of-consent log (`consent.proof_retention`, default: the 3-year general limitation period) and the log content (random ID, choice, banner version, page);
+- the reminder that choices are made separately per browser and per device, and that local storage persists until cleared;
+- a table of tools that work without cookies or device storage (`cookieless_tools[]`), with the commitment to ask for consent if that changes;
+- for platforms whose customers build or run their own sites on the service (`business.processor`): the policy does not cover customers' sites; each customer is responsible for its own cookies and consent;
+- for listing platforms (`business.marketplace`): partners cannot set cookies through the site, and partner sites have their own policies.
+
+Not adopted: site-specific cookie names, durations and a 365-day consent validity (ours keeps `consent.validity`, typically 6 months).
+
+## Further open points (from the comparison)
+
+10. **Retention of the consent log.** Legea 506/2004 art. 4 alin. (5^6) requires proof of consent but sets no period; 3 years (limitation period) or the 36 months seen in the reference drafts are both defensible. Confirm per client.
+11. **"Cookieless" tools.** Anti-bot challenges and fingerprint-like hashing may still fall within art. 5(3) ePrivacy under EDPB Guidelines 2/2023 if they make the browser compute or send information for tracking. Only list tools in `cookieless_tools[]` after a technical check.
