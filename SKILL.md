@@ -67,9 +67,9 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    (`name`, `purpose`, `country`, `provenance: observed:code`, `signals`). Entries with any
    other provenance (the user's) are never changed, and a vendor already listed under the
    same name is not added again; pre-filled entries are dropped when the vendor is no longer
-   detected. `--no-processors` skips this step. Show the list to the user: purposes are short
-   English phrases (translate them for the Romanian documents), a country ending in `?` is
-   unverified, and non-EEA countries mean a transfer to confirm. When the user corrects or
+   detected. `--no-processors` skips this step. Show the list to the user: `purpose` is already in
+   Romanian, as the documents print it (`purpose_en` is the English phrase, for your summary), a
+   country ending in `?` is unverified, and non-EEA countries mean a transfer to confirm. When the user corrects or
    confirms an entry, edit it in `legal/profile.yaml` and set its provenance to
    `user-provided` so later scans leave it alone.
 2b. **Crawl the website** (when there is a URL):
@@ -147,6 +147,9 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
      apply are removed.
    - `no_template`: applicable documents with no bundled template yet — say so; they get an
      assessment status only for now.
+   - With the vulnerability disclosure policy it also writes `legal/security.txt` (RFC 9116,
+     `companions` in the output): tell the user to publish it at `/.well-known/security.txt` and to
+     regenerate it before its `Expires` date.
    Derived values (`signals.*`, `consent.has_*`, `transfers.outside_eea`) are recomputed first,
    so a re-scan is reflected even without a new intake (user answers are never overwritten).
    `--only privacy-policy,cookie-policy` regenerates just those and keeps the others.
@@ -159,9 +162,11 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
 8. **Compliance report:** `uv run "$LEXORA/scripts/report.py"` → `legal/compliance-report.pdf`
    (all 222 entries grouped by status with reason, evidence, provenance and legal basis, then every
    unresolved `[DE COMPLETAT]` value per generated document with the question that resolves it,
-   applicable documents without a template, and entries awaiting verification).
+   applicable documents without a template, entries awaiting verification, and, under each generated
+   document, the points its template's research flagged for legal review).
 9. **Report.** List the PDFs written (full paths: each document, `all-documents.pdf`, the
-   compliance report), the documents flagged for legal review, the remaining `[DE COMPLETAT]` gaps
+   compliance report, and `security.txt` if written), the documents flagged for legal review (and
+   point the lawyer to the per-document legal-review points in the compliance report), the remaining `[DE COMPLETAT]` gaps
    per document (offer to ask the questions now, then `generate.py --only <those documents>` +
    `render.py`), and remind the user the documents are drafts for legal review.
    `legal/profile.yaml` holds their answers — suggest committing it so the next run doesn't ask again.

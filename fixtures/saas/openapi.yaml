@@ -1,0 +1,20 @@
+openapi: 3.1.0
+info:
+  title: Exemplu Docs API
+  version: "1.0"
+  description: API for business customers to upload documents and read AI summaries.
+paths:
+  /api/v1/documents:
+    get:
+      summary: List the workspace's documents
+      security: [{ apiKey: [] }]
+      responses:
+        "200": { description: OK }
+    post:
+      summary: Upload a document for summarisation
+      security: [{ apiKey: [] }]
+      responses:
+        "201": { description: Created }
+components:
+  securitySchemes:
+    apiKey: { type: apiKey, in: header, name: Authorization }

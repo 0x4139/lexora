@@ -1,0 +1,261 @@
+# Fixture profile: B2B SaaS (fictional company EXEMPLU SOFTWARE SRL, service "Exemplu Docs").
+#
+# A complete answer set, as the agent collects it: the codebase is scanned (fixtures/saas),
+# the company is looked up at ANAF (anaf.json, a recorded response), then every answer below is
+# stored with profile_set.py (provenance user-provided). After that the assessment has no open
+# questions and intake.py asks nothing (tests/test_templates.py checks both).
+#
+# Businesses only (no consumers), an online service sold by subscription (Stripe Billing), an
+# AI document assistant (Vercel AI SDK + OpenAI), a public API, Sentry, Postmark transactional
+# e-mail, hosting on Vercel. It stores its customers' documents and users, so it acts as a
+# processor for them (business.processor: DPA and ROPA in the processor role). No newsletter,
+# no analytics, no advertising; only strictly necessary cookies.
+
+codebase: fixtures/saas
+cui: 41234572
+
+# Fields the owner does not know or that do not apply (intake.py --skip): they stay unset.
+skip: [company.supervisory_authority, company.regulated_profession, security.encryption_url,
+       security.acknowledgments_url, security.bug_bounty_url, security.hiring_url, security.csaf_url,
+       service.report_url, "purposes[].legitimate_interest", service.digital_content_examples,
+       consent.manager, accounts.withdrawal_path, accessibility.help_url]
+
+answers:
+  # --- identity, website, contact
+  company.share_capital: "1.000 lei"
+  company.representative: "Radu Georgescu, administrator"
+  company.euid: "ROONRC.J2021000567125"
+  company.small_enterprise: true
+  site.url: "https://exemplu-docs.ro"
+  site.name: "Exemplu Docs"
+  contact.email: "contact@exemplu-docs.ro"
+  contact.phone: "+40 264 000 000"
+  contact.address: "Str. Memorandumului, nr. 28, et. 2, Cluj-Napoca, jud. Cluj, cod poștal 400114"
+  contact.privacy_email: "dpo@exemplu-docs.ro"
+  contact.complaints_email: "contact@exemplu-docs.ro"
+  contact.abuse_email: "abuz@exemplu-docs.ro"
+
+  # --- business model
+  business.b2c: false
+  business.b2b: true
+  business.b2b_prospecting: false
+  business.sells_goods: false
+  business.sells_used_goods: false
+  business.sells_digital: true
+  business.saas: true
+  business.subscriptions: true
+  business.marketplace: false
+  business.ai_features: true
+  business.children_users: false
+  business.processes_cnp: false
+  business.processor: true
+  business.processes_personal_data: true
+  business.personalised_ads: false
+  business.public_api: true
+  business.distributes_software: false
+  business.preorders: false
+  business.backorders: false
+  business.price_reductions: false
+  business.gift_cards: false
+  business.loyalty_programme: false
+  business.promotions: false
+  business.contests: false
+  business.referral_programme: false
+  business.affiliate_links: false
+  business.sponsored_content: false
+  business.influencer_campaigns: false
+  business.marketing_data_sharing: false
+  business.has_employees: true
+  business.recruitment: false
+  business.cctv: false
+  business.biometric: false
+  business.joint_controllers: false
+  business.legitimate_interest: true
+  business.high_risk_processing: false
+  business.age_restricted: false
+  business.dora_entity: false
+  business.telemedicine: false
+  business.investment_services: false
+  business.crypto: false
+  business.codes_of_conduct: []
+  accounts.social_login: "Google"
+  accounts.consumer_withdrawal: false
+
+  # --- the service
+  service.name: "Exemplu Docs"
+  service.description: "platformă online care stochează documentele companiilor și le rezumă cu ajutorul inteligenței artificiale"
+  service.min_age: 18
+  service.hosting_location: "Uniunea Europeană (Frankfurt, Germania)"
+  service.export_formats: "PDF, DOCX, JSON"
+  service.exportable_data: "documentele încărcate, rezumatele generate, comentariile și lista utilizatorilor spațiului de lucru"
+  service.export_exclusions: "jurnalele interne de securitate și datele de facturare ale Furnizorului"
+  service.data_extraction_days: 30
+  service.data_deletion_days: 60
+  service.availability_target: "99,5%"
+  service.status_page_url: "https://status.exemplu-docs.ro"
+  service.maintenance_window: "între orele 00:00 și 06:00, ora României"
+  service.support_channels: "e-mail la suport@exemplu-docs.ro și chat în aplicație"
+  service.support_hours: "luni-vineri, între orele 09:00 și 18:00"
+  service.beta_features: true
+  service.liability_cap_months: 12
+  service.free_plan: false
+  service.automated_moderation: false
+  service.usage_limits:
+    - resource: "documente procesate"
+      limit: "1.000 pe lună"
+    - resource: "apeluri API"
+      limit: "10.000 pe lună"
+
+  # --- subscriptions
+  subscription.plans:
+    - name: "Echipă"
+      price: "249 lei (TVA inclus)"
+      billing_period: "lunar"
+      description: "până la 10 utilizatori"
+    - name: "Companie"
+      price: "2.490 lei (TVA inclus)"
+      billing_period: "anual"
+      description: "utilizatori nelimitați și acces la API"
+  subscription.pricing_url: "https://exemplu-docs.ro/preturi"
+  subscription.trial_days: 14
+  subscription.trial_reminder_days: 3
+  subscription.annual_plans: true
+  subscription.renewal_reminder_days: 30
+  subscription.price_change_notice_days: 30
+  subscription.cancellation_path: "Setări › Facturare › Anulează abonamentul"
+  subscription.payment_grace_days: 7
+  subscription.prorated_refunds: false
+  payments.methods: ["card bancar online", "transfer bancar (pentru planurile anuale)"]
+
+  # --- guarantees, complaints
+  warranty.commercial: false
+  complaints.response_days: 15
+
+  # --- personal data
+  purposes:
+    - purpose: "crearea și administrarea conturilor de utilizator ale clienților"
+      legal_basis: "art. 6 alin. (1) lit. b) RGPD (executarea contractului)"
+      data_categories: "nume, e-mail de serviciu, funcție, companie"
+      data_subjects: "utilizatorii desemnați de clienți"
+    - purpose: "facturarea abonamentelor"
+      legal_basis: "art. 6 alin. (1) lit. c) RGPD (obligație legală)"
+      data_categories: "datele de facturare ale persoanei de contact a clientului"
+      data_subjects: "persoanele de contact ale clienților"
+    - purpose: "monitorizarea erorilor și securitatea Serviciului"
+      legal_basis: "art. 6 alin. (1) lit. f) RGPD (interes legitim)"
+      data_categories: "adresă IP, identificator de utilizator, jurnale tehnice"
+      data_subjects: "utilizatorii Serviciului"
+      legitimate_interest: "asigurarea funcționării sigure și fără erori a Serviciului"
+  retention:
+    - data_category: "datele contului de utilizator"
+      period: "pe durata contractului și 60 de zile după încetarea acestuia"
+      basis: "executarea contractului și Data Act art. 25"
+    - data_category: "facturi și documente contabile"
+      period: "5 ani de la 1 iulie a anului următor încheierii exercițiului financiar"
+      basis: "Legea contabilității nr. 82/1991, art. 25"
+    - data_category: "jurnale tehnice și de securitate"
+      period: "90 de zile"
+      basis: "interes legitim (securitatea Serviciului)"
+  indirect_sources:
+    - data_categories: "nume și e-mail de serviciu ale utilizatorilor invitați"
+      source: "administratorul contului clientului, care îi invită în spațiul de lucru"
+  automated_decisions.exists: false
+  security.measures: ["criptarea datelor în tranzit (TLS 1.2+) și în repaus (AES-256)", "izolarea datelor fiecărui client",
+                      "autentificare cu doi factori pentru personal", "copii de siguranță zilnice, păstrate în UE",
+                      "jurnalizarea accesului la datele clienților"]
+  security.backup_retention: "30 de zile"
+  controllers:
+    - name: "clienții Serviciului (fiecare companie cu abonament activ)"
+      contact: "datele de contact din contul clientului"
+      activities: "stocarea documentelor, generarea de rezumate cu IA, administrarea utilizatorilor spațiului de lucru"
+  processors[].transfer_mechanism: "clauze contractuale standard (Decizia (UE) 2021/914)"
+  processors[].address: "conform contractului încheiat cu furnizorul"
+  processors[].contact: "echipa de protecție a datelor a furnizorului"
+  dpo.appointed: true
+  dpo.name: "Elena Marin"
+  dpo.email: "dpo@exemplu-docs.ro"
+
+  # --- cookies and consent
+  cookies:
+    - name: "__Secure-next-auth.session-token"
+      provider: "Exemplu Docs"
+      purpose: "menținerea autentificării în cont"
+      category: "necesare"
+      duration: "30 de zile"
+    - name: "__stripe_mid"
+      provider: "Stripe"
+      purpose: "prevenirea fraudelor la plata abonamentului"
+      category: "necesare"
+      duration: "1 an"
+  consent.withdraw_method: "linkul „Setări cookie-uri” din subsolul paginii"
+  consent.validity: "6 luni"
+  consent.proof_retention: "36 de luni"
+  cookieless_tools: []
+
+  # --- AI
+  ai_systems:
+    - name: "Asistentul de documente"
+      purpose: "rezumă documentele încărcate și răspunde la întrebări despre conținutul lor"
+      model_provider: "OpenAI (GPT-4.1 mini), prin Vercel AI SDK"
+      role: "implementator"
+  ai.chatbot: true
+  ai.chatbot_topics: "documentele încărcate în spațiul de lucru"
+  ai.human_response_time: "o zi lucrătoare"
+  ai.generative: true
+  ai.content_types: "text (rezumate și răspunsuri)"
+  ai.marking_method: "eticheta vizibilă „Generat cu IA” și metadate în fișierele exportate"
+  ai.deepfakes: false
+  ai.public_interest_text: false
+  ai.emotion_or_biometric: false
+  ai.personal_data: true
+  ai.transfers_outside_eea: true
+  ai.trains_on_user_data: false
+  ai.high_risk: false
+  ai.retention: "cel mult 30 de zile la furnizorul modelului, pentru monitorizarea abuzurilor"
+  ai.human_oversight: "Utilizatorii verifică rezumatele înainte de a le folosi, iar echipa noastră analizează erorile semnalate."
+
+  # --- security
+  security.incident_contact: "Andrei Pop, CTO, securitate@exemplu-docs.ro"
+  security.scope: ["exemplu-docs.ro, app.exemplu-docs.ro și API-ul public (api.exemplu-docs.ro)"]
+  security.out_of_scope: ["serviciile furnizorilor terți (Stripe, Vercel, OpenAI)", "atacurile de tip refuz al serviciului (DoS)", "inginerie socială"]
+  security.contact_email: "securitate@exemplu-docs.ro"
+  security.contact_url: "https://exemplu-docs.ro/securitate/raportare"
+  security.nis2_entity: false
+  security.ack_days: 3
+  security.triage_days: 10
+  security.disclosure_days: 90
+  security.report_retention: "3 ani de la închiderea cazului"
+  security.expires: "2027-12-01T00:00:00Z"
+  security.preferred_languages: "ro, en"
+  security.canonical_url: "https://exemplu-docs.ro/.well-known/security.txt"
+
+  # --- accessibility (B2B SaaS: outside Legea 232/2022)
+  # The statement is still published as good practice (feedback procedure, inventory 149).
+  accessibility.in_scope: false
+  accessibility.microenterprise: false
+  accessibility.status: "parțial conform"
+  accessibility.standard: "EN 301 549 v3.2.1 / WCAG 2.1 nivelul AA"
+  accessibility.review_date: "01.12.2026"
+  accessibility.assessment_date: "20.11.2026"
+  accessibility.assessment_method: "autoevaluare"
+  accessibility.has_mobile_app: false
+  accessibility.main_functions: "încărcarea, organizarea și rezumarea documentelor"
+  accessibility.features: ["navigare completă cu tastatura", "etichete accesibile pentru câmpurile formularelor"]
+  accessibility.technologies: "HTML, WAI-ARIA, CSS și JavaScript"
+  accessibility.known_issues: []
+  accessibility.burden_exceptions: []
+  accessibility.contact_email: "contact@exemplu-docs.ro"
+  accessibility.response_days: 15
+
+  # --- published URLs
+  links.privacy_policy: "https://exemplu-docs.ro/politica-de-confidentialitate"
+  links.cookie_policy: "https://exemplu-docs.ro/politica-de-cookie-uri"
+  links.terms: "https://exemplu-docs.ro/termeni"
+  links.subscription_terms: "https://exemplu-docs.ro/termeni-abonament"
+  links.acceptable_use: "https://exemplu-docs.ro/politica-de-utilizare-acceptabila"
+  links.ai_transparency: "https://exemplu-docs.ro/transparenta-ia"
+  links.vulnerability_disclosure: "https://exemplu-docs.ro/politica-de-divulgare-a-vulnerabilitatilor"
+  links.dpa: "https://exemplu-docs.ro/acord-prelucrare-date"
+
+  doc.effective_date: "01.01.2027"
+  doc.version: "1.0"

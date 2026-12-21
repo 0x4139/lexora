@@ -1,0 +1,83 @@
+{
+ "found": [
+  {
+   "date_generale": {
+    "data": "2026-12-21",
+    "cui": 41234564,
+    "denumire": "MAGAZIN EXEMPLU SRL",
+    "adresa": "MUNICIPIUL BUCUREŞTI, SECTOR 3, STR. ŞTEFAN CEL MARE, NR.10",
+    "telefon": "",
+    "fax": "",
+    "codPostal": "030001",
+    "act": "",
+    "stare_inregistrare": "INREGISTRAT din data 12.03.2020",
+    "data_inreg_Reg_RO_e_Factura": "",
+    "organFiscalCompetent": "",
+    "forma_de_proprietate": "PROPR.PRIVATA-CAPITAL PRIVAT AUTOHTON",
+    "forma_organizare": "PERSOANA JURIDICA",
+    "forma_juridica": "SOCIETATE CU RĂSPUNDERE LIMITATĂ",
+    "data_inregistrare": "2020-03-12",
+    "statusRO_e_Factura": true,
+    "nrRegCom": "J2020001234408",
+    "cod_CAEN": "4791",
+    "iban": ""
+   },
+   "inregistrare_scop_Tva": {
+    "scpTVA": true,
+    "perioade_TVA": [
+     {
+      "data_inceput_ScpTVA": "2020-04-01",
+      "data_sfarsit_ScpTVA": "",
+      "data_anul_imp_ScpTVA": "",
+      "mesaj_ScpTVA": ""
+     }
+    ]
+   },
+   "inregistrare_RTVAI": {
+    "dataActualizareTvaInc": "",
+    "dataPublicareTvaInc": "",
+    "dataInceputTvaInc": "",
+    "dataSfarsitTvaInc": "",
+    "tipActTvaInc": "",
+    "statusTvaIncasare": false
+   },
+   "stare_inactiv": {
+    "dataInactivare": "",
+    "dataReactivare": "",
+    "dataPublicare": "",
+    "dataRadiere": "",
+    "statusInactivi": false
+   },
+   "inregistrare_SplitTVA": {
+    "statusSplitTVA": false,
+    "dataInceputSplitTVA": "",
+    "dataAnulareSplitTVA": ""
+   },
+   "adresa_sediu_social": {
+    "sdenumire_Localitate": "Sector 3 Mun. Bucureşti",
+    "sdenumire_Judet": "MUNICIPIUL BUCUREŞTI",
+    "scod_Judet": "",
+    "scod_JudetAuto": "",
+    "sdetalii_Adresa": "bl. A, ap. 4",
+    "scod_Postal": "030001",
+    "sdenumire_Strada": "Str. Ştefan cel Mare",
+    "snumar_Strada": "10",
+    "scod_Localitate": "",
+    "stara": ""
+   },
+   "adresa_domiciliu_fiscal": {
+    "ddenumire_Localitate": "Sector 3 Mun. Bucureşti",
+    "ddenumire_Strada": "Str. Ştefan cel Mare",
+    "dnumar_Strada": "10",
+    "dcod_Localitate": "",
+    "ddenumire_Judet": "MUNICIPIUL BUCUREŞTI",
+    "dcod_Judet": "",
+    "dcod_JudetAuto": "",
+    "ddetalii_Adresa": "bl. A, ap. 4",
+    "dcod_Postal": "030001",
+    "dtara": ""
+   }
+  }
+ ],
+ "notFound": []
+}
