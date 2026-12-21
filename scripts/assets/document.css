@@ -23,3 +23,4 @@ blockquote { margin: 3mm 0; padding: 2mm 4mm; border-left: 3px solid #13245A; ba
 code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.5pt; }
 mark.gap { background: #FEF08A; color: #7c2d12; font-weight: 600; padding: 0 0.6mm; border-radius: 1mm; }
 hr { border: 0; border-top: 0.5pt solid #d1d5db; margin: 6mm 0; }
+.doc-label { display: inline-block; margin: 0 0 3mm; padding: 0.6mm 2.5mm; border-radius: 1mm; background: #13245A; color: #fff; font-size: 8pt; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }

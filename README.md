@@ -168,8 +168,9 @@ uv run $LEXORA/scripts/anaf.py 12345678                      # company identity 
 uv run $LEXORA/scripts/scan_code.py .                        # → legal/.lexora/signals.code.json
 uv run $LEXORA/scripts/crawl.py https://magazin-exemplu.ro   # → legal/.lexora/signals.web.json
 uv run $LEXORA/scripts/assess.py                             # → legal/.lexora/assessment.json
-uv run $LEXORA/scripts/generate.py --lang ro                 # → legal/*.md
-uv run $LEXORA/scripts/render.py                             # → legal/*.pdf
+uv run $LEXORA/scripts/generate.py --lang ro                 # → legal/md/*.md (--only privacy-policy,… for a subset)
+uv run $LEXORA/scripts/render.py                             # → legal/*.pdf + legal/all-documents.pdf
+uv run $LEXORA/scripts/report.py                             # → legal/compliance-report.pdf
 ```
 
 Useful crawl flags: `--max-pages 30`, `--keep-profile`, `--browser morrow|chromium`, `--checks-only`.
@@ -180,12 +181,11 @@ Useful crawl flags: `--max-pages 30`, `--keep-profile`, `--browser morrow|chromi
 legal/
 ├── compliance-report.pdf        # all 222 types: status, reason, evidence, legal basis
 │                                # + website checks + every [DE COMPLETAT] gap
-├── all-documents.pdf            # cover page + every generated document
+├── all-documents.pdf            # cover page + contents + every generated document
 ├── politica-de-confidentialitate.pdf
 ├── politica-de-cookie-uri.pdf
-├── termeni-si-conditii.pdf
-├── termeni-de-vanzare.pdf
-├── formular-de-retragere.pdf
+├── termeni-si-conditii-de-vanzare.pdf
+├── formular-standard-de-retragere.pdf
 ├── …                            # one PDF per generated document
 ├── md/                          # Markdown sources — publish them as web pages
 ├── profile.yaml                 # your answers + ANAF data; commit it

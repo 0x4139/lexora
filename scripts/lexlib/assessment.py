@@ -153,7 +153,10 @@ class Assessor:
         path = spec.get("profile")
         if path:
             v = prof.get_field(self.profile, path)
-            if v is not None:
+            # A value intake derived from an earlier scan restates signals: with scan output present, the
+            # signals themselves decide, so a re-scan is never outvoted by a stale derived copy.
+            stale = self.prov.get(path) == "derived" and spec.get("signals") and self.docs
+            if v is not None and not stale:
                 raw = self.prov.get(path, "user-provided")
                 return Fact(name, label, _truthy(v), normalise_provenance(raw), f"{path} = {_fmt(v)}, {raw}",
                             [self._profile_evidence(path, v, raw)])

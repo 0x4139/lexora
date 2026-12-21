@@ -8,9 +8,9 @@ Usage:
     uv run scripts/intake.py [--docs privacy-policy,cookie-policy] [--out legal] [--all]
     uv run scripts/intake.py --skip company.euid,returns.bulky_cost_estimate
 
-Reads the templates of the documents to produce (``--docs``; default: the assessment's
-``generate`` list, else the documents in legal/.lexora/generated.json, else every bundled
-template), finds every profile field they use and under which conditions, and drops the
+Reads the templates of the documents to produce (``--docs``; default: the documents generate.py
+selects from the assessment (lexlib/scope.py), else the documents in legal/.lexora/generated.json,
+else every bundled template), finds every profile field they use and under which conditions, and drops the
 ones already known (legal/profile.yaml, ANAF data, scan signals), computed from other
 fields (written to the profile with provenance ``derived``), not relevant (their
 condition is known false, e.g. returns questions when ``business.b2c`` is false) or
@@ -34,9 +34,9 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from lexlib import TEMPLATES_DIR
 from lexlib import fields as reg
 from lexlib import profile as prof
+from lexlib import scope
 from lexlib import signals as sig
 from lexlib import template_fields as tf
 from lexlib.paths import OutputDir
@@ -49,30 +49,17 @@ UNKNOWN = tf.UNKNOWN
 
 def template_index(out: OutputDir) -> dict[str, Path]:
     """slug -> template path; the project's template cache overrides bundled templates."""
-    index: dict[str, Path] = {}
-    for base in (TEMPLATES_DIR, out.work / "templates"):
-        if not base.is_dir():
-            continue
-        for p in sorted(base.iterdir()):
-            if p.suffix in (".md", ".j2") and p.is_file():
-                index[read_template(p).slug] = p
-                index.setdefault(p.stem, p)
-    return index
+    return scope.template_index(out.work)
 
 
 def select_docs(out: OutputDir, docs: list[str] | None, index: dict[str, Path]) -> list[str]:
+    """``--docs``, else what generate.py would generate (lexlib/scope.py: the assessment's selection,
+    else the last generation), else every template."""
     if docs:
         return docs
-    assessment = out.work / "assessment.json"
-    if assessment.exists():
-        chosen = json.loads(assessment.read_text(encoding="utf-8")).get("generate")
-        if chosen:
-            return list(chosen)
-    manifest = out.work / "generated.json"
-    if manifest.exists():
-        chosen = list(json.loads(manifest.read_text(encoding="utf-8")))
-        if chosen:
-            return chosen
+    chosen = scope.default_documents(out.work, index)
+    if chosen is not None:
+        return chosen
     return sorted({read_template(p).slug for p in set(index.values())})
 
 

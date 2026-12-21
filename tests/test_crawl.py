@@ -241,7 +241,7 @@ def test_website_only_run_produces_pdf(chromium, site, tmp_path):
     assert code == 0
     assert not (out.work / "signals.code.json").exists()  # no codebase involved
     anaf.store(out, anaf.parse(json.loads((DATA / "anaf_found.json").read_text()), 14399840))
-    assert generate.main(["--out", str(out.root)]) == 0
+    assert generate.main(["--only", "legal-notice", "--out", str(out.root)]) == 0
     assert render.main(["--out", str(out.root)]) == 0
     pdf = out.root / "informatii-despre-companie.pdf"
     assert pdf.exists() and pdf.stat().st_size > 1000
