@@ -1,0 +1,434 @@
+# Applicability rules for the assessment (scripts/assess.py).
+#
+# The catalog (catalog/inventory.yaml) gives every entry an `applicability` expression over the
+# named FACTS below. A fact resolves, in this order, to true / false / unknown:
+#
+#   1. profile:  a field in legal/profile.yaml. If it is set, its value decides
+#                (bool as is; lists/strings: non-empty = true). Provenance comes from the
+#                profile's `_provenance` map (observed:anaf, user-provided, assumption...).
+#   2. sector:   (with `caen`) business.sectors (a list the user gave) decides if set; else the
+#                main CAEN code from ANAF is matched against the `caen` prefixes.
+#   3. signals:  any detected signal matching a selector makes the fact true (observed).
+#                A selector without a dot matches a category ("payments"); with a dot it matches
+#                a key or key prefix ("forms.contact"). `signals_outside_eea: true` is true when
+#                a signal's vendor country is outside the EEA (e.g. "IE/US").
+#                `scanned: true` is true when any signals.*.json exists (the site was scanned).
+#   4. from:     an expression over other facts (derived fact).
+#   5. undetected: when a scan ran and no signal matched: `false` (default; an assumption,
+#                "not detected") or `unknown`.
+#   Otherwise the fact is unknown and the profile field is reported as missing.
+#
+# Expressions: a fact name; "!fact" (not); a list (all of); {any: [...]}; {all: [...]}.
+# Three-valued logic: false wins in all-of, true wins in any-of, otherwise unknown.
+#
+# Fields marked with `question:` are not (yet) in templates/CONVENTIONS.md; they exist only to
+# decide applicability. The intake (issue #4) can ask them with that wording.
+
+version: 1
+
+facts:
+  website:
+    label: operates a website or online service
+    profile: site.url
+    scanned: true
+
+  commercial:
+    label: identified commercial entity (company with a CUI)
+    profile: company.cui
+
+  personal_data:
+    label: processes personal data of users
+    profile: business.processes_personal_data
+    question: Does the site or service collect or otherwise process personal data (forms, accounts, orders, analytics, server logs)?
+    signals: [forms, auth, payments, analytics, advertising, newsletter, ugc, reviews, chat, ai, uploads, subscriptions, cookies]
+    undetected: unknown
+
+  # --- what the site does (detectable) -------------------------------------------------------
+  contact_form:
+    label: contact or other personal-data form
+    profile: signals.contact_form
+    signals: [forms.contact, forms.other]
+  accounts:
+    label: user accounts / registration
+    profile: signals.accounts
+    signals: [auth, forms.registration, forms.login]
+  newsletter:
+    label: newsletter / e-mail marketing
+    profile: signals.newsletter
+    signals: [newsletter, forms.newsletter]
+  sms_marketing:
+    label: SMS marketing
+    profile: newsletter.sms
+    signals: [sms]
+  direct_marketing:
+    label: direct marketing (e-mail or SMS)
+    from: {any: [newsletter, sms_marketing]}
+  analytics:
+    label: web analytics
+    profile: signals.analytics
+    signals: [analytics]
+  advertising:
+    label: advertising pixels / trackers
+    profile: signals.advertising
+    signals: [advertising]
+  personalised_ads:
+    label: personalised (behavioural) advertising
+    profile: business.personalised_ads
+    question: Do you show or buy personalised / retargeted ads based on visitors' behaviour?
+    signals: [advertising]
+  cookies:
+    label: cookies or similar technologies
+    profile: signals.cookies
+    signals: [cookies, analytics, advertising, auth, payments, chat, maps, video]
+    undetected: unknown
+  non_essential_tracking:
+    label: non-essential cookies or third-party trackers
+    profile: signals.tracking
+    signals: [analytics, advertising, maps, video, chat]
+  online_payments:
+    label: online payments
+    profile: signals.payments
+    signals: [payments]
+  ugc:
+    label: user-generated content or uploads
+    profile: signals.ugc
+    signals: [ugc, uploads]
+  reviews:
+    label: customer reviews displayed
+    profile: signals.reviews
+    signals: [reviews]
+  api:
+    label: public or commercial API
+    profile: business.public_api
+    question: Do you offer a public or commercial API to third parties?
+    signals: [api]
+  ai:
+    label: AI features exposed to users
+    profile: business.ai_features
+    signals: [ai]
+  uses_processors:
+    label: uses third-party processors (payments, analytics, hosting, e-mail...)
+    profile: processors
+    signals: [payments, analytics, advertising, newsletter, ai, chat, hosting, cdn, error_tracking, maps, email, crm, auth]
+    undetected: unknown
+  transfers_outside_eea:
+    label: transfers personal data outside the EEA
+    profile: transfers.outside_eea
+    signals_outside_eea: true
+    undetected: unknown
+  subscriptions:
+    label: subscriptions / recurring payments
+    profile: business.subscriptions
+    signals: [subscriptions]
+
+  # --- business model (asked) ----------------------------------------------------------------
+  b2c:
+    label: sells to consumers (B2C)
+    profile: business.b2c
+  b2b:
+    label: sells to businesses (B2B)
+    profile: business.b2b
+  sells_goods:
+    label: sells physical goods
+    profile: business.sells_goods
+  sells_digital:
+    label: sells digital content
+    profile: business.sells_digital
+  saas:
+    label: provides SaaS / an online service under contract
+    profile: business.saas
+  marketplace:
+    label: marketplace with third-party sellers
+    profile: business.marketplace
+  online_sales:
+    label: concludes contracts online (sales of goods, digital content or services)
+    signals: [payments, forms.checkout]
+    from: {any: [sells_goods, sells_digital, saas, subscriptions]}
+  consumer_sales:
+    label: distance contracts with consumers
+    from: [b2c, online_sales]
+  consumer_goods:
+    label: sells goods to consumers
+    from: [b2c, sells_goods]
+  digital_products:
+    label: digital content or digital services
+    from: {any: [sells_digital, saas]}
+  consumer_digital:
+    label: digital content or services for consumers
+    from: [b2c, digital_products]
+  software:
+    label: software made available to customers
+    profile: business.distributes_software
+    question: Do you distribute software customers install or run (apps, plugins, desktop software)?
+    from: saas
+  hosts_user_content:
+    label: stores content provided by users (DSA hosting service)
+    from: {any: [ugc, reviews, marketplace]}
+  online_platform:
+    label: disseminates user content to the public (DSA online platform)
+    from: {any: [ugc, marketplace]}
+  beta_features:
+    label: beta / preview features
+    profile: service.beta_features
+  commercial_warranty:
+    label: offers a commercial warranty
+    profile: warranty.commercial
+  preorders:
+    label: pre-orders
+    profile: business.preorders
+    question: Do you take pre-orders for products not yet available?
+  backorders:
+    label: backorders (orders for out-of-stock products)
+    profile: business.backorders
+    question: Do you accept orders for out-of-stock products (backorders)?
+  price_reductions:
+    label: announces price reductions
+    profile: business.price_reductions
+    question: Do you show discounts or reduced (struck-through) prices?
+  gift_cards:
+    label: gift cards / vouchers
+    profile: business.gift_cards
+    question: Do you sell gift cards or vouchers?
+  loyalty:
+    label: loyalty programme
+    profile: business.loyalty_programme
+    question: Do you run a loyalty / points programme?
+  promotions:
+    label: promotional campaigns
+    profile: business.promotions
+    question: Do you run promotional campaigns with specific terms (e.g. Black Friday, bundles)?
+  contests:
+    label: contests or giveaways
+    profile: business.contests
+    question: Do you run contests or giveaways?
+  referral:
+    label: referral programme
+    profile: business.referral_programme
+    question: Do you run a referral (recommend-a-friend) programme?
+  affiliate:
+    label: affiliate links
+    profile: business.affiliate_links
+    question: Does the site contain affiliate links for which you are paid?
+  sponsored_content:
+    label: sponsored content
+    profile: business.sponsored_content
+    question: Do you publish sponsored / paid content?
+  influencer:
+    label: influencer campaigns
+    profile: business.influencer_campaigns
+    question: Do you run influencer marketing campaigns?
+  data_sharing:
+    label: shares personal data with marketing partners
+    profile: business.marketing_data_sharing
+    question: Do you share customer data with partners for their own marketing?
+
+  # --- data protection (asked) ---------------------------------------------------------------
+  employees:
+    label: has employees
+    profile: business.has_employees
+    question: Does the company have employees?
+  recruitment:
+    label: recruits staff (job applicants' data)
+    profile: business.recruitment
+    question: Do you receive job applications (CVs) through the site or otherwise?
+    signals: [forms.job, forms.careers]
+    undetected: unknown
+  cctv:
+    label: video surveillance (CCTV)
+    profile: business.cctv
+    question: Do you operate video surveillance (CCTV) at your premises?
+  children:
+    label: service aimed at or used by children under 16
+    profile: business.children_users
+  biometric:
+    label: processes biometric data
+    profile: business.biometric
+    question: Do you process biometric data (fingerprints, face recognition, voice prints)?
+  indirect_collection:
+    label: personal data obtained from third parties
+    profile: indirect_sources
+  processor:
+    label: processes personal data on behalf of customers (GDPR art. 28 processor)
+    profile: business.processor
+  joint_controllers:
+    label: joint controllership with another organisation
+    profile: business.joint_controllers
+    question: Do you decide jointly with another organisation why and how personal data is processed (joint controllers)?
+  legitimate_interest:
+    label: relies on legitimate interest (GDPR art. 6(1)(f))
+    profile: business.legitimate_interest
+    question: Do you rely on legitimate interest for any processing (e.g. analytics, fraud prevention, B2B marketing)?
+  consent_processing:
+    label: consent-based processing (newsletter, tracking)
+    from: {any: [newsletter, non_essential_tracking, personalised_ads]}
+  dpo_appointed:
+    label: a DPO is designated
+    profile: dpo.appointed
+  automated_decisions:
+    label: solely automated decisions with significant effects
+    profile: automated_decisions.exists
+  profiling:
+    label: profiling or automated decision-making
+    from: {any: [automated_decisions, personalised_ads]}
+  high_risk_processing:
+    label: high-risk processing (GDPR art. 35)
+    profile: business.high_risk_processing
+    question: Do you process data at large scale, monitor people systematically, or process sensitive data (health, biometric, children)?
+    from: {any: [biometric, ai_high_risk]}
+
+  # --- AI ------------------------------------------------------------------------------------
+  ai_chatbot:
+    label: AI chatbot / assistant
+    profile: ai.chatbot
+  ai_generative:
+    label: users can generate synthetic content
+    profile: ai.generative
+  ai_trains:
+    label: user inputs are used to train models
+    profile: ai.trains_on_user_data
+  ai_personal_data:
+    label: AI features process personal data
+    profile: ai.personal_data
+    from: personal_data
+  ai_high_risk:
+    label: high-risk AI system (AI Act art. 6, Annex III)
+    profile: ai.high_risk
+    question: Is any AI system you provide or use high-risk under the AI Act (Annex III — e.g. hiring, credit scoring, education, biometrics)?
+
+  # --- accessibility, security ---------------------------------------------------------------
+  accessibility_in_scope:
+    label: service covered by Legea 232/2022 (e-commerce, banking, e-books, transport...)
+    profile: accessibility.in_scope
+    from: consumer_sales
+  microenterprise:
+    label: microenterprise (<10 employees, turnover or balance sheet <= 2M EUR)
+    profile: accessibility.microenterprise
+  nis2:
+    label: essential or important entity under NIS2 (OUG 155/2024)
+    profile: security.nis2_entity
+  dora:
+    label: financial entity within DORA scope
+    profile: business.dora_entity
+    question: Is the company a financial entity covered by DORA (Regulation (EU) 2022/2554)?
+
+  # --- sectors (business.sectors, else main CAEN code from ANAF) ------------------------------
+  health:
+    label: healthcare sector
+    sector: health
+    caen: ["86"]
+  telemedicine:
+    label: telemedicine services
+    profile: business.telemedicine
+    question: Do you provide telemedicine services?
+  financial:
+    label: financial services sector
+    sector: financial
+    caen: ["64", "65", "66"]
+  investment:
+    label: investment services
+    profile: business.investment_services
+    question: Do you provide investment services?
+  crypto:
+    label: crypto-asset services
+    profile: business.crypto
+    question: Do you provide crypto-asset services?
+  gambling:
+    label: gambling
+    sector: gambling
+    caen: ["92"]
+  age_restricted:
+    label: age-restricted products or services (alcohol, tobacco, gambling, adult content)
+    profile: business.age_restricted
+    question: Do you sell age-restricted products or services (alcohol, tobacco, gambling, adult content)?
+  travel:
+    label: travel services
+    sector: travel
+    caen: ["79"]
+  accommodation:
+    label: accommodation services
+    sector: accommodation
+    caen: ["55"]
+  education:
+    label: education services
+    sector: education
+    caen: ["85"]
+  food:
+    label: food business
+    sector: food
+    caen: ["10", "11", "56", "4711", "472", "4781"]
+  employment:
+    label: recruitment agency / job board
+    sector: employment
+    caen: ["78"]
+  real_estate:
+    label: real estate
+    sector: real_estate
+    caen: ["68"]
+  hosting:
+    label: hosting / infrastructure provider
+    sector: hosting
+    caen: ["631"]
+
+# Existing legal pages: a signal `legal_page.<type>` (from the website crawl or a scan) marks the
+# entries below ALREADY_EXISTS, with the signal's URL as evidence. <type> is normalised
+# (lower case, "_" -> "-"); it may be one of the types below, an alias, a bundled template slug
+# (-> that template's lead entry) or a three-digit inventory id (legal_page.061).
+legal_pages:
+  legal-notice: ["003", "004"]
+  contact: ["005"]
+  terms-and-conditions: ["001", "002"]
+  terms-of-use: ["002"]
+  disclaimer: ["006"]
+  copyright: ["007"]
+  terms-of-sale: ["061", "063"]
+  privacy-policy: ["014", "047"]
+  cookie-policy: ["051", "054"]
+  withdrawal-information: ["067"]
+  withdrawal-form: ["068"]
+  returns-refunds: ["066", "102"]
+  shipping-delivery: ["065"]
+  legal-guarantee: ["071"]
+  complaints: ["012", "083"]
+  consumer-disputes: ["084", "085"]
+  accessibility-statement: ["010", "146"]
+  security-txt: ["011"]
+  vulnerability-disclosure: ["215", "216"]
+  newsletter-notice: ["017", "111"]
+  saas-terms: ["091"]
+  acceptable-use: ["009", "095"]
+  subscription-terms: ["075", "093"]
+  ai-transparency: ["155"]
+  dpa: ["028"]
+
+legal_page_aliases:
+  imprint: legal-notice
+  company-info: legal-notice
+  informatii-companie: legal-notice
+  terms: terms-and-conditions
+  tos: terms-and-conditions
+  termeni-si-conditii: terms-and-conditions
+  privacy: privacy-policy
+  confidentialitate: privacy-policy
+  politica-de-confidentialitate: privacy-policy
+  gdpr: privacy-policy
+  cookies: cookie-policy
+  politica-cookies: cookie-policy
+  anpc: consumer-disputes
+  sal: consumer-disputes
+  returns: returns-refunds
+  retur: returns-refunds
+  refunds: returns-refunds
+  shipping: shipping-delivery
+  delivery: shipping-delivery
+  livrare: shipping-delivery
+  withdrawal: withdrawal-information
+  retragere: withdrawal-information
+  warranty: legal-guarantee
+  garantie: legal-guarantee
+  reclamatii: complaints
+  accessibility: accessibility-statement
+  accesibilitate: accessibility-statement
+  security: security-txt
+  security.txt: security-txt
+  aup: acceptable-use
+  newsletter: newsletter-notice
