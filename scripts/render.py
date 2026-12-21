@@ -34,7 +34,7 @@ from lexlib import ASSETS_DIR
 from lexlib import profile as prof
 from lexlib.paths import OutputDir
 
-GAP_RE = re.compile(r"\[DE COMPLETAT: ([^\]]+)\]")
+GAP_RE = re.compile(r"\[DE COMPLETAT: ((?:[^\[\]]|\[\])+)\]")
 BUNDLE = "all-documents.pdf"
 INTERNAL_LABEL = "Document intern"
 FRONT_CSS = """

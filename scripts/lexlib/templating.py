@@ -16,7 +16,19 @@ import yaml
 from jinja2 import ChainableUndefined, Environment, StrictUndefined  # noqa: F401
 
 GAP_PREFIX = "[DE COMPLETAT: "
-GAP_RE = re.compile(r"\[DE COMPLETAT: ([^\]]+)\]")
+GAP_RE = re.compile(r"\[DE COMPLETAT: ((?:[^\[\]]|\[\])+)\]")
+
+
+_BLANK_RUN = re.compile(r"\n[ \t]*\n(?:[ \t]*\n)+")
+_TRAILING_WS = re.compile(r"[ \t]+$", re.M)
+
+
+def tidy(text: str) -> str:
+    """Whitespace left by conditional sections: trailing spaces and runs of blank lines (one blank
+    line is all Markdown needs between blocks). The text itself is never changed."""
+    text = _TRAILING_WS.sub("", text)
+    text = _BLANK_RUN.sub("\n\n", text)
+    return text.lstrip("\n").rstrip("\n") + "\n"
 
 
 def find_gaps(text: str) -> list[str]:
@@ -69,7 +81,7 @@ class Renderer:
         self.gaps = gaps
 
         class Gap(ChainableUndefined):
-            """Falsy in conditions, empty in loops, a visible marker when printed."""
+            """Falsy in conditions, a visible marker when printed (also as the one item of an unknown list)."""
 
             def __getattr__(self, name: str) -> "Gap":
                 if name.startswith("__"):
@@ -83,6 +95,12 @@ class Renderer:
 
             __lt__ = __le__ = __gt__ = __ge__ = _unknown_comparison
 
+            def __iter__(self):
+                """An unknown list loops once over an unknown item, so a table or enumeration shows
+                ``[DE COMPLETAT: processors[].name]`` instead of silently rendering empty. A list known
+                to be empty (``[]``) still renders nothing."""
+                yield Gap(name=f"{self._undefined_name}[]")
+
             def __str__(self) -> str:
                 gaps.append(self._undefined_name or "?")
                 return f"{GAP_PREFIX}{self._undefined_name}]"
@@ -90,13 +108,15 @@ class Renderer:
             __html__ = __str__
 
         class Env(Environment):
+            # A missing key, or one stored without a value (``profile_set.py field=`` writes null), is
+            # unknown: never the text "None". An answer of "none" is an empty string or list instead.
             def getattr(self, obj: Any, attribute: str) -> Any:
-                if isinstance(obj, _Node) and attribute not in obj:
+                if isinstance(obj, _Node) and obj.get(attribute) is None:
                     return Gap(name=f"{obj.path}.{attribute}" if obj.path else attribute)
                 return super().getattr(obj, attribute)
 
             def getitem(self, obj: Any, argument: Any) -> Any:
-                if isinstance(obj, _Node) and isinstance(argument, str) and argument not in obj:
+                if isinstance(obj, _Node) and isinstance(argument, str) and obj.get(argument) is None:
                     return Gap(name=f"{obj.path}.{argument}" if obj.path else argument)
                 return super().getitem(obj, argument)
 
@@ -104,8 +124,8 @@ class Renderer:
 
     def render(self, template: Template, context: dict[str, Any]) -> str:
         self.gaps.clear()
-        ctx = {k: _wrap(v, k) for k, v in context.items() if not k.startswith("_")}
-        return self.env.from_string(template.body).render(**ctx)
+        ctx = {k: _wrap(v, k) for k, v in context.items() if not k.startswith("_") and v is not None}
+        return tidy(self.env.from_string(template.body).render(**ctx))
 
     def unique_gaps(self) -> list[str]:
         return list(dict.fromkeys(self.gaps))

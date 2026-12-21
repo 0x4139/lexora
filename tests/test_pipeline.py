@@ -56,8 +56,12 @@ def test_missing_values_become_named_gaps_not_errors():
     r = Renderer()
     tpl = Template("t", {}, "{{ a.b.c }} {{ x }} {% if y.z %}no{% endif %}{{ n | default(14) }}"
                    "{% for p in items %}{{ p }}{% endfor %}", Path("t.md"))
-    assert r.render(tpl, {"a": {"b": {}}}) == "[DE COMPLETAT: a.b.c] [DE COMPLETAT: x] 14"
-    assert r.unique_gaps() == ["a.b.c", "x"]
+    # an unknown list loops once over an unknown item (a visible gap); a known empty list renders nothing
+    assert r.render(tpl, {"a": {"b": {}}}) == "[DE COMPLETAT: a.b.c] [DE COMPLETAT: x] 14[DE COMPLETAT: items[]]\n"
+    assert r.unique_gaps() == ["a.b.c", "x", "items[]"]
+    assert r.render(tpl, {"a": {"b": {}}, "items": []}) == "[DE COMPLETAT: a.b.c] [DE COMPLETAT: x] 14\n"
+    rows = Template("t", {}, "|a|\n|-|\n{% for p in procs %}| {{ p.name }} |\n{% endfor %}", Path("t.md"))
+    assert r.render(rows, {}) == "|a|\n|-|\n| [DE COMPLETAT: procs[].name] |\n"
 
 
 def test_pdf_header_shows_company(tmp_path):
