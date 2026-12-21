@@ -83,10 +83,20 @@ def shop_evidence(inp: CheckInput) -> list[Evidence]:
     return ev[:6]
 
 
+ACCOUNT_TEXT = re.compile(r"^(contul meu|contul tau|intra(ti)? in cont|autentific(are|a-te|ati-va)|conectare|"
+                          r"log ?in|sign ?in|my account|cont nou|creeaza cont)\b")
+ACCOUNT_PATH = re.compile(r"/(user/login|login|signin|sign-in|account|my-account|contul-meu|cont|autentificare)$")
+
+
 def has_account_area(inp: CheckInput) -> bool:
+    """A login or account area exists: a login/registration form, a signup page, or a link to the account."""
     keys = signal_keys(inp)
-    return bool({"forms.login", "forms.registration"} & keys) or any(
-        (p.get("priority") or {}).get("reason") == "signup" for p in inp.pages)
+    if {"forms.login", "forms.registration"} & keys or any(
+            (p.get("priority") or {}).get("reason") == "signup" for p in inp.pages):
+        return True
+    return any(ACCOUNT_TEXT.search(norm(b.get("text") or ""))
+               or ACCOUNT_PATH.search(urlsplit(b.get("href") or "").path.rstrip("/"))
+               for p in inp.pages for b in p.get("buttons") or [])
 
 
 def home(inp: CheckInput) -> dict[str, Any]:

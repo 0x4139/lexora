@@ -80,6 +80,10 @@ POLICY_TRANSFER = page("politica-de-confidentialitate", "legal:privacy_policy",
      "mentions transfers"),
     ([host("www.google-analytics.com", "Google Analytics", "IE/US", ("accept",))], [page(reason="start")],
      "inconclusive", "no privacy policy page"),
+    # a silent cookie policy is not the privacy notice: no fail until the privacy policy itself was read
+    ([host("fonts.googleapis.com", "Google Fonts", "US")],
+     [page(reason="start"), page("politica-cookies", "legal:cookie_policy", text=RO_TEXT)], "inconclusive",
+     "cookie policy does not mention"),
 ])
 def test_ck09(hosts, pages, expected, needle):
     r = run("CK-09", pages, third_party_hosts=hosts)
@@ -133,6 +137,11 @@ WITHDRAW = legal("retragere", "Retrageți-vă din contract aici", ["withdrawal"]
     ([page(reason="start", buttons=ADD_TO_CART, legal_links=[legal("f", "Formular de retragere", ["withdrawal"])])],
      (), "inconclusive", "Formular de retragere"),
     ([page(reason="start", buttons=ADD_TO_CART)], ("forms.login",), "inconclusive", "account area"),
+    # a login link is enough to know there is an account area the crawler cannot see
+    ([page(reason="start", buttons=ADD_TO_CART + [{"text": "Contul meu", "tag": "a", "href": SITE + "user/login"}])],
+     (), "inconclusive", "account area"),
+    ([page(reason="start", buttons=ADD_TO_CART + [{"text": "Intră în cont", "tag": "a", "href": SITE + "x"}])],
+     (), "inconclusive", "account area"),
     ([page(reason="start", buttons=ADD_TO_CART)], (), "fail", "sells online"),
     ([page(reason="start")], (), "not_applicable", "no sign"),
 ])
