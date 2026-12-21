@@ -166,11 +166,14 @@ def test_cached_template_covers_an_entry_without_a_bundled_one(full, tmp_path):
     cache.mkdir()
     (cache / "product-information.md").write_text(
         '---\nslug: product-information\ntitle: Informații despre produse\ninventory_ids: ["081"]\n'
-        "document_type: public\n---\n# Informații despre produse\n\nVânzător: {{ company.legal_name }}, "
-        "{{ company.missing_field }}.\n", encoding="utf-8")
+        'document_type: public\nlegal_basis: ["OUG 34/2014 art. 6 alin. (1) lit. a)"]\nsources:\n'
+        "  - url: https://legislatie.just.ro/Public/DetaliiDocument/158913\n    retrieved: 2026-12-21\n"
+        "    used_for: caracteristicile principale ale produselor\nlast_legal_check: 2026-12-21\n---\n"
+        "# Informații despre produse\n\nVânzător: {{ company.legal_name }}, {{ contact.phone }}.\n", encoding="utf-8")
     assert generate.main(["--out", str(out.root)]) == 0
     d = manifest(out)["product-information"]
     assert d["inventory_ids"] == ["081"] and d["pdf"] == "informatii-despre-produse.pdf"
+    assert d["runtime_template"] and d["needs_legal_review"] == ["081"]  # tests/test_template_cache.py has more
 
 
 # --- consolidation ----------------------------------------------------------------------------
