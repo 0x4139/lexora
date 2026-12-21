@@ -228,7 +228,7 @@ def _question(path: str, entry: dict[str, Any], refs: list[tf.Ref], docs: list[s
 
 def run(out: OutputDir, docs: list[str] | None = None, skip: list[str] | None = None,
         ask_all: bool = False, registry: reg.Registry | None = None) -> dict[str, Any]:
-    registry = registry or reg.load_registry()
+    registry = registry or reg.load_project_registry(out.work)  # + run-time templates' own fields
     profile = prof.load(out.profile)
     before = copy.deepcopy(profile)
     if skip:

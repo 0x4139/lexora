@@ -20,6 +20,7 @@ import html
 import json
 import sys
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from weasyprint import CSS, HTML
@@ -128,6 +129,29 @@ def _gap_field(name: str, registry: reg.Registry) -> tuple[str | None, dict[str,
     return None, {}
 
 
+def runtime_templates_section(out: OutputDir) -> str:
+    """Documents generated from run-time templates (legal/.lexora/templates/): always NEEDS_LEGAL_REVIEW."""
+    manifest_path = out.work / "generated.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    runtime = [(slug, d) for slug, d in manifest.items() if d.get("runtime_template")]
+    if not runtime:
+        return ""
+    md = ["## Documents from run-time templates — NEEDS_LEGAL_REVIEW", "",
+          f"{len(runtime)} document(s) were generated from templates that are not bundled with Lexora: the agent "
+          "found them on the web and adapted them at run time (cached in `legal/.lexora/templates/`, reused on "
+          "later runs). Each is flagged **NEEDS_LEGAL_REVIEW** for every entry it covers: have a qualified lawyer "
+          "check the text against its sources before publishing or using it.", "",
+          "| Document | Covers | Template | Sources | Last legal check |", "|---|---|---|---|---|"]
+    for slug, d in runtime:
+        sources = "<br>".join(_e(s) for s in d.get("sources") or []) or "—"
+        template = Path(d.get("template", ""))
+        if template.is_relative_to(out.root.parent):
+            template = template.relative_to(out.root.parent)
+        md.append(f"| {_cell(d['title'])} | {_cell(', '.join(d.get('inventory_ids') or []))} | "
+                  f"{_cell(template)} | {sources} | {_cell(d.get('last_legal_check') or '—')} |")
+    return "\n".join(md) + "\n"
+
+
 def gaps_section(out: OutputDir) -> str:
     """Every unresolved [DE COMPLETAT] placeholder, by generated document (legal/.lexora/generated.json),
     with the question that resolves it (catalog/fields.yaml); then what was not generated and why."""
@@ -137,7 +161,7 @@ def gaps_section(out: OutputDir) -> str:
     if not manifest:
         md += ["No documents have been generated yet (run `generate.py`, then `render.py`).", ""]
     else:
-        registry = reg.load_registry()
+        registry = reg.load_project_registry(out.work)
         per_doc = []
         for slug, d in render.bundle_order(manifest):
             path = out.root / d["file"]
@@ -154,6 +178,8 @@ def gaps_section(out: OutputDir) -> str:
                 flags.append("internal")
             if d.get("needs_legal_review"):
                 flags.append("legal review: " + ", ".join(d["needs_legal_review"]))
+            if d.get("runtime_template"):
+                flags.append("run-time template")
             if d.get("waiting"):
                 flags.append("awaiting answers: " + ", ".join(d["waiting"]))
             md.append(f"| {_cell(d['title'])} | {_cell(d.get('pdf') or d['file'])} | "
@@ -222,6 +248,12 @@ def build_markdown(assessment: dict[str, Any], profile: dict[str, Any], out: Out
                "| Profile field | Entries |", "|---|---|"]
         md += [f"| {_cell(f)} | {', '.join(ids)} |" for f, ids in missing.items()]
     notes = list(assessment.get("warnings") or [])
+    manifest_path = out.work / "generated.json"
+    manifest_docs = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    runtime = [d["title"] for d in manifest_docs.values() if d.get("runtime_template")]
+    if runtime:
+        notes.append(f"NEEDS_LEGAL_REVIEW: {len(runtime)} document(s) generated from run-time templates (found on the "
+                     f"web, not bundled): {', '.join(runtime)}. See \"Documents from run-time templates\".")
     if assessment.get("unmapped_legal_pages"):
         notes.append("Existing pages not matched to an inventory entry: " + ", ".join(assessment["unmapped_legal_pages"]))
     if notes:
@@ -234,7 +266,7 @@ def build_markdown(assessment: dict[str, Any], profile: dict[str, Any], out: Out
             continue
         md += [f'<h3 class="status {status}">{status} — {len(group)}</h3>', "",
                STATUS_MEANING[status], "", entries_table(group), ""]
-    md += ["", website_checks_section(out), "", gaps_section(out)]
+    md += ["", website_checks_section(out), "", runtime_templates_section(out), gaps_section(out)]
     return "\n".join(md) + "\n"
 
 

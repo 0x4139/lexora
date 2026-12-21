@@ -21,6 +21,11 @@ the user or ANAF are never overwritten.
 
 Unknown values are never invented: they render as ``[DE COMPLETAT: <field>]`` and are listed per
 document in legal/.lexora/generated.json for the compliance report.
+
+Run-time templates (found and adapted by the agent, cached in legal/.lexora/templates/) are used like
+bundled ones on every later run. Each is checked first (lexlib/template_check.py, as
+scripts/template_check.py does): if any fails, nothing is generated until it is fixed or deleted.
+Documents generated from them are flagged ``runtime_template`` and ``needs_legal_review``.
 """
 
 from __future__ import annotations
@@ -40,6 +45,7 @@ from lexlib import fields as reg
 from lexlib import profile as prof
 from lexlib import scope
 from lexlib import signals as sig
+from lexlib import template_check
 from lexlib.paths import OutputDir
 from lexlib.templating import Renderer, find_gaps, read_template
 from lexlib.text import slugify
@@ -49,6 +55,27 @@ INTERNAL_LABEL = "Document intern"
 
 class NothingToGenerate(Exception):
     pass
+
+
+class InvalidCachedTemplate(Exception):
+    pass
+
+
+def check_cached_templates(out: OutputDir) -> None:
+    """Refuse to run while a template in legal/.lexora/templates/ (or its fields.yaml) fails the checks."""
+    results, fields_problems = template_check.check_cache(out.work)
+    bad = [r for r in results if not r.ok]
+    if not bad and not fields_problems:
+        return
+    lines = ["Refusing to generate: run-time templates in the cache fail validation. Fix them (re-check with "
+             "`template_check.py <path>`) or delete them; nothing was generated."]
+    for r in bad:
+        lines.append(f"- {r.path}:")
+        lines += [f"    [{p['check']}] {p['message']}" for p in r.problems]
+    if fields_problems:
+        lines.append(f"- {out.work / 'templates' / 'fields.yaml'}:")
+        lines += [f"    [{p['check']}] {p['message']}" for p in fields_problems]
+    raise InvalidCachedTemplate("\n".join(lines))
 
 
 def build_context(profile: dict[str, Any], signals: list[dict[str, Any]]) -> dict[str, Any]:
@@ -76,7 +103,7 @@ def refresh_derived(out: OutputDir) -> dict[str, Any]:
     profile = prof.load(out.profile)
     before = copy.deepcopy(profile)
     signals = sig.load_all(out.work) if any(out.work.glob("signals.*.json")) else None
-    intake.apply_derivations(profile, reg.load_registry(), signals)
+    intake.apply_derivations(profile, reg.load_project_registry(out.work), signals)
     if profile == before:
         return {}
     prof.save(out.profile, profile)
@@ -113,7 +140,8 @@ def plan(out: OutputDir, only: list[str] | None, index: dict[str, Path]) -> tupl
             tpl = read_template(index[slug])
             ids = [str(i) for i in tpl.meta.get("inventory_ids") or []]
             docs.append(scope.Document(slug=slug, template=str(index[slug]), title=tpl.title,
-                                       document_type=tpl.meta.get("document_type") or "public", inventory_ids=ids))
+                                       document_type=tpl.meta.get("document_type") or "public",
+                                       inventory_ids=ids).flag_runtime(out.work))
             if selection is not None:
                 info.setdefault("not_in_scope", []).append(slug)
         return docs, info
@@ -167,6 +195,9 @@ def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = Fal
             "waiting": d.waiting,
             "legal_basis": tpl.meta.get("legal_basis", []),
             "template": str(tpl.path),
+            **({"runtime_template": True, "sources": [s.get("url") or s.get("reference")
+                                                      for s in tpl.meta.get("sources") or []],
+                "last_legal_check": str(tpl.meta.get("last_legal_check"))} if d.runtime_template else {}),
             "generated_on": today,
             "gaps": find_gaps(body),
         }
@@ -195,6 +226,7 @@ def summary(result: dict[str, Any], info: dict[str, Any], derived: dict[str, Any
             slug: {"title": d["title"], "file": d["file"], "pdf": d["pdf"], "document_type": d["document_type"],
                    "inventory_ids": d["inventory_ids"], "gaps": len(d["gaps"]),
                    **({"needs_legal_review": d["needs_legal_review"]} if d["needs_legal_review"] else {}),
+                   **({"runtime_template": d["template"]} if d.get("runtime_template") else {}),
                    **({"waiting": d["waiting"]} if d["waiting"] else {})}
             for slug, d in docs.items()},
         "gaps_total": sum(len(d["gaps"]) for d in docs.values()),
@@ -208,6 +240,10 @@ def summary(result: dict[str, Any], info: dict[str, Any], derived: dict[str, Any
     if review:
         notes.append(f"NEEDS_LEGAL_REVIEW entries {', '.join(sorted(review))} were generated as drafts flagged "
                      "for a lawyer's review.")
+    runtime = [f"{slug} ({d['template']})" for slug, d in docs.items() if d.get("runtime_template")]
+    if runtime:
+        notes.append("Generated from run-time templates (not bundled; found and adapted at run time), so flagged "
+                     "NEEDS_LEGAL_REVIEW: " + ", ".join(runtime) + ".")
     waiting = info.get("waiting") or []
     if waiting:
         fields = sorted({f for w in waiting for f in w["missing_fields"]})
@@ -217,7 +253,9 @@ def summary(result: dict[str, Any], info: dict[str, Any], derived: dict[str, Any
     if info.get("no_template"):
         out["no_template"] = [{k: x[k] for k in ("id", "name", "inventory_ids")} for x in info["no_template"]]
         notes.append(f"{len(info['no_template'])} in-scope documents have no template yet: "
-                     + ", ".join(f"{x['id']} {x['name']}" for x in info["no_template"]) + ".")
+                     + ", ".join(f"{x['id']} {x['name']}" for x in info["no_template"])
+                     + ". Find and adapt one into legal/.lexora/templates/ (SKILL.md, \"Documents without a "
+                     "template\"), then re-run generate.py.")
     if info.get("not_in_scope"):
         out["not_in_scope"] = info["not_in_scope"]
         notes.append("Generated on request although the assessment does not select them: "
@@ -238,6 +276,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"No profile at {out.profile}; run anaf.py first.", file=sys.stderr)
         return 1
     only = [s.strip() for s in args.only.split(",") if s.strip()] if args.only else None
+    try:
+        check_cached_templates(out)
+    except InvalidCachedTemplate as e:
+        print(str(e), file=sys.stderr)
+        return 1
     index = scope.template_index(out.work)
     try:
         docs, info = plan(out, only, index)
