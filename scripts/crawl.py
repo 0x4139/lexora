@@ -1,0 +1,602 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["playwright==1.60.*"]
+# ///
+"""Crawl a live website (read-only) and record what it does before consent, with evidence.
+
+Usage:
+    uv run scripts/crawl.py https://site.ro [--max-pages 30] [--out legal] [--browser chromium] [--checks-only]
+                                            [--delay 0.5]
+
+Visits up to --max-pages same-site pages (www. and the apex count as one site),
+legal/footer links first, then contact, signup/account, cart and checkout. Honours
+robots.txt (RFC 9309), never submits forms, never follows add-to-cart/logout links.
+Each page is loaded in a fresh browser context and left untouched (pre-consent pass):
+cookies, local/session storage keys, third-party requests, forms and a screenshot are
+recorded with the page URL.
+
+Writes:
+  legal/.lexora/signals.web.json   web signals (same shape as signals.code.json) + web_meta
+  legal/.lexora/checks.json        website compliance check results (lexlib.checks)
+  legal/.lexora/shots/*.png        screenshots
+
+--checks-only writes checks.json and screenshots but leaves signals.web.json (and so
+document generation) untouched. Needs Chromium:
+  uvx --from 'playwright==1.60.*' playwright install chromium
+"""
+
+from __future__ import annotations
+
+import argparse
+import heapq
+import json
+import shutil
+import sys
+import time
+from dataclasses import asdict
+from datetime import datetime, timezone
+from itertools import count
+from pathlib import Path
+from typing import Any
+from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.robotparser import RobotFileParser
+
+from lexlib import checks as checks_mod
+from lexlib import legal_pages, web_rules
+from lexlib.browser import BACKENDS, BrowserSession, BrowserUnavailable, open_browser
+from lexlib.paths import OutputDir
+from lexlib.signals import Evidence, Signal, write
+from lexlib.text import slugify
+
+ROBOTS_AGENT = "Lexora"
+MAX_SKIPPED = 200
+MAX_EXTERNAL_LINKS = 60
+MAX_BACKOFF_S = 10.0
+
+PAGE_JS = r"""() => {
+  const txt = el => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+  const inFooter = el => !!el.closest('footer, [role=contentinfo], #footer, .footer, [class*="footer"], [id*="footer"]');
+  const links = Array.from(document.querySelectorAll('a[href]')).map(a => {
+    const img = a.querySelector('img');
+    return { href: a.href, text: (txt(a) || a.getAttribute('aria-label') || a.title || (img && img.alt) || '').slice(0, 200),
+             img_src: img ? img.src : null, in_footer: inFooter(a) };
+  });
+  const labelOf = el => {
+    if (el.labels && el.labels.length) return Array.from(el.labels).map(txt).join(' ');
+    const l = el.closest('label'); if (l) return txt(l);
+    return el.getAttribute('aria-label') || el.getAttribute('placeholder') || '';
+  };
+  const forms = Array.from(document.querySelectorAll('form')).map((f, i) => {
+    let action = f.getAttribute('action') || '';
+    try { action = new URL(action, location.href).href; } catch (e) {}
+    const fields = Array.from(f.querySelectorAll('input, select, textarea')).map(e => ({
+      tag: e.tagName.toLowerCase(), type: (e.getAttribute('type') || (e.tagName === 'INPUT' ? 'text' : e.tagName)).toLowerCase(),
+      name: e.getAttribute('name') || e.id || '', required: !!e.required,
+      checked: (e.type === 'checkbox' || e.type === 'radio') ? !!e.checked : null,
+      label: labelOf(e).slice(0, 300) }));
+    const submits = Array.from(f.querySelectorAll('button, input[type=submit], input[type=image]'))
+      .map(b => (txt(b) || b.value || b.getAttribute('aria-label') || '').slice(0, 80)).filter(Boolean);
+    return { index: i, id: f.id || '', name: f.getAttribute('name') || '', class: f.getAttribute('class') || '',
+             action, method: (f.getAttribute('method') || 'get').toLowerCase(), fields, submit_texts: submits,
+             text: txt(f).slice(0, 500), in_footer: inFooter(f) };
+  });
+  const insecure = location.protocol === 'https:' ? Array.from(document.querySelectorAll(
+      'script[src], img[src], iframe[src], audio[src], video[src], source[src], link[rel=stylesheet][href], form[action]'))
+    .map(e => e.getAttribute('src') || e.getAttribute('href') || e.getAttribute('action') || '')
+    .filter(u => u.startsWith('http://')) : [];
+  const h1 = document.querySelector('h1');
+  return { title: document.title || '', lang: document.documentElement.getAttribute('lang') || '',
+           h1: h1 ? txt(h1).slice(0, 200) : '', links, forms, insecure_refs: insecure.slice(0, 20) };
+}"""
+
+STORAGE_JS = r"""() => {
+  const keys = s => { try { return Object.keys(s); } catch (e) { return null; } };
+  return { local: keys(window.localStorage), session: keys(window.sessionStorage) };
+}"""
+
+
+def _int(value: str | None, default: int) -> int:
+    try:
+        return int(value or "")
+    except ValueError:
+        return default
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def normalize_url(url: str) -> str:
+    """Drop the fragment, lowercase scheme/host, default ports and empty path."""
+    u = urlsplit(url.strip())
+    scheme = (u.scheme or "https").lower()
+    host = (u.hostname or "").lower()
+    port = u.port
+    netloc = host if port is None or (scheme, port) in (("http", 80), ("https", 443)) else f"{host}:{port}"
+    return urlunsplit((scheme, netloc, u.path or "/", u.query, ""))
+
+
+def page_key(url: str) -> str:
+    """Identity of a page for de-duplication: scheme and www. don't matter."""
+    u = urlsplit(url)
+    port = f":{u.port}" if u.port and u.port not in (80, 443) else ""
+    return f"{web_rules.site_host(u.hostname)}{port}{u.path or '/'}{'?' + u.query if u.query else ''}"
+
+
+def origin(url: str) -> str:
+    u = urlsplit(url)
+    return f"{u.scheme}://{u.netloc}"
+
+
+def link_legal_types(text: str, url: str, in_footer: bool) -> list[str]:
+    """Legal page types of a link. Link text only counts in the footer or on query-less URLs,
+    so shop filters like '?livrare=in-stoc' or product names never pass for legal pages."""
+    u = urlsplit(url)
+    return legal_pages.classify(text if in_footer or not u.query else "", unquote(u.path))
+
+
+def link_rank(text: str, url: str, in_footer: bool) -> tuple[int, str]:
+    path = unquote(urlsplit(url).path)
+    types = link_legal_types(text, url, in_footer)
+    if types:
+        return web_rules.RANK_LEGAL, "legal:" + ",".join(types)
+    blob = web_rules.norm(f"{text} {path}")
+    best = (web_rules.RANK_FOOTER, "footer") if in_footer else (web_rules.RANK_OTHER, "link")
+    for rank, reason, rx in web_rules.PRIORITY:
+        if rank < best[0] and rx.search(blob):
+            best = (rank, reason)
+    return best
+
+
+class Crawler:
+    def __init__(self, session: BrowserSession, start_url: str, max_pages: int, shots_dir: Path,
+                 shots_rel: str = ".lexora/shots", goto_timeout_ms: int = 20000, settle_ms: int = 2500,
+                 delay_s: float = 0.5):
+        self.session = session
+        self.start_url = normalize_url(start_url)
+        self.site = urlsplit(self.start_url).hostname or ""
+        self.max_pages = max_pages
+        self.shots_dir = shots_dir
+        self.shots_rel = shots_rel
+        self.goto_timeout_ms = goto_timeout_ms
+        self.settle_ms = settle_ms
+        self.delay_s = delay_s
+        self.pages: list[dict[str, Any]] = []
+        self.skipped: list[dict[str, Any]] = []
+        self.blocked: list[dict[str, Any]] = []
+        self.robots: dict[str, dict[str, Any]] = {}
+        self._parsers: dict[str, RobotFileParser] = {}
+        self._seen: set[str] = set()
+        self._queue: list[tuple[int, int, str, str]] = []
+        self._order = count()
+        self._probe_ctx: Any = None
+
+    # --- robots.txt (RFC 9309) ---------------------------------------------------------------
+    def _robots_for(self, url: str) -> RobotFileParser:
+        o = origin(url)
+        if o in self._parsers:
+            return self._parsers[o]
+        rp = RobotFileParser()
+        info: dict[str, Any] = {"url": o + "/robots.txt"}
+        try:
+            r = self._probe_ctx.request.get(info["url"], timeout=10000, fail_on_status_code=False)
+            info["status"] = r.status
+            if r.status == 200:
+                rp.parse(r.text().splitlines())
+                info["policy"] = "parsed"
+            elif 400 <= r.status < 500:
+                rp.allow_all, info["policy"] = True, "unavailable (4xx): allow all"
+            else:
+                rp.disallow_all, info["policy"] = True, "unreachable (5xx): disallow all"
+        except Exception as e:  # network error: RFC 9309 says assume complete disallow
+            rp.disallow_all = True
+            info.update(error=str(e).splitlines()[0][:200], policy="unreachable: disallow all")
+        self._parsers[o], self.robots[o] = rp, info
+        return rp
+
+    def allowed(self, url: str) -> bool:
+        return self._robots_for(url).can_fetch(ROBOTS_AGENT, url)
+
+    def _delay_for(self, url: str) -> float:
+        crawl_delay = self._robots_for(url).crawl_delay(ROBOTS_AGENT)
+        return min(float(crawl_delay), MAX_BACKOFF_S) if crawl_delay else self.delay_s
+
+    # --- queue ----------------------------------------------------------------------------------
+    def _skip(self, url: str, reason: str, **extra: Any) -> None:
+        if len(self.skipped) < MAX_SKIPPED:
+            self.skipped.append({"url": url, "reason": reason, **extra})
+
+    def enqueue(self, url: str, rank: int, reason: str) -> None:
+        key = page_key(url)
+        if key in self._seen:
+            return
+        self._seen.add(key)
+        if web_rules.UNSAFE_URL.search(url):
+            return self._skip(url, "unsafe (cart/logout/state-changing link)")
+        if not self.allowed(url):
+            return self._skip(url, "disallowed by robots.txt")
+        heapq.heappush(self._queue, (rank, next(self._order), url, reason))
+
+    # --- one page ---------------------------------------------------------------------------------
+    def _guard(self, route: Any, request: Any) -> None:
+        """Read-only browsing: block any non-GET navigation (i.e. a form submission)."""
+        if request.is_navigation_request() and request.method not in ("GET", "HEAD"):
+            self.blocked.append({"url": request.url, "method": request.method})
+            route.abort("blockedbyclient")
+        else:
+            route.continue_()
+
+    def visit(self, url: str, rank: int, reason: str, retry: bool = True) -> dict[str, Any] | None:
+        from playwright.sync_api import Error as PlaywrightError
+
+        ctx = self.session.new_context()
+        requests: list[tuple[str, str]] = []
+        ctx.on("request", lambda r: requests.append((r.url, r.resource_type)))
+        ctx.route("**/*", self._guard)
+        page = ctx.new_page()
+        page.on("dialog", lambda d: d.dismiss())
+        try:
+            try:
+                resp = page.goto(url, wait_until="load", timeout=self.goto_timeout_ms)
+                if resp and resp.status in (429, 503) and retry:
+                    ctx.close()
+                    time.sleep(min(_int(resp.headers.get("retry-after"), 5), MAX_BACKOFF_S))
+                    return self.visit(url, rank, reason, retry=False)
+            except PlaywrightError as e:
+                self._skip(url, "load failed", error=str(e).splitlines()[0][:200])
+                return None
+            if resp and resp.status >= 400:
+                self._skip(url, f"HTTP {resp.status}")
+                return None
+            try:
+                page.wait_for_load_state("networkidle", timeout=self.settle_ms)
+            except PlaywrightError:
+                pass
+            final = normalize_url(page.url)
+            if not web_rules.same_site(urlsplit(final).hostname, self.site):
+                self._skip(url, "redirected off-site", final_url=final)
+                return None
+            ctype = (resp.headers.get("content-type", "") if resp else "")
+            if resp and ctype and "html" not in ctype:
+                self._skip(url, "not an HTML page", content_type=ctype)
+                return None
+            if page_key(final) != page_key(url):
+                if page_key(final) in {page_key(p["url"]) for p in self.pages}:
+                    self._skip(url, "redirect to an already crawled page", final_url=final)
+                    return None
+                self._seen.add(page_key(final))
+            try:
+                info = page.evaluate(PAGE_JS)
+                storage = page.evaluate(STORAGE_JS)
+            except PlaywrightError as e:  # e.g. a script navigated away mid-read
+                self._skip(url, "page changed while reading", error=str(e).splitlines()[0][:200])
+                return None
+            shot = self._screenshot(page, final)
+            cookies = ctx.cookies()
+        finally:
+            ctx.close()
+        return self._record(url, final, resp, rank, reason, info, storage, cookies, requests, shot)
+
+    def _screenshot(self, page: Any, url: str) -> str | None:
+        name = f"pre-{len(self.pages) + 1:02d}-{slugify(urlsplit(url).path)[:60] or 'home'}.png"
+        try:
+            page.screenshot(path=str(self.shots_dir / name), full_page=False, timeout=10000)
+            return f"{self.shots_rel}/{name}"
+        except Exception:
+            return None
+
+    def _record(self, url, final, resp, rank, reason, info, storage, cookies, requests, shot) -> dict[str, Any]:
+        https = final.startswith("https://")
+        third: dict[str, dict[str, Any]] = {}
+        first_party_count = 0
+        insecure: list[str] = []
+        for req_url, rtype in requests:
+            u = urlsplit(req_url)
+            if u.scheme not in ("http", "https"):
+                continue
+            if https and u.scheme == "http":
+                insecure.append(req_url[:300])
+            if web_rules.first_party(u.hostname, self.site):
+                first_party_count += 1
+                continue
+            h = third.setdefault(u.hostname, {"host": u.hostname, "count": 0, "sample_url": req_url[:300],
+                                              "resource_types": []})
+            h["count"] += 1
+            if rtype not in h["resource_types"]:
+                h["resource_types"].append(rtype)
+        for h in third.values():
+            rule = web_rules.lookup_host(h["host"])
+            h.update(vendor=rule.vendor if rule else None, category=rule.category if rule else None,
+                     signal=rule.key if rule else None, country=rule.country if rule else None)
+
+        forms = []
+        for f in info["forms"]:
+            kind, personal = web_rules.classify_form(f, final)
+            forms.append({**f, "kind": kind, "personal_data": personal})
+
+        legal_links, external = [], []
+        seen_legal: set[tuple[str, tuple[str, ...]]] = set()
+        for link in info["links"]:
+            href = link["href"]
+            u = urlsplit(href)
+            if u.scheme not in ("http", "https"):
+                continue
+            if not web_rules.same_site(u.hostname, self.site):
+                if len(external) < MAX_EXTERNAL_LINKS:
+                    external.append({"href": href[:300], "text": link["text"], "in_footer": link["in_footer"],
+                                     "img_src": link["img_src"]})
+                continue
+            target = normalize_url(href)
+            if page_key(target) == page_key(final):
+                continue  # "#" links, cookie-settings toggles, self links
+            types = link_legal_types(link["text"], target, link["in_footer"])
+            if types and (target, tuple(types)) not in seen_legal:
+                seen_legal.add((target, tuple(types)))
+                legal_links.append({"href": target, "text": link["text"], "types": types,
+                                    "in_footer": link["in_footer"]})
+            if not web_rules.NON_HTML_EXT.search(u.path):
+                self.enqueue(target, *link_rank(link["text"], target, link["in_footer"]))
+
+        hsts = resp.headers.get("strict-transport-security") if resp else None
+        return {
+            "url": final,
+            **({"requested_url": url} if page_key(url) != page_key(final) else {}),
+            "status": resp.status if resp else None,
+            "title": info["title"][:200],
+            "h1": info["h1"],
+            "lang": info["lang"],
+            "priority": {"rank": rank, "reason": reason},
+            "screenshot": shot,
+            "headers": {"strict-transport-security": hsts},
+            "cookies": [cookie_record(c) for c in cookies],
+            "local_storage": storage.get("local") or [],
+            "session_storage": storage.get("session") or [],
+            "third_party_requests": sorted(third.values(), key=lambda h: h["host"]),
+            "first_party_requests": first_party_count,
+            "insecure_requests": insecure[:20],
+            "insecure_refs": info["insecure_refs"],
+            "forms": forms,
+            "legal_links": legal_links,
+            "external_links": external,
+            "footer_link_count": sum(1 for link in info["links"] if link["in_footer"]),
+        }
+
+    # --- probes -----------------------------------------------------------------------------------
+    def _probe(self, url: str, **kw: Any) -> dict[str, Any]:
+        rec: dict[str, Any] = {"url": url}
+        try:
+            r = self._probe_ctx.request.get(url, timeout=10000, fail_on_status_code=False, **kw)
+            rec.update(status=r.status, final_url=r.url, content_type=r.headers.get("content-type"),
+                       location=r.headers.get("location"))
+            if r.status == 200 and kw.get("max_redirects") != 0:
+                rec["body"] = r.text()[:16000]
+        except Exception as e:
+            rec["error"] = str(e).splitlines()[0][:200]
+        return rec
+
+    def probes(self, site_url: str) -> dict[str, Any]:
+        out = {"security_txt": self._probe(origin(site_url) + "/.well-known/security.txt")}
+        if site_url.startswith("https://"):
+            out["http_redirect"] = self._probe("http://" + urlsplit(site_url).netloc + "/", max_redirects=0)
+        return out
+
+    # --- run --------------------------------------------------------------------------------------
+    def run(self) -> dict[str, Any]:
+        started = now_iso()
+        self.shots_dir.mkdir(parents=True, exist_ok=True)
+        self._probe_ctx = self.session.new_context()
+        try:
+            self.enqueue(self.start_url, -1, "start")
+            attempts = 0
+            while self._queue and len(self.pages) < self.max_pages and attempts < self.max_pages * 3:
+                rank, _, url, reason = heapq.heappop(self._queue)
+                if attempts:
+                    time.sleep(self._delay_for(url))
+                attempts += 1
+                rec = self.visit(url, rank, reason)
+                if rec:
+                    self.pages.append(rec)
+            site_url = self.pages[0]["url"] if self.pages else self.start_url
+            probes = self.probes(site_url)
+        finally:
+            self._probe_ctx.close()
+        return {
+            **self.session.meta(),
+            "start_url": self.start_url,
+            "started_at": started,
+            "finished_at": now_iso(),
+            "max_pages": self.max_pages,
+            "pages_crawled": len(self.pages),
+            "pass": "pre-consent",
+            "exit_ip_country": None,
+            "consent_manager": None,  # detection arrives with the reject/accept passes (#7)
+            "robots": list(self.robots.values()),
+            "pages": self.pages,
+            "skipped": self.skipped,
+            "blocked_submissions": self.blocked,
+            "not_queued": [{"url": u, "reason": "max pages reached", "priority": {"rank": r, "reason": why}}
+                           for r, _, u, why in sorted(self._queue)][:MAX_SKIPPED],
+            "probes": probes,
+        }
+
+
+def cookie_record(c: dict[str, Any]) -> dict[str, Any]:
+    expires = c.get("expires", -1)
+    return {
+        "name": c["name"],
+        "domain": c["domain"],
+        "path": c["path"],
+        "expires": (datetime.fromtimestamp(expires, timezone.utc).isoformat(timespec="seconds")
+                    if expires and expires > 0 else "session"),
+        "httpOnly": c.get("httpOnly", False),
+        "secure": c.get("secure", False),
+        "sameSite": c.get("sameSite"),
+    }
+
+
+# --- signals --------------------------------------------------------------------------------------
+
+def build_signals(meta: dict[str, Any]) -> tuple[list[Signal], dict[str, Any]]:
+    """Map the crawl record to web signals, plus aggregated web_meta fields."""
+    site = urlsplit(meta["start_url"]).hostname
+    found: dict[str, Signal] = {}
+
+    def add(key: str, category: str, ev: Evidence) -> None:
+        s = found.setdefault(key, Signal(key, category, "web"))
+        s.evidence.append(ev)
+
+    # legal pages: visited pages and same-site links
+    legal: dict[tuple[str, str], Evidence] = {}
+    for p in meta["pages"]:
+        texts = [unquote(urlsplit(p["url"]).path)]
+        if p["priority"]["reason"].startswith("legal"):
+            texts.append(p["h1"] or p["title"])
+        for t in legal_pages.classify(*texts):
+            legal[(t, page_key(p["url"]))] = Evidence("url", p["url"], {
+                "how": "visited", "text": p["h1"] or p["title"], "status": p["status"],
+                "screenshot": p["screenshot"], "template": legal_pages.LEGAL_PAGE_TYPES[t].template})
+    for p in meta["pages"]:
+        for link in p["legal_links"]:
+            for t in link["types"]:
+                legal.setdefault((t, page_key(link["href"])), Evidence("url", link["href"], {
+                    "how": "linked", "text": link["text"], "found_on": p["url"], "in_footer": link["in_footer"],
+                    "template": legal_pages.LEGAL_PAGE_TYPES[t].template}))
+    for (t, _), ev in sorted(legal.items(), key=lambda kv: kv[0]):
+        add(f"legal_page.{t}", "legal_page", ev)
+
+    # forms (one evidence per distinct form, listing every page it appears on)
+    forms: dict[tuple, Evidence] = {}
+    for p in meta["pages"]:
+        for f in p["forms"]:
+            if f["kind"] == "search" or not f["personal_data"]:
+                continue
+            fields = [x for x in f["fields"] if x["type"] not in ("hidden", "submit", "button", "reset", "image")]
+            sig_id = (f["kind"], urlsplit(f["action"]).path, tuple(x["name"] for x in fields))
+            if sig_id in forms:
+                forms[sig_id].detail["pages"].append(p["url"])
+                continue
+            forms[sig_id] = Evidence("form", p["url"], {
+                "kind": f["kind"], "action": f["action"], "method": f["method"],
+                "fields": [x["name"] for x in fields],
+                "field_types": {x["name"]: x["type"] for x in fields if x["name"]},
+                "checkboxes": [{"name": x["name"], "label": x["label"], "checked": x["checked"]}
+                               for x in fields if x["type"] in ("checkbox", "radio")],
+                "submit_texts": f["submit_texts"], "in_footer": f["in_footer"],
+                "screenshot": p["screenshot"], "pages": [p["url"]]})
+            add(f"forms.{f['kind']}", "forms", forms[sig_id])
+
+    # third-party hosts
+    hosts: dict[str, dict[str, Any]] = {}
+    for p in meta["pages"]:
+        for h in p["third_party_requests"]:
+            agg = hosts.setdefault(h["host"], {k: h[k] for k in ("host", "vendor", "category", "country", "signal",
+                                                                 "sample_url")} | {"pages": []})
+            agg["pages"].append(p["url"])
+    for h in hosts.values():
+        if h["signal"]:
+            add(h["signal"], h["category"], Evidence("request", h["pages"][0], {
+                "host": h["host"], "vendor": h["vendor"], "country": h["country"], "sample_url": h["sample_url"],
+                "pre_consent": True, "pages": h["pages"]}))
+
+    # cookies
+    cookies: dict[tuple, dict[str, Any]] = {}
+    for p in meta["pages"]:
+        for c in p["cookies"]:
+            k = (c["name"], c["domain"], c["path"])
+            if k in cookies:
+                cookies[k]["pages"].append(p["url"])
+                continue
+            first_party = web_rules.first_party(c["domain"].lstrip("."), site)
+            cls, vendor = web_rules.classify_cookie(c["name"], c["domain"], first_party)
+            cookies[k] = {**c, "first_party": first_party, "class": cls,
+                          "vendor": vendor.vendor if vendor else None, "first_seen_on": p["url"], "pages": [p["url"]]}
+            detail = {**c, "class": cls, "first_party": first_party, "vendor": vendor.vendor if vendor else None,
+                      "pre_consent": True}
+            add(f"cookies.{cls}", "cookies", Evidence("cookie", p["url"], detail))
+            if vendor:
+                add(vendor.key, vendor.category, Evidence("cookie", p["url"], detail))
+
+    storage: dict[str, dict[str, list[str]]] = {"local": {}, "session": {}}
+    for p in meta["pages"]:
+        for kind in ("local", "session"):
+            for key in p[f"{kind}_storage"]:
+                storage[kind].setdefault(key, []).append(p["url"])
+
+    aggregates = {
+        "pre_consent_cookies": list(cookies.values()),
+        "post_consent_cookies": None,  # reject/accept passes: issue #7
+        "pre_consent_storage": {k: [{"key": key, "pages": v} for key, v in d.items()] for k, d in storage.items()},
+        "third_party_hosts": sorted(hosts.values(), key=lambda h: h["host"]),
+        "legal_pages": {s.key.split(".", 1)[1]: sorted({e.location for e in s.evidence})
+                        for s in found.values() if s.category == "legal_page"},
+    }
+    return list(found.values()), aggregates
+
+
+# --- CLI --------------------------------------------------------------------------------------------
+
+def crawl(url: str, out: OutputDir, max_pages: int, browser: str = "chromium",
+          checks_only: bool = False, delay_s: float = 0.5) -> dict[str, Any]:
+    shots = out.work / "shots"
+    if shots.exists():
+        shutil.rmtree(shots)  # screenshots from a previous crawl would be stale evidence
+    with open_browser(browser, target=url) as session:
+        meta = Crawler(session, url, max_pages, shots, delay_s=delay_s).run()
+    signals, aggregates = build_signals(meta)
+    web_meta = {**meta, **aggregates}
+    results = checks_mod.run_all(checks_mod.CheckInput(web_meta, [asdict(s) for s in signals]))
+    checks_doc = checks_mod.write(out.work / "checks.json", results, meta["start_url"], meta["browser"])
+    summary: dict[str, Any] = {
+        "browser": meta["browser"],
+        "browser_version": meta.get("browser_version"),
+        "pages_crawled": meta["pages_crawled"],
+        "pages": [p["url"] for p in meta["pages"]],
+        "checks_written_to": str(out.work / "checks.json"),
+        "checks": {c["id"]: c["result"] for c in checks_doc["checks"]},
+        "screenshots": str(shots),
+    }
+    if not meta["pages"]:
+        summary["error"] = f"could not load {meta['start_url']}: " + "; ".join(
+            f"{s['reason']}: {s.get('error', '')}" for s in meta["skipped"][:3])
+        return summary
+    if not checks_only:
+        write(out.signals("web"), signals, target=meta["start_url"], extra={"web_meta": web_meta})
+        summary["written_to"] = str(out.signals("web"))
+    summary["signals"] = {s.key: sorted({e.location for e in s.evidence}) for s in sorted(signals, key=lambda s: s.key)}
+    summary["legal_pages"] = aggregates["legal_pages"]
+    summary["third_party_hosts"] = [h["host"] for h in aggregates["third_party_hosts"]]
+    summary["skipped"] = len(meta["skipped"])
+    return summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("url")
+    ap.add_argument("--max-pages", type=int, default=30)
+    ap.add_argument("--out", help="output folder (default: ./legal)")
+    ap.add_argument("--browser", default="chromium", choices=sorted(BACKENDS),
+                    help="browser backend (Morrow arrives with issue #9)")
+    ap.add_argument("--checks-only", action="store_true",
+                    help="write checks.json only; leave signals.web.json and documents untouched")
+    ap.add_argument("--delay", type=float, default=0.5,
+                    help="seconds between page loads (robots.txt Crawl-delay wins, max 10)")
+    args = ap.parse_args(argv)
+    url = args.url if "://" in args.url else "https://" + args.url
+    if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).hostname:
+        print(f"Not a website URL: {args.url}", file=sys.stderr)
+        return 1
+    if args.max_pages < 1:
+        print("--max-pages must be at least 1", file=sys.stderr)
+        return 1
+    out = OutputDir.at(args.out).ensure()
+    try:
+        summary = crawl(url, out, args.max_pages, args.browser, args.checks_only, max(args.delay, 0.0))
+    except BrowserUnavailable as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 1 if "error" in summary else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

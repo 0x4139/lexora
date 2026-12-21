@@ -9,12 +9,14 @@ Lexora turns evidence about a website into Romanian legal documents. You (the ag
 a pipeline of small scripts; every stage writes a file under the target project's `legal/`
 folder, so any stage can be re-run on its own.
 
-**Status (MVP in progress).** Available now: code scan, ANAF company lookup, assessment of
-all 222 document types with the compliance report, the intake interview for every template
-field (`intake.py`), profile answers, generation and PDF rendering of the **Legal Notice**
-(`legal-notice`). Coming next (see issues on github.com/0x4139/lexora): website crawl and the
-other templates. If the user asks for something not yet available, say so plainly and do
-what is available.
+**Status (MVP in progress).** Available now: code scan, website crawl (pre-consent pass,
+local headless Chromium) with the first website checks (CK-18 HTTPS, CK-19 security.txt),
+ANAF company lookup, assessment of all 222 document types with the compliance report, the
+intake interview for every template field (`intake.py`), profile answers, generation and PDF
+rendering of the **Legal Notice** (`legal-notice`). Coming next (see issues on
+github.com/0x4139/lexora): consent reject/accept passes and the other website checks, Morrow
+browser, the other templates. If the user asks for something not yet available, say so
+plainly and do what is available.
 
 ## Ground rules
 
@@ -43,12 +45,24 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
 ## Workflow
 
 1. **Understand the target.** A local codebase (default: the current project), a website
-   URL, or both. Website crawling is not available yet: if only a URL is given, say so and
-   continue with company data and the questions below.
+   URL, or both. Run step 2 for a codebase, step 2b for a URL, or both — their signals
+   merge automatically (every `legal/.lexora/signals.*.json` is read downstream).
 2. **Scan the codebase** (when there is one):
    `uv run "$LEXORA/scripts/scan_code.py" .`
    Summarise the signals for the user (e.g. "contact form in app/contact/page.tsx:5,
    Stripe payments, Google Analytics").
+2b. **Crawl the website** (when there is a URL):
+   `uv run "$LEXORA/scripts/crawl.py" https://exemplu.ro` (`--max-pages 30` by default)
+   It visits same-site pages only (legal/footer links, contact, signup, cart, checkout
+   first), respects robots.txt, never submits forms or adds to cart, and writes
+   `legal/.lexora/signals.web.json`, `legal/.lexora/checks.json` and screenshots in
+   `legal/.lexora/shots/`. Summarise for the user: browser used (`browser` in the output —
+   mention it in your report), existing legal pages found (`legal_pages`), cookies and
+   third-party hosts loaded **before consent**, forms, and any `fail` check with its summary.
+   If it exits with code 2 (no Chromium), show the install command it printed
+   (`uvx --from 'playwright==1.60.*' playwright install chromium`) and ask before running it.
+   If the user only wants the website checks ("don't generate documents"), run it with
+   `--checks-only`, report `checks.json`, and stop — skip steps 3–6.
 3. **Identify the company.** Ask for the CUI if not given, then:
    `uv run "$LEXORA/scripts/anaf.py" <CUI>`
    Show the result as a short table (denumire, CUI, Reg. Com., sediu social, CAEN, TVA) and
@@ -108,8 +122,8 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
 
 ## Re-runs
 
-`legal/profile.yaml` persists answers, ANAF data and escalations. On a re-run, re-scan,
-re-assess, run `intake.py` (it asks only about new gaps, e.g. the newsletter questions when
-the scan now finds a newsletter form), regenerate, re-render and rebuild the report. To
-regenerate a single document use
+`legal/profile.yaml` persists answers, ANAF data and escalations. On a re-run, re-scan /
+re-crawl, re-assess, run `intake.py` (it asks only about new gaps, e.g. the newsletter
+questions when the scan now finds a newsletter form), regenerate, re-render and rebuild the
+report. To regenerate a single document use
 `generate.py --only <slug>`.
