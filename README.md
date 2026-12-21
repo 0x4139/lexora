@@ -60,43 +60,38 @@ flowchart LR
 
 ## Install
 
-The repository **is** the skill (`SKILL.md` at the root), so installing means cloning it into your agent's skills folder.
-
-**Claude Code**
+One line, for every agent at once (needs `git`; Lexora's scripts run with [`uv`](https://docs.astral.sh/uv/)):
 
 ```bash
-git clone https://github.com/0x4139/lexora ~/.claude/skills/lexora
+curl -fsSL https://raw.githubusercontent.com/0x4139/lexora/main/install.sh | bash
 ```
 
-**Codex CLI** (`~/.agents/skills/` is the documented user folder; Codex also still reads `~/.codex/skills/`)
+The repository **is** the skill (`SKILL.md` at the root). The installer clones it to `~/.local/share/lexora` and links it into the skills folders agents read; re-run it to update (`git pull`). It never replaces a folder it did not create.
+
+| Agent | Skills folder linked | Status |
+|---|---|---|
+| Claude Code | `~/.claude/skills/lexora` | verified end to end |
+| Codex CLI | `~/.agents/skills/lexora` | skill discovery verified |
+| Gemini CLI, Cursor, OpenCode, Droid, Pi | `~/.agents/skills/lexora` (the shared folder they read) | documented path, not verified |
+| Antigravity | `~/.gemini/config/skills/lexora` (only if `~/.gemini` exists) | documented path, not verified |
+
+**Just this project** (commit it so your team gets it too): `.agents/skills/lexora`, with `.claude/skills/lexora` linked to it.
 
 ```bash
-git clone https://github.com/0x4139/lexora ~/.agents/skills/lexora
+curl -fsSL https://raw.githubusercontent.com/0x4139/lexora/main/install.sh | bash -s -- --project
 ```
 
-**Antigravity** (documented global folder; not verified end to end, see [Agent support](#agent-support))
+<details>
+<summary>Manual install (one agent, no script)</summary>
 
 ```bash
-git clone https://github.com/0x4139/lexora ~/.gemini/config/skills/lexora
+git clone https://github.com/0x4139/lexora ~/.claude/skills/lexora          # Claude Code
+git clone https://github.com/0x4139/lexora ~/.agents/skills/lexora          # Codex, Gemini CLI, Cursor, OpenCode…
+git clone https://github.com/0x4139/lexora ~/.gemini/config/skills/lexora   # Antigravity
 ```
 
-**All of them from one clone** (update once with `git pull`):
-
-```bash
-git clone https://github.com/0x4139/lexora ~/.local/share/lexora
-mkdir -p ~/.claude/skills ~/.agents/skills ~/.gemini/config/skills
-ln -s ~/.local/share/lexora ~/.claude/skills/lexora
-ln -s ~/.local/share/lexora ~/.agents/skills/lexora
-ln -s ~/.local/share/lexora ~/.gemini/config/skills/lexora
-```
-
-**Per project only** — Codex and Antigravity read `.agents/skills/`, Claude Code reads `.claude/skills/`:
-
-```bash
-git clone https://github.com/0x4139/lexora .agents/skills/lexora
-mkdir -p .claude/skills
-ln -s ../../.agents/skills/lexora .claude/skills/lexora
-```
+Codex also still reads `~/.codex/skills/`; Gemini CLI also `~/.gemini/skills/`; Cursor also `~/.cursor/skills/`.
+</details>
 
 **For the local-Chromium crawler fallback** (one-time):
 
@@ -288,6 +283,7 @@ Also bundled: a review & moderation policy and platform (P2B) business terms. Th
 
 ```text
 SKILL.md            # the workflow the agent follows
+install.sh          # one-line installer (links the clone into agents' skills folders)
 scripts/            # anaf, scan_code, crawl, assess, intake, profile_set, generate, translate,
                     # render, report, template_check (uv, PEP 723)
 catalog/            # 222-entry inventory, applicability rules, field registry, EN glossary
