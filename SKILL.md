@@ -47,6 +47,21 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    `uv run "$LEXORA/scripts/scan_code.py" .`
    Summarise the signals for the user (e.g. "contact form in app/contact/page.tsx:5,
    Stripe payments, Google Analytics").
+   The scan reads JS/TS, PHP (incl. WordPress plugins), Python, Ruby and Go manifests and
+   source, and skips dependency/build folders. Signal keys are `<category>.<provider>`, with
+   categories payments, analytics, advertising, newsletter, email, ai, chat, accounts,
+   uploads, ugc, reviews, subscriptions, api, embeds, error_tracking, hosting, consent,
+   ecommerce, invoicing, shipping and forms.
+   **Processors pre-fill (separate step, on by default).** After writing the signals the scan
+   adds every detected third-party vendor to `processors[]` in `legal/profile.yaml`
+   (`name`, `purpose`, `country`, `provenance: observed:code`, `signals`). Entries with any
+   other provenance (the user's) are never changed, and a vendor already listed under the
+   same name is not added again; pre-filled entries are dropped when the vendor is no longer
+   detected. `--no-processors` skips this step. Show the list to the user: purposes are short
+   English phrases (translate them for the Romanian documents), a country ending in `?` is
+   unverified, and non-EEA countries mean a transfer to confirm. When the user corrects or
+   confirms an entry, edit it in `legal/profile.yaml` and set its provenance to
+   `user-provided` so later scans leave it alone.
 3. **Identify the company.** Ask for the CUI if not given, then:
    `uv run "$LEXORA/scripts/anaf.py" <CUI>`
    Show the result as a short table (denumire, CUI, Reg. Com., sediu social, CAEN, TVA) and
