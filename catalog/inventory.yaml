@@ -1,0 +1,4715 @@
+# Lexora document catalog: all 222 entries of docs/inventory.md in the metadata shape of
+# inventory section 14, plus the assessment rule for each entry.
+#
+# applicability  expression over the facts in catalog/rules.yaml; false -> NOT_APPLICABLE,
+#                unknown -> NEEDS_VERIFICATION
+# mandatory      required -> REQUIRED when applicable; conditional / recommended -> CONDITIONAL
+#                (required_if, when true, upgrades a conditional entry to REQUIRED)
+# review         when applicable -> NEEDS_LEGAL_REVIEW, with this note
+# template       bundled template (templates/ro/<slug>.md) whose inventory_ids list this entry
+# consolidated_into  id of the entry whose document contains this one
+# generate       in the MVP generation scope (website-facing documents + ROPA, breach
+#                procedure, DSAR procedure, retention policy, DPA)
+version: 1
+entries:
+- id: '001'
+  slug: terms-and-conditions
+  name: Terms and Conditions
+  category: general
+  section: 1
+  inventory_applicability: Conditional
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: conditional
+  required_if: online_sales
+  legal_basis: [Legea 365/2002 art. 5-8, Codul civil art. 1203, Legea 193/2000]
+  document_type: public
+  requires: [business_identity, contact]
+  template: terms-and-conditions
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/terms-and-conditions.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '002'
+  slug: terms-of-use
+  name: Terms of Use
+  category: general
+  section: 1
+  inventory_applicability: Conditional
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: conditional
+  required_if: accounts
+  legal_basis: [Codul civil art. 1203, Regulamentul (UE) 2022/2065 (DSA) art. 14]
+  document_type: public
+  requires: [business_identity, contact]
+  template: terms-and-conditions
+  consolidated_into: '001'
+  generate: true
+  source_template: templates/ro/terms-and-conditions.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '003'
+  slug: legal-notice-imprint
+  name: Legal Notice / Imprint
+  category: general
+  section: 1
+  inventory_applicability: Commercial websites
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website, commercial]
+  mandatory: required
+  legal_basis: [Legea 365/2002 art. 5, Legea 31/1990 art. 74]
+  document_type: public
+  requires: [business_identity, contact]
+  template: legal-notice
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/legal-notice.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '004'
+  slug: company-identification-information
+  name: Company Identification Information
+  category: general
+  section: 1
+  inventory_applicability: Commercial websites
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website, commercial]
+  mandatory: required
+  legal_basis: [Legea 365/2002 art. 5, OUG 34/2014 art. 6 alin. (1) lit. b)-d), Legea 31/1990 art. 74]
+  document_type: public
+  requires: [business_identity, contact]
+  template: legal-notice
+  consolidated_into: '003'
+  generate: true
+  source_template: templates/ro/legal-notice.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '005'
+  slug: contact-information
+  name: Contact Information
+  category: general
+  section: 1
+  inventory_applicability: Service providers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website, commercial]
+  mandatory: required
+  legal_basis: [Legea 365/2002 art. 5 alin. (1) lit. c), OUG 34/2014 art. 6 alin. (1) lit. c), Regulamentul (UE) 2022/2065
+      (DSA) art. 12]
+  document_type: public
+  requires: [business_identity, contact]
+  template: legal-notice
+  consolidated_into: '003'
+  generate: true
+  source_template: templates/ro/legal-notice.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '006'
+  slug: website-disclaimer
+  name: Website Disclaimer
+  category: general
+  section: 1
+  inventory_applicability: Conditional
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: recommended
+  legal_basis: [Codul civil art. 1355]
+  document_type: public
+  requires: [business_identity, contact]
+  template: terms-and-conditions
+  consolidated_into: '001'
+  generate: true
+  source_template: templates/ro/terms-and-conditions.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '007'
+  slug: copyright-notice
+  name: Copyright Notice
+  category: general
+  section: 1
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: recommended
+  legal_basis: [Legea 8/1996]
+  document_type: public
+  requires: [business_identity, contact]
+  template: terms-and-conditions
+  consolidated_into: '001'
+  generate: true
+  source_template: templates/ro/terms-and-conditions.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 008
+  slug: intellectual-property-policy
+  name: Intellectual Property Policy
+  category: general
+  section: 1
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: recommended
+  legal_basis: [Legea 8/1996, Legea 84/1998]
+  document_type: public
+  requires: [business_identity, contact]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 009
+  slug: acceptable-use-policy
+  name: Acceptable Use Policy
+  category: general
+  section: 1
+  inventory_applicability: Conditional
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability:
+  - any: [accounts, hosts_user_content]
+  mandatory: conditional
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14, Codul civil art. 1203]
+  document_type: public
+  requires: [business_identity, contact]
+  template: acceptable-use
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/acceptable-use.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '010'
+  slug: website-accessibility-statement
+  name: Website Accessibility Statement
+  category: general
+  section: 1
+  inventory_applicability: Conditional
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accessibility_in_scope, '!microenterprise']
+  mandatory: required
+  legal_basis: ['Legea 232/2022 art. 13, Anexa nr. 5', Directiva (UE) 2019/882]
+  document_type: public
+  requires: [business_identity, contact]
+  template: accessibility-statement
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/accessibility-statement.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '011'
+  slug: website-security-disclosure
+  name: Website Security Disclosure
+  category: general
+  section: 1
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: recommended
+  legal_basis: [RFC 9116, OUG 155/2024 art. 36]
+  document_type: public
+  requires: [business_identity, contact]
+  template: vulnerability-disclosure
+  consolidated_into: '215'
+  generate: true
+  source_template: templates/ro/vulnerability-disclosure.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '012'
+  slug: complaints-and-feedback-policy
+  name: Complaints and Feedback Policy
+  category: general
+  section: 1
+  inventory_applicability: Conditional
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [commercial]
+  mandatory: conditional
+  required_if: consumer_sales
+  legal_basis: [OG 21/1992, OG 38/2015 art. 19, Ordinul ANPC nr. 449/2022]
+  document_type: public
+  requires: [business_identity, contact]
+  template: consumer-disputes
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/consumer-disputes.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '013'
+  slug: language-and-governing-law-notice
+  name: Language and Governing Law Notice
+  category: general
+  section: 1
+  inventory_applicability: Conditional
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_sales]
+  mandatory: conditional
+  legal_basis: [Legea 500/2004, Legea 365/2002 art. 8, Regulamentul (CE) nr. 593/2008 (Roma I) art. 6]
+  document_type: public
+  requires: [business_identity, contact]
+  template: terms-and-conditions
+  consolidated_into: '001'
+  generate: true
+  source_template: templates/ro/terms-and-conditions.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '014'
+  slug: privacy-policy
+  name: Privacy Policy
+  category: gdpr
+  section: 2
+  inventory_applicability: Personal data processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 12-14, Legea 190/2018]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: privacy-policy
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '015'
+  slug: privacy-notice-contact-forms
+  name: Privacy Notice – Contact Forms
+  category: gdpr
+  section: 2
+  inventory_applicability: Contact forms
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [contact_form]
+  mandatory: required
+  legal_basis: [GDPR art. 13]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '016'
+  slug: privacy-notice-user-registration
+  name: Privacy Notice – User Registration
+  category: gdpr
+  section: 2
+  inventory_applicability: User accounts
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accounts]
+  mandatory: required
+  legal_basis: [GDPR art. 13]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '017'
+  slug: privacy-notice-newsletter
+  name: Privacy Notice – Newsletter
+  category: gdpr
+  section: 2
+  inventory_applicability: Newsletter
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [newsletter]
+  mandatory: required
+  legal_basis: [GDPR art. 13, Legea 506/2004 art. 12]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: newsletter-notice
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/newsletter-notice.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 018
+  slug: privacy-notice-job-applicants
+  name: Privacy Notice – Job Applicants
+  category: gdpr
+  section: 2
+  inventory_applicability: Recruitment
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [recruitment]
+  mandatory: required
+  legal_basis: ['GDPR art. 13, 14']
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 019
+  slug: privacy-notice-employees
+  name: Privacy Notice – Employees
+  category: gdpr
+  section: 2
+  inventory_applicability: Employees
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [employees]
+  mandatory: required
+  legal_basis: [GDPR art. 13, Legea 190/2018 art. 5]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '020'
+  slug: privacy-notice-customers
+  name: Privacy Notice – Customers
+  category: gdpr
+  section: 2
+  inventory_applicability: Customer data
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data, online_sales]
+  mandatory: required
+  legal_basis: [GDPR art. 13]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '021'
+  slug: privacy-notice-vendors-and-partners
+  name: Privacy Notice – Vendors and Partners
+  category: gdpr
+  section: 2
+  inventory_applicability: Business relationships
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [b2b]
+  mandatory: conditional
+  legal_basis: ['GDPR art. 13, 14']
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '022'
+  slug: privacy-notice-website-visitors
+  name: Privacy Notice – Website Visitors
+  category: gdpr
+  section: 2
+  inventory_applicability: Website analytics and logs
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website, personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 13, Legea 506/2004 art. 4 alin. (5)]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '023'
+  slug: privacy-notice-cctv
+  name: Privacy Notice – CCTV
+  category: gdpr
+  section: 2
+  inventory_applicability: Video surveillance
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [cctv]
+  mandatory: required
+  legal_basis: [GDPR art. 13, Legea 190/2018 art. 5, Legea 333/2003]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '024'
+  slug: privacy-notice-children
+  name: Privacy Notice – Children
+  category: gdpr
+  section: 2
+  inventory_applicability: Children's data
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [children]
+  mandatory: required
+  legal_basis: ['GDPR art. 8, 12 alin. (1)']
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '025'
+  slug: privacy-notice-ai-processing
+  name: Privacy Notice – AI Processing
+  category: gdpr
+  section: 2
+  inventory_applicability: AI-related processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_personal_data]
+  mandatory: required
+  legal_basis: ['GDPR art. 13, 22', Regulamentul (UE) 2024/1689 (AI Act) art. 50]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '026'
+  slug: privacy-notice-biometric-data
+  name: Privacy Notice – Biometric Data
+  category: gdpr
+  section: 2
+  inventory_applicability: Biometric processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [biometric]
+  mandatory: required
+  review: 'Special-category data: the art. 9 condition relied on must be confirmed.'
+  legal_basis: ['GDPR art. 9, 13', Legea 190/2018 art. 3]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '027'
+  slug: privacy-notice-data-collected-from-third-parties
+  name: Privacy Notice – Data Collected from Third Parties
+  category: gdpr
+  section: 2
+  inventory_applicability: Indirect collection
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [indirect_collection]
+  mandatory: required
+  legal_basis: [GDPR art. 14]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 028
+  slug: data-processing-agreement-dpa
+  name: Data Processing Agreement (DPA)
+  category: gdpr
+  section: 2
+  inventory_applicability: Processors
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability:
+  - any: [uses_processors, processor]
+  mandatory: required
+  legal_basis: [GDPR art. 28, Decizia de punere în aplicare (UE) 2021/915]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: dpa
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/dpa.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 029
+  slug: joint-controller-agreement
+  name: Joint Controller Agreement
+  category: gdpr
+  section: 2
+  inventory_applicability: Joint controllers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [joint_controllers]
+  mandatory: required
+  legal_basis: [GDPR art. 26]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '030'
+  slug: international-data-transfer-agreement
+  name: International Data Transfer Agreement
+  category: gdpr
+  section: 2
+  inventory_applicability: International transfers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [transfers_outside_eea]
+  mandatory: conditional
+  legal_basis: [GDPR art. 44-46]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: dpa
+  consolidated_into: 028
+  generate: true
+  source_template: templates/ro/dpa.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '031'
+  slug: standard-contractual-clauses-scc
+  name: Standard Contractual Clauses (SCC)
+  category: gdpr
+  section: 2
+  inventory_applicability: Applicable international transfers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [transfers_outside_eea]
+  mandatory: conditional
+  legal_basis: [GDPR art. 46 alin. (2) lit. c), Decizia de punere în aplicare (UE) 2021/914]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: dpa
+  consolidated_into: 028
+  generate: true
+  source_template: templates/ro/dpa.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '032'
+  slug: transfer-impact-assessment-tia
+  name: Transfer Impact Assessment (TIA)
+  category: gdpr
+  section: 2
+  inventory_applicability: Relevant international transfers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [transfers_outside_eea]
+  mandatory: conditional
+  review: Whether a transfer impact assessment is needed depends on the transfer tool and destination (adequacy decision,
+    e.g. the EU-US Data Privacy Framework, or SCCs).
+  legal_basis: [GDPR art. 44-46, CJUE C-311/18 (Schrems II), EDPB Recomandările 01/2020]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '033'
+  slug: record-of-processing-activities-ropa
+  name: Record of Processing Activities (ROPA)
+  category: gdpr
+  section: 2
+  inventory_applicability: GDPR Article 30
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 30]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: ropa
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/ropa.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '034'
+  slug: data-retention-policy
+  name: Data Retention Policy
+  category: gdpr
+  section: 2
+  inventory_applicability: Personal data processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 5 alin. (1) lit. e), GDPR art. 13 alin. (2) lit. a)]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: retention-policy
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/retention-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '035'
+  slug: data-retention-schedule
+  name: Data Retention Schedule
+  category: gdpr
+  section: 2
+  inventory_applicability: Personal data processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 5 alin. (1) lit. e), GDPR art. 30 alin. (1) lit. f)]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: retention-policy
+  consolidated_into: '034'
+  generate: true
+  source_template: templates/ro/retention-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '036'
+  slug: data-subject-rights-procedure
+  name: Data Subject Rights Procedure
+  category: gdpr
+  section: 2
+  inventory_applicability: Personal data processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 12-22]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: dsar-procedure
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/dsar-procedure.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '037'
+  slug: data-subject-access-request-dsar-procedure
+  name: Data Subject Access Request (DSAR) Procedure
+  category: gdpr
+  section: 2
+  inventory_applicability: Personal data processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: ['GDPR art. 12, 15']
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: dsar-procedure
+  consolidated_into: '036'
+  generate: true
+  source_template: templates/ro/dsar-procedure.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 038
+  slug: data-breach-response-policy
+  name: Data Breach Response Policy
+  category: gdpr
+  section: 2
+  inventory_applicability: Personal data processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: ['GDPR art. 33, 34']
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: data-breach-procedure
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/data-breach-procedure.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 039
+  slug: data-breach-register
+  name: Data Breach Register
+  category: gdpr
+  section: 2
+  inventory_applicability: Personal data processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 33 alin. (5)]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: data-breach-procedure
+  consolidated_into: 038
+  generate: true
+  source_template: templates/ro/data-breach-procedure.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '040'
+  slug: data-protection-impact-assessment-dpia
+  name: Data Protection Impact Assessment (DPIA)
+  category: gdpr
+  section: 2
+  inventory_applicability: High-risk processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [high_risk_processing]
+  mandatory: required
+  review: Whether the processing is likely to result in a high risk (GDPR art. 35(3), ANSPDCP list) is a legal judgement.
+  legal_basis: [GDPR art. 35, Decizia ANSPDCP nr. 174/2018]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '041'
+  slug: legitimate-interest-assessment-lia
+  name: Legitimate Interest Assessment (LIA)
+  category: gdpr
+  section: 2
+  inventory_applicability: Legitimate interest
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: conditional
+  required_if: legitimate_interest
+  legal_basis: [GDPR art. 6 alin. (1) lit. f), GDPR art. 5 alin. (2)]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '042'
+  slug: consent-management-policy
+  name: Consent Management Policy
+  category: gdpr
+  section: 2
+  inventory_applicability: Consent-based processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consent_processing]
+  mandatory: recommended
+  legal_basis: [GDPR art. 7]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '043'
+  slug: consent-records-register
+  name: Consent Records Register
+  category: gdpr
+  section: 2
+  inventory_applicability: Consent-based processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consent_processing]
+  mandatory: required
+  legal_basis: [GDPR art. 7 alin. (1)]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '044'
+  slug: data-protection-policy
+  name: Data Protection Policy
+  category: gdpr
+  section: 2
+  inventory_applicability: Internal governance
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: conditional
+  legal_basis: [GDPR art. 24 alin. (2)]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '045'
+  slug: dpo-appointment-documentation
+  name: DPO Appointment Documentation
+  category: gdpr
+  section: 2
+  inventory_applicability: Where DPO required
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: conditional
+  required_if: dpo_appointed
+  legal_basis: [GDPR art. 37-39]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '046'
+  slug: dpo-contact-information
+  name: DPO Contact Information
+  category: gdpr
+  section: 2
+  inventory_applicability: Where applicable
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [dpo_appointed]
+  mandatory: required
+  legal_basis: [GDPR art. 13 alin. (1) lit. b), GDPR art. 37 alin. (7)]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '047'
+  slug: data-subject-rights-information
+  name: Data Subject Rights Information
+  category: gdpr
+  section: 2
+  inventory_applicability: Transparency
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 13 alin. (2) lit. b)-d), GDPR art. 15-22]
+  document_type: public
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 048
+  slug: privacy-by-design-policy
+  name: Privacy by Design Policy
+  category: gdpr
+  section: 2
+  inventory_applicability: Internal governance
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: recommended
+  legal_basis: [GDPR art. 25]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 049
+  slug: data-anonymization-and-pseudonymization-policy
+  name: Data Anonymization and Pseudonymization Policy
+  category: gdpr
+  section: 2
+  inventory_applicability: Where applicable
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: recommended
+  legal_basis: [GDPR art. 4 pct. 5, 'GDPR art. 25, 32']
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '050'
+  slug: data-protection-training-policy
+  name: Data Protection Training Policy
+  category: gdpr
+  section: 2
+  inventory_applicability: Internal governance
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: recommended
+  legal_basis: [GDPR art. 32 alin. (4), GDPR art. 39 alin. (1) lit. b)]
+  document_type: internal
+  requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '051'
+  slug: cookie-policy
+  name: Cookie Policy
+  category: cookies
+  section: 3
+  inventory_applicability: Cookies / similar technologies
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [cookies]
+  mandatory: required
+  legal_basis: [Legea 506/2004 art. 4 alin. (5), GDPR art. 13]
+  document_type: public
+  requires: [cookie_inventory, consent_mechanism, recipients]
+  template: cookie-policy
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/cookie-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '052'
+  slug: cookie-consent-banner
+  name: Cookie Consent Banner
+  category: cookies
+  section: 3
+  inventory_applicability: Non-essential tracking
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [non_essential_tracking]
+  mandatory: required
+  legal_basis: [Legea 506/2004 art. 4 alin. (5) (modificată prin Legea 219/2026)]
+  document_type: public
+  requires: [cookie_inventory, consent_mechanism, recipients]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '053'
+  slug: cookie-consent-management-interface
+  name: Cookie Consent Management Interface
+  category: cookies
+  section: 3
+  inventory_applicability: Non-essential tracking
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [non_essential_tracking]
+  mandatory: required
+  legal_basis: [Legea 506/2004 art. 4 alin. (5) (modificată prin Legea 219/2026), GDPR art. 7 alin. (3)]
+  document_type: public
+  requires: [cookie_inventory, consent_mechanism, recipients]
+  template: null
+  consolidated_into: '052'
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '054'
+  slug: cookie-inventory
+  name: Cookie Inventory
+  category: cookies
+  section: 3
+  inventory_applicability: Cookies / similar technologies
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [cookies]
+  mandatory: required
+  legal_basis: [Legea 506/2004 art. 4 alin. (5)]
+  document_type: public
+  requires: [cookie_inventory, consent_mechanism, recipients]
+  template: cookie-policy
+  consolidated_into: '051'
+  generate: true
+  source_template: templates/ro/cookie-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '055'
+  slug: cookie-classification-register
+  name: Cookie Classification Register
+  category: cookies
+  section: 3
+  inventory_applicability: Cookies / similar technologies
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [cookies]
+  mandatory: recommended
+  legal_basis: [Legea 506/2004 art. 4 alin. (5)]
+  document_type: public
+  requires: [cookie_inventory, consent_mechanism, recipients]
+  template: cookie-policy
+  consolidated_into: '051'
+  generate: true
+  source_template: templates/ro/cookie-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '056'
+  slug: cookie-consent-records
+  name: Cookie Consent Records
+  category: cookies
+  section: 3
+  inventory_applicability: Where consent is required
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [non_essential_tracking]
+  mandatory: required
+  legal_basis: [GDPR art. 7 alin. (1)]
+  document_type: internal
+  requires: [cookie_inventory, consent_mechanism, recipients]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '057'
+  slug: third-party-tracking-disclosure
+  name: Third-Party Tracking Disclosure
+  category: cookies
+  section: 3
+  inventory_applicability: Third-party trackers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [non_essential_tracking]
+  mandatory: required
+  legal_basis: [GDPR art. 13 alin. (1) lit. e), Legea 506/2004 art. 4 alin. (5)]
+  document_type: public
+  requires: [cookie_inventory, consent_mechanism, recipients]
+  template: cookie-policy
+  consolidated_into: '051'
+  generate: true
+  source_template: templates/ro/cookie-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 058
+  slug: analytics-privacy-notice
+  name: Analytics Privacy Notice
+  category: cookies
+  section: 3
+  inventory_applicability: Analytics
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [analytics]
+  mandatory: required
+  legal_basis: [GDPR art. 13, Legea 506/2004 art. 4 alin. (5)]
+  document_type: public
+  requires: [cookie_inventory, consent_mechanism, recipients]
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 059
+  slug: advertising-tracking-disclosure
+  name: Advertising Tracking Disclosure
+  category: cookies
+  section: 3
+  inventory_applicability: Advertising trackers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [advertising]
+  mandatory: required
+  legal_basis: [GDPR art. 13, Legea 506/2004 art. 4 alin. (5)]
+  document_type: public
+  requires: [cookie_inventory, consent_mechanism, recipients]
+  template: cookie-policy
+  consolidated_into: '051'
+  generate: true
+  source_template: templates/ro/cookie-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '060'
+  slug: consent-withdrawal-procedure
+  name: Consent Withdrawal Procedure
+  category: cookies
+  section: 3
+  inventory_applicability: Consent-based tracking
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [non_essential_tracking]
+  mandatory: required
+  legal_basis: [GDPR art. 7 alin. (3)]
+  document_type: public
+  requires: [cookie_inventory, consent_mechanism, recipients]
+  template: cookie-policy
+  consolidated_into: '051'
+  generate: true
+  source_template: templates/ro/cookie-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '061'
+  slug: terms-of-sale
+  name: Terms of Sale
+  category: ecommerce
+  section: 4
+  inventory_applicability: Online sales
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_sales]
+  mandatory: required
+  legal_basis: [OUG 34/2014, Legea 365/2002 art. 7-9, Codul civil art. 1203]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: terms-of-sale
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/terms-of-sale.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '062'
+  slug: pre-contractual-consumer-information
+  name: Pre-contractual Consumer Information
+  category: ecommerce
+  section: 4
+  inventory_applicability: B2C sales
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consumer_sales]
+  mandatory: required
+  legal_basis: ['OUG 34/2014 art. 6, 8']
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: terms-of-sale
+  consolidated_into: '061'
+  generate: true
+  source_template: templates/ro/terms-of-sale.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '063'
+  slug: ordering-and-checkout-terms
+  name: Ordering and Checkout Terms
+  category: ecommerce
+  section: 4
+  inventory_applicability: Online ordering
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_sales]
+  mandatory: required
+  legal_basis: [Legea 365/2002 art. 9-10, OUG 34/2014 art. 8 alin. (2)]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: terms-of-sale
+  consolidated_into: '061'
+  generate: true
+  source_template: templates/ro/terms-of-sale.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '064'
+  slug: payment-policy
+  name: Payment Policy
+  category: ecommerce
+  section: 4
+  inventory_applicability: Online payments
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_payments]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. g), Legea 365/2002 art. 5]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: terms-of-sale
+  consolidated_into: '061'
+  generate: true
+  source_template: templates/ro/terms-of-sale.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '065'
+  slug: shipping-and-delivery-policy
+  name: Shipping and Delivery Policy
+  category: ecommerce
+  section: 4
+  inventory_applicability: Physical goods
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [sells_goods]
+  mandatory: conditional
+  required_if: b2c
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. g)]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: shipping-delivery
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/shipping-delivery.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '066'
+  slug: returns-and-refunds-policy
+  name: Returns and Refunds Policy
+  category: ecommerce
+  section: 4
+  inventory_applicability: Consumer sales
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consumer_sales]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 9-14]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: returns-refunds
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/returns-refunds.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '067'
+  slug: right-of-withdrawal-information
+  name: Right of Withdrawal Information
+  category: ecommerce
+  section: 4
+  inventory_applicability: Applicable distance contracts
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consumer_sales]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. h), OUG 34/2014 art. 9-16]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: withdrawal-information
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/withdrawal-information.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 068
+  slug: standard-withdrawal-form
+  name: Standard Withdrawal Form
+  category: ecommerce
+  section: 4
+  inventory_applicability: Applicable distance contracts
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consumer_sales]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. h), 'OUG 34/2014 Anexa, partea B']
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: withdrawal-form
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/withdrawal-form.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 069
+  slug: online-withdrawal-mechanism
+  name: Online Withdrawal Mechanism
+  category: ecommerce
+  section: 4
+  inventory_applicability: Applicable contracts under updated EU rules
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consumer_sales]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 11^1 (introdus prin OUG 18/2026), Directiva 2011/83/UE art. 11a]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: withdrawal-information
+  consolidated_into: '067'
+  generate: true
+  source_template: templates/ro/withdrawal-information.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '070'
+  slug: order-cancellation-policy
+  name: Order Cancellation Policy
+  category: ecommerce
+  section: 4
+  inventory_applicability: Online sales
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_sales]
+  mandatory: conditional
+  legal_basis: [OUG 34/2014 art. 9, Codul civil art. 1203]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: terms-of-sale
+  consolidated_into: '061'
+  generate: true
+  source_template: templates/ro/terms-of-sale.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '071'
+  slug: legal-guarantee-of-conformity-policy
+  name: Legal Guarantee of Conformity Policy
+  category: ecommerce
+  section: 4
+  inventory_applicability: Consumer goods
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consumer_goods]
+  mandatory: required
+  legal_basis: [OUG 140/2021, OUG 34/2014 art. 6 alin. (1) lit. l)]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: legal-guarantee
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/legal-guarantee.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '072'
+  slug: commercial-warranty-policy
+  name: Commercial Warranty Policy
+  category: ecommerce
+  section: 4
+  inventory_applicability: Where offered
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [commercial_warranty]
+  mandatory: required
+  legal_basis: [OUG 140/2021 art. 15]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: legal-guarantee
+  consolidated_into: '071'
+  generate: true
+  source_template: templates/ro/legal-guarantee.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '073'
+  slug: digital-content-and-digital-services-terms
+  name: Digital Content and Digital Services Terms
+  category: ecommerce
+  section: 4
+  inventory_applicability: Digital products
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [digital_products]
+  mandatory: conditional
+  required_if: b2c
+  legal_basis: [OUG 141/2021]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '074'
+  slug: digital-content-conformity-information
+  name: Digital Content Conformity Information
+  category: ecommerce
+  section: 4
+  inventory_applicability: Digital products
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consumer_digital]
+  mandatory: required
+  legal_basis: [OUG 141/2021 art. 6-8]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: legal-guarantee
+  consolidated_into: '071'
+  generate: true
+  source_template: templates/ro/legal-guarantee.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '075'
+  slug: subscription-and-recurring-payment-terms
+  name: Subscription and Recurring Payment Terms
+  category: ecommerce
+  section: 4
+  inventory_applicability: Subscriptions
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [subscriptions]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. o)-p), Legea 193/2000]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: subscription-terms
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/subscription-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '076'
+  slug: pre-order-terms
+  name: Pre-order Terms
+  category: ecommerce
+  section: 4
+  inventory_applicability: Pre-orders
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [preorders]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. g)]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '077'
+  slug: backorder-policy
+  name: Backorder Policy
+  category: ecommerce
+  section: 4
+  inventory_applicability: Backorders
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [backorders]
+  mandatory: conditional
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. g)]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: shipping-delivery
+  consolidated_into: '065'
+  generate: true
+  source_template: templates/ro/shipping-delivery.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 078
+  slug: product-availability-information
+  name: Product Availability Information
+  category: ecommerce
+  section: 4
+  inventory_applicability: Product sales
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [sells_goods]
+  mandatory: conditional
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. g), Legea 363/2007]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: shipping-delivery
+  consolidated_into: '065'
+  generate: true
+  source_template: templates/ro/shipping-delivery.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 079
+  slug: pricing-and-tax-information
+  name: Pricing and Tax Information
+  category: ecommerce
+  section: 4
+  inventory_applicability: Online sales
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_sales]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. e), HG 947/2000, Legea 365/2002 art. 5 alin. (2)]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: terms-of-sale
+  consolidated_into: '061'
+  generate: true
+  source_template: templates/ro/terms-of-sale.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 080
+  slug: discount-and-price-reduction-disclosure
+  name: Discount and Price Reduction Disclosure
+  category: ecommerce
+  section: 4
+  inventory_applicability: Price reductions
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [price_reductions]
+  mandatory: required
+  legal_basis: [HG 947/2000 art. 4^1, Directiva 98/6/CE art. 6a]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: terms-of-sale
+  consolidated_into: '061'
+  generate: true
+  source_template: templates/ro/terms-of-sale.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 081
+  slug: product-information-and-specifications
+  name: Product Information and Specifications
+  category: ecommerce
+  section: 4
+  inventory_applicability: Product sales
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [sells_goods]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. a), OG 21/1992 art. 18]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 082
+  slug: product-safety-information
+  name: Product Safety Information
+  category: ecommerce
+  section: 4
+  inventory_applicability: Relevant products
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [sells_goods]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2023/988 (GPSR) art. 19]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 083
+  slug: complaint-handling-policy
+  name: Complaint Handling Policy
+  category: ecommerce
+  section: 4
+  inventory_applicability: Consumer sales
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consumer_sales]
+  mandatory: required
+  legal_basis: [OG 21/1992, OUG 34/2014 art. 6 alin. (1) lit. d), Ordinul ANPC nr. 449/2022]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: consumer-disputes
+  consolidated_into: '012'
+  generate: true
+  source_template: templates/ro/consumer-disputes.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 084
+  slug: alternative-dispute-resolution-sal-information
+  name: Alternative Dispute Resolution (SAL) Information
+  category: ecommerce
+  section: 4
+  inventory_applicability: Applicable consumer traders
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consumer_sales]
+  mandatory: required
+  legal_basis: [OG 38/2015 art. 19, Ordinul ANPC nr. 449/2022 (modificat prin Ordinul ANPC nr. 270/2026)]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: consumer-disputes
+  consolidated_into: '012'
+  generate: true
+  source_template: templates/ro/consumer-disputes.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 085
+  slug: consumer-dispute-resolution-procedure
+  name: Consumer Dispute Resolution Procedure
+  category: ecommerce
+  section: 4
+  inventory_applicability: Applicable consumer traders
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [consumer_sales]
+  mandatory: conditional
+  legal_basis: [OG 38/2015, Regulamentul (UE) 2024/3228]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: consumer-disputes
+  consolidated_into: '012'
+  generate: true
+  source_template: templates/ro/consumer-disputes.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 086
+  slug: gift-card-terms
+  name: Gift Card Terms
+  category: ecommerce
+  section: 4
+  inventory_applicability: Gift cards
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [gift_cards]
+  mandatory: required
+  legal_basis: [Legea 363/2007, Codul civil art. 1203]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 087
+  slug: loyalty-programme-terms
+  name: Loyalty Programme Terms
+  category: ecommerce
+  section: 4
+  inventory_applicability: Loyalty programmes
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [loyalty]
+  mandatory: required
+  legal_basis: [Legea 363/2007, Codul civil art. 1203, GDPR art. 13]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 088
+  slug: promotional-campaign-terms
+  name: Promotional Campaign Terms
+  category: ecommerce
+  section: 4
+  inventory_applicability: Promotions
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [promotions]
+  mandatory: required
+  legal_basis: [OG 99/2000, HG 947/2000 art. 4^1, Legea 363/2007]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 089
+  slug: pre-order-cancellation-and-refund-terms
+  name: Pre-order Cancellation and Refund Terms
+  category: ecommerce
+  section: 4
+  inventory_applicability: Pre-orders
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [preorders]
+  mandatory: required
+  legal_basis: ['OUG 34/2014 art. 6, 9-14']
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: null
+  consolidated_into: '076'
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 090
+  slug: marketplace-consumer-information
+  name: Marketplace Consumer Information
+  category: ecommerce
+  section: 4
+  inventory_applicability: Marketplace sales
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [marketplace]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 6^1, Directiva (UE) 2019/2161]
+  document_type: public
+  requires: [business_identity, products, prices, payment_methods, delivery, returns, complaints]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 091
+  slug: terms-of-service
+  name: Terms of Service
+  category: saas
+  section: 5
+  inventory_applicability: SaaS
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [saas]
+  mandatory: required
+  legal_basis: [Codul civil art. 1203, Legea 365/2002, OUG 141/2021, Regulamentul (UE) 2023/2854 (Data Act) art. 23-26]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: saas-terms
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/saas-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 092
+  slug: software-licence-agreement-eula
+  name: Software Licence Agreement (EULA)
+  category: saas
+  section: 5
+  inventory_applicability: Software
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [software]
+  mandatory: conditional
+  legal_basis: [Legea 8/1996 art. 73-81, Codul civil art. 1203]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 093
+  slug: subscription-agreement
+  name: Subscription Agreement
+  category: saas
+  section: 5
+  inventory_applicability: Subscriptions
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [subscriptions]
+  mandatory: required
+  legal_basis: [OUG 34/2014, OUG 141/2021]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: saas-terms
+  consolidated_into: 091
+  generate: true
+  source_template: templates/ro/saas-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 094
+  slug: service-level-agreement-sla
+  name: Service Level Agreement (SLA)
+  category: saas
+  section: 5
+  inventory_applicability: Contractual service levels
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [saas]
+  mandatory: conditional
+  legal_basis: [Codul civil art. 1166]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 095
+  slug: acceptable-use-policy
+  name: Acceptable Use Policy
+  category: saas
+  section: 5
+  inventory_applicability: SaaS / platforms
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability:
+  - any: [saas, hosts_user_content]
+  mandatory: conditional
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: acceptable-use
+  consolidated_into: 009
+  generate: true
+  source_template: templates/ro/acceptable-use.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 096
+  slug: fair-usage-policy
+  name: Fair Usage Policy
+  category: saas
+  section: 5
+  inventory_applicability: Usage limits
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [saas]
+  mandatory: conditional
+  legal_basis: [Codul civil art. 1203, Regulamentul (UE) 2022/2065 (DSA) art. 14]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: acceptable-use
+  consolidated_into: 009
+  generate: true
+  source_template: templates/ro/acceptable-use.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 097
+  slug: api-terms-of-use
+  name: API Terms of Use
+  category: saas
+  section: 5
+  inventory_applicability: Public / commercial API
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [api]
+  mandatory: conditional
+  legal_basis: [Codul civil art. 1203, Legea 8/1996]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 098
+  slug: developer-terms-and-conditions
+  name: Developer Terms and Conditions
+  category: saas
+  section: 5
+  inventory_applicability: Developer platforms
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [api]
+  mandatory: conditional
+  legal_basis: [Codul civil art. 1203]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: 099
+  slug: account-suspension-policy
+  name: Account Suspension Policy
+  category: saas
+  section: 5
+  inventory_applicability: User accounts
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accounts]
+  mandatory: conditional
+  legal_basis: ['Regulamentul (UE) 2022/2065 (DSA) art. 14, 23', Regulamentul (UE) 2019/1150 (P2B) art. 4]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: saas-terms
+  consolidated_into: 091
+  generate: true
+  source_template: templates/ro/saas-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '100'
+  slug: account-termination-policy
+  name: Account Termination Policy
+  category: saas
+  section: 5
+  inventory_applicability: User accounts
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accounts]
+  mandatory: conditional
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14, Regulamentul (UE) 2019/1150 (P2B) art. 4]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: saas-terms
+  consolidated_into: 091
+  generate: true
+  source_template: templates/ro/saas-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '101'
+  slug: cancellation-policy
+  name: Cancellation Policy
+  category: saas
+  section: 5
+  inventory_applicability: Subscriptions
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [subscriptions]
+  mandatory: required
+  legal_basis: [OUG 34/2014 art. 6 alin. (1) lit. o)-p), OUG 141/2021 art. 15-18]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: subscription-terms
+  consolidated_into: '075'
+  generate: true
+  source_template: templates/ro/subscription-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '102'
+  slug: refund-policy
+  name: Refund Policy
+  category: saas
+  section: 5
+  inventory_applicability: Paid services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_sales]
+  mandatory: conditional
+  required_if: b2c
+  legal_basis: [OUG 34/2014 art. 13-14]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: returns-refunds
+  also_covered_by: [subscription-terms]
+  consolidated_into: '066'
+  generate: true
+  source_template: templates/ro/returns-refunds.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '103'
+  slug: support-and-maintenance-policy
+  name: Support and Maintenance Policy
+  category: saas
+  section: 5
+  inventory_applicability: Support services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [saas]
+  mandatory: conditional
+  legal_basis: [Codul civil art. 1166]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '104'
+  slug: service-availability-policy
+  name: Service Availability Policy
+  category: saas
+  section: 5
+  inventory_applicability: SaaS
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [saas]
+  mandatory: conditional
+  legal_basis: [OUG 141/2021 art. 6-8, Regulamentul (UE) 2023/2854 (Data Act)]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: saas-terms
+  consolidated_into: 091
+  generate: true
+  source_template: templates/ro/saas-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '105'
+  slug: data-export-and-portability-policy
+  name: Data Export and Portability Policy
+  category: saas
+  section: 5
+  inventory_applicability: SaaS
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [saas]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2023/2854 (Data Act) art. 23-26, GDPR art. 20]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: saas-terms
+  consolidated_into: 091
+  generate: true
+  source_template: templates/ro/saas-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '106'
+  slug: customer-data-ownership-policy
+  name: Customer Data Ownership Policy
+  category: saas
+  section: 5
+  inventory_applicability: SaaS
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [saas]
+  mandatory: conditional
+  legal_basis: [Regulamentul (UE) 2023/2854 (Data Act), Legea 8/1996]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: saas-terms
+  consolidated_into: 091
+  generate: true
+  source_template: templates/ro/saas-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '107'
+  slug: software-update-policy
+  name: Software Update Policy
+  category: saas
+  section: 5
+  inventory_applicability: Software
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [software]
+  mandatory: conditional
+  legal_basis: ['OUG 141/2021 art. 8, 19']
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: saas-terms
+  consolidated_into: 091
+  generate: true
+  source_template: templates/ro/saas-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '108'
+  slug: beta-services-disclaimer
+  name: Beta Services Disclaimer
+  category: saas
+  section: 5
+  inventory_applicability: Beta products
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [beta_features]
+  mandatory: conditional
+  legal_basis: [Regulamentul (UE) 2023/2854 (Data Act) art. 31]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: saas-terms
+  consolidated_into: 091
+  generate: true
+  source_template: templates/ro/saas-terms.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '109'
+  slug: open-source-software-disclosure
+  name: Open Source Software Disclosure
+  category: saas
+  section: 5
+  inventory_applicability: Software using OSS
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [software]
+  mandatory: recommended
+  legal_basis: [Legea 8/1996]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '110'
+  slug: third-party-software-and-services-disclosure
+  name: Third-Party Software and Services Disclosure
+  category: saas
+  section: 5
+  inventory_applicability: Integrated services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [uses_processors]
+  mandatory: recommended
+  legal_basis: [GDPR art. 13 alin. (1) lit. e)]
+  document_type: public
+  requires: [business_identity, service_description, plans_and_prices, support, data_handling]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '111'
+  slug: newsletter-privacy-notice
+  name: Newsletter Privacy Notice
+  category: marketing
+  section: 6
+  inventory_applicability: Newsletter
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [newsletter]
+  mandatory: required
+  legal_basis: [GDPR art. 13, Legea 506/2004 art. 12]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: newsletter-notice
+  consolidated_into: '017'
+  generate: true
+  source_template: templates/ro/newsletter-notice.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '112'
+  slug: marketing-consent-notice
+  name: Marketing Consent Notice
+  category: marketing
+  section: 6
+  inventory_applicability: Direct marketing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [direct_marketing]
+  mandatory: required
+  legal_basis: ['GDPR art. 6 alin. (1) lit. a), art. 7', Legea 506/2004 art. 12]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: newsletter-notice
+  consolidated_into: '017'
+  generate: true
+  source_template: templates/ro/newsletter-notice.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '113'
+  slug: direct-marketing-policy
+  name: Direct Marketing Policy
+  category: marketing
+  section: 6
+  inventory_applicability: Direct marketing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [direct_marketing]
+  mandatory: conditional
+  legal_basis: [GDPR art. 21 alin. (2)-(3), Legea 506/2004 art. 12]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: newsletter-notice
+  consolidated_into: '017'
+  generate: true
+  source_template: templates/ro/newsletter-notice.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '114'
+  slug: unsubscribe-policy-mechanism
+  name: Unsubscribe Policy / Mechanism
+  category: marketing
+  section: 6
+  inventory_applicability: Commercial emails
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [direct_marketing]
+  mandatory: required
+  legal_basis: [Legea 506/2004 art. 12 alin. (2)-(3), GDPR art. 21]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: newsletter-notice
+  consolidated_into: '017'
+  generate: true
+  source_template: templates/ro/newsletter-notice.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '115'
+  slug: email-communication-policy
+  name: Email Communication Policy
+  category: marketing
+  section: 6
+  inventory_applicability: Commercial emails
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [direct_marketing]
+  mandatory: conditional
+  legal_basis: [Legea 506/2004 art. 12]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: newsletter-notice
+  consolidated_into: '017'
+  generate: true
+  source_template: templates/ro/newsletter-notice.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '116'
+  slug: sms-marketing-disclosure
+  name: SMS Marketing Disclosure
+  category: marketing
+  section: 6
+  inventory_applicability: SMS marketing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [sms_marketing]
+  mandatory: required
+  legal_basis: [Legea 506/2004 art. 12]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '117'
+  slug: affiliate-disclosure
+  name: Affiliate Disclosure
+  category: marketing
+  section: 6
+  inventory_applicability: Affiliate links
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [affiliate]
+  mandatory: required
+  legal_basis: [Legea 363/2007 Anexa nr. 1, Legea 158/2008]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '118'
+  slug: sponsored-content-disclosure
+  name: Sponsored Content Disclosure
+  category: marketing
+  section: 6
+  inventory_applicability: Sponsored content
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [sponsored_content]
+  mandatory: required
+  legal_basis: [Legea 363/2007 Anexa nr. 1 pct. 11, Legea 148/2000]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '119'
+  slug: influencer-advertising-disclosure
+  name: Influencer Advertising Disclosure
+  category: marketing
+  section: 6
+  inventory_applicability: Influencer campaigns
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [influencer]
+  mandatory: required
+  legal_basis: [Legea 363/2007, Legea 148/2000]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '120'
+  slug: advertising-transparency-policy
+  name: Advertising Transparency Policy
+  category: marketing
+  section: 6
+  inventory_applicability: Online advertising
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [advertising]
+  mandatory: conditional
+  legal_basis: [Legea 148/2000, Legea 158/2008, Regulamentul (UE) 2022/2065 (DSA) art. 26]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '121'
+  slug: personalised-advertising-disclosure
+  name: Personalised Advertising Disclosure
+  category: marketing
+  section: 6
+  inventory_applicability: Personalised ads
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personalised_ads]
+  mandatory: required
+  legal_basis: ['GDPR art. 13, 21', Legea 506/2004 art. 4 alin. (5), Regulamentul (UE) 2022/2065 (DSA) art. 26]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: cookie-policy
+  consolidated_into: '051'
+  generate: true
+  source_template: templates/ro/cookie-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '122'
+  slug: profiling-and-automated-decision-making-notice
+  name: Profiling and Automated Decision-Making Notice
+  category: marketing
+  section: 6
+  inventory_applicability: Profiling
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [profiling]
+  mandatory: required
+  legal_basis: [GDPR art. 13 alin. (2) lit. f), 'GDPR art. 21, 22']
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '123'
+  slug: marketing-partner-data-sharing-notice
+  name: Marketing Partner Data Sharing Notice
+  category: marketing
+  section: 6
+  inventory_applicability: Data sharing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [data_sharing]
+  mandatory: required
+  legal_basis: [GDPR art. 6 alin. (1) lit. a), GDPR art. 13 alin. (1) lit. e)]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '124'
+  slug: competition-and-giveaway-terms
+  name: Competition and Giveaway Terms
+  category: marketing
+  section: 6
+  inventory_applicability: Contests
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [contests]
+  mandatory: required
+  legal_basis: [OG 99/2000, Legea 363/2007, Codul civil art. 1203]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '125'
+  slug: referral-programme-terms
+  name: Referral Programme Terms
+  category: marketing
+  section: 6
+  inventory_applicability: Referral programmes
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [referral]
+  mandatory: required
+  legal_basis: [Legea 363/2007, Codul civil art. 1203]
+  document_type: public
+  requires: [business_identity, marketing_channels, consent_mechanism]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '126'
+  slug: marketplace-terms-and-conditions
+  name: Marketplace Terms and Conditions
+  category: platforms
+  section: 7
+  inventory_applicability: Marketplace
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [marketplace]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 30-32, OUG 34/2014 art. 6^1, Regulamentul (UE) 2019/1150 (P2B) art.
+      3]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '127'
+  slug: seller-agreement
+  name: Seller Agreement
+  category: platforms
+  section: 7
+  inventory_applicability: Third-party sellers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [marketplace]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2019/1150 (P2B) art. 3, Codul civil art. 1203]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '128'
+  slug: seller-code-of-conduct
+  name: Seller Code of Conduct
+  category: platforms
+  section: 7
+  inventory_applicability: Marketplace
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [marketplace]
+  mandatory: recommended
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '129'
+  slug: seller-verification-policy
+  name: Seller Verification Policy
+  category: platforms
+  section: 7
+  inventory_applicability: DSA marketplace obligations
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [marketplace]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 30]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '130'
+  slug: trader-traceability-information
+  name: Trader Traceability Information
+  category: platforms
+  section: 7
+  inventory_applicability: DSA marketplace obligations
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [marketplace]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 30-31]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '131'
+  slug: content-moderation-policy
+  name: Content Moderation Policy
+  category: platforms
+  section: 7
+  inventory_applicability: User-generated content
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [hosts_user_content]
+  mandatory: conditional
+  legal_basis: ['Regulamentul (UE) 2022/2065 (DSA) art. 14, 15']
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '132'
+  slug: illegal-content-reporting-procedure
+  name: Illegal Content Reporting Procedure
+  category: platforms
+  section: 7
+  inventory_applicability: DSA hosting/platform services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [hosts_user_content]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 16, Legea 50/2024]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '133'
+  slug: notice-and-action-policy
+  name: Notice and Action Policy
+  category: platforms
+  section: 7
+  inventory_applicability: DSA hosting/platform services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [hosts_user_content]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 16-17]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: '132'
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '134'
+  slug: content-appeals-procedure
+  name: Content Appeals Procedure
+  category: platforms
+  section: 7
+  inventory_applicability: DSA applicable services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_platform]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 20]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '135'
+  slug: user-complaints-procedure
+  name: User Complaints Procedure
+  category: platforms
+  section: 7
+  inventory_applicability: DSA applicable services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_platform]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 20-21]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '136'
+  slug: transparency-reporting-policy
+  name: Transparency Reporting Policy
+  category: platforms
+  section: 7
+  inventory_applicability: Applicable DSA providers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [hosts_user_content]
+  mandatory: conditional
+  legal_basis: ['Regulamentul (UE) 2022/2065 (DSA) art. 15, 19, 24']
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '137'
+  slug: recommendation-system-transparency-notice
+  name: Recommendation System Transparency Notice
+  category: platforms
+  section: 7
+  inventory_applicability: Applicable platforms
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_platform]
+  mandatory: conditional
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 27]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '138'
+  slug: advertising-transparency-notice
+  name: Advertising Transparency Notice
+  category: platforms
+  section: 7
+  inventory_applicability: Applicable platforms
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_platform, advertising]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 26]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '139'
+  slug: review-and-rating-policy
+  name: Review and Rating Policy
+  category: platforms
+  section: 7
+  inventory_applicability: Reviews
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [reviews]
+  mandatory: required
+  legal_basis: [Legea 363/2007 art. 7 alin. (6), Legea 363/2007 Anexa nr. 1 pct. 23^2-23^3]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '140'
+  slug: user-generated-content-terms
+  name: User-Generated Content Terms
+  category: platforms
+  section: 7
+  inventory_applicability: UGC
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ugc]
+  mandatory: conditional
+  legal_basis: [Legea 8/1996, Regulamentul (UE) 2022/2065 (DSA) art. 14]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '141'
+  slug: copyright-infringement-takedown-policy
+  name: Copyright Infringement / Takedown Policy
+  category: platforms
+  section: 7
+  inventory_applicability: UGC
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [hosts_user_content]
+  mandatory: conditional
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 16, Legea 8/1996, Directiva (UE) 2019/790 art. 17]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '142'
+  slug: repeat-infringer-policy
+  name: Repeat Infringer Policy
+  category: platforms
+  section: 7
+  inventory_applicability: Where applicable
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [hosts_user_content]
+  mandatory: recommended
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 23]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '143'
+  slug: community-guidelines
+  name: Community Guidelines
+  category: platforms
+  section: 7
+  inventory_applicability: Communities
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ugc]
+  mandatory: recommended
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '144'
+  slug: account-verification-policy
+  name: Account Verification Policy
+  category: platforms
+  section: 7
+  inventory_applicability: Platforms
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [online_platform, accounts]
+  mandatory: recommended
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '145'
+  slug: seller-ranking-and-search-disclosure
+  name: Seller Ranking and Search Disclosure
+  category: platforms
+  section: 7
+  inventory_applicability: Marketplaces
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [marketplace]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2019/1150 (P2B) art. 5, Legea 363/2007 Anexa nr. 1 pct. 11^1]
+  document_type: public
+  requires: [business_identity, moderation_process, contact_points]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '146'
+  slug: accessibility-statement
+  name: Accessibility Statement
+  category: accessibility
+  section: 8
+  inventory_applicability: Applicable services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accessibility_in_scope, '!microenterprise']
+  mandatory: required
+  legal_basis: ['Legea 232/2022 art. 13, Anexa nr. 5']
+  document_type: public
+  requires: [accessibility_assessment, contact]
+  template: accessibility-statement
+  consolidated_into: '010'
+  generate: true
+  source_template: templates/ro/accessibility-statement.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '147'
+  slug: accessibility-information
+  name: Accessibility Information
+  category: accessibility
+  section: 8
+  inventory_applicability: EAA-covered services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accessibility_in_scope, '!microenterprise']
+  mandatory: required
+  legal_basis: [Legea 232/2022 Anexa nr. 5, Directiva (UE) 2019/882 Anexa V]
+  document_type: public
+  requires: [accessibility_assessment, contact]
+  template: accessibility-statement
+  consolidated_into: '010'
+  generate: true
+  source_template: templates/ro/accessibility-statement.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '148'
+  slug: accessibility-compliance-documentation
+  name: Accessibility Compliance Documentation
+  category: accessibility
+  section: 8
+  inventory_applicability: EAA-covered providers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accessibility_in_scope, '!microenterprise']
+  mandatory: required
+  legal_basis: [Legea 232/2022 art. 13-14]
+  document_type: internal
+  requires: [accessibility_assessment, contact]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '149'
+  slug: accessibility-feedback-procedure
+  name: Accessibility Feedback Procedure
+  category: accessibility
+  section: 8
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: recommended
+  legal_basis: [Legea 232/2022]
+  document_type: public
+  requires: [accessibility_assessment, contact]
+  template: accessibility-statement
+  consolidated_into: '010'
+  generate: true
+  source_template: templates/ro/accessibility-statement.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '150'
+  slug: accessibility-support-policy
+  name: Accessibility Support Policy
+  category: accessibility
+  section: 8
+  inventory_applicability: Conditional
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accessibility_in_scope]
+  mandatory: conditional
+  legal_basis: [Legea 232/2022]
+  document_type: public
+  requires: [accessibility_assessment, contact]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '151'
+  slug: accessibility-complaints-procedure
+  name: Accessibility Complaints Procedure
+  category: accessibility
+  section: 8
+  inventory_applicability: Conditional
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accessibility_in_scope, '!microenterprise']
+  mandatory: conditional
+  legal_basis: [Legea 232/2022 art. 23]
+  document_type: public
+  requires: [accessibility_assessment, contact]
+  template: accessibility-statement
+  consolidated_into: '010'
+  generate: true
+  source_template: templates/ro/accessibility-statement.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '152'
+  slug: accessibility-exceptions-documentation
+  name: Accessibility Exceptions Documentation
+  category: accessibility
+  section: 8
+  inventory_applicability: Where exemptions apply
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accessibility_in_scope]
+  mandatory: conditional
+  legal_basis: ['Legea 232/2022 art. 14, Anexa nr. 6']
+  document_type: public
+  requires: [accessibility_assessment, contact]
+  template: accessibility-statement
+  consolidated_into: '010'
+  generate: true
+  source_template: templates/ro/accessibility-statement.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '153'
+  slug: ai-terms-of-use
+  name: AI Terms of Use
+  category: ai
+  section: 9
+  inventory_applicability: AI services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai]
+  mandatory: conditional
+  legal_basis: [Codul civil art. 1203, Regulamentul (UE) 2024/1689 (AI Act) art. 50]
+  document_type: public
+  requires: [ai_systems, model_providers, human_oversight]
+  template: ai-transparency
+  consolidated_into: '155'
+  generate: true
+  source_template: templates/ro/ai-transparency.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '154'
+  slug: ai-usage-policy
+  name: AI Usage Policy
+  category: ai
+  section: 9
+  inventory_applicability: AI services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai]
+  mandatory: recommended
+  legal_basis: [Regulamentul (UE) 2024/1689 (AI Act) art. 5]
+  document_type: public
+  requires: [ai_systems, model_providers, human_oversight]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '155'
+  slug: ai-transparency-notice
+  name: AI Transparency Notice
+  category: ai
+  section: 9
+  inventory_applicability: AI systems subject to transparency requirements
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai]
+  mandatory: conditional
+  required_if:
+    any: [ai_chatbot, ai_generative]
+  legal_basis: [Regulamentul (UE) 2024/1689 (AI Act) art. 50]
+  document_type: public
+  requires: [ai_systems, model_providers, human_oversight]
+  template: ai-transparency
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/ai-transparency.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '156'
+  slug: ai-generated-content-disclosure
+  name: AI-Generated Content Disclosure
+  category: ai
+  section: 9
+  inventory_applicability: Applicable AI-generated content
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_generative]
+  mandatory: required
+  legal_basis: ['Regulamentul (UE) 2024/1689 (AI Act) art. 50 alin. (2), (4)']
+  document_type: public
+  requires: [ai_systems, model_providers, human_oversight]
+  template: ai-transparency
+  consolidated_into: '155'
+  generate: true
+  source_template: templates/ro/ai-transparency.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '157'
+  slug: ai-limitations-disclaimer
+  name: AI Limitations Disclaimer
+  category: ai
+  section: 9
+  inventory_applicability: AI services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai]
+  mandatory: recommended
+  legal_basis: [Codul civil art. 1203, OUG 141/2021]
+  document_type: public
+  requires: [ai_systems, model_providers, human_oversight]
+  template: ai-transparency
+  consolidated_into: '155'
+  generate: true
+  source_template: templates/ro/ai-transparency.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '158'
+  slug: ai-data-processing-notice
+  name: AI Data Processing Notice
+  category: ai
+  section: 9
+  inventory_applicability: AI processing personal data
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_personal_data]
+  mandatory: required
+  legal_basis: ['GDPR art. 13, 22']
+  document_type: public
+  requires: [ai_systems, model_providers, human_oversight]
+  template: ai-transparency
+  consolidated_into: '155'
+  generate: true
+  source_template: templates/ro/ai-transparency.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '159'
+  slug: ai-model-training-data-policy
+  name: AI Model Training Data Policy
+  category: ai
+  section: 9
+  inventory_applicability: Where applicable
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_trains]
+  mandatory: required
+  legal_basis: ['GDPR art. 6, 13']
+  document_type: public
+  requires: [ai_systems, model_providers, human_oversight]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '160'
+  slug: ai-output-ownership-policy
+  name: AI Output Ownership Policy
+  category: ai
+  section: 9
+  inventory_applicability: AI-generated outputs
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_generative]
+  mandatory: recommended
+  legal_basis: [Legea 8/1996]
+  document_type: public
+  requires: [ai_systems, model_providers, human_oversight]
+  template: ai-transparency
+  consolidated_into: '155'
+  generate: true
+  source_template: templates/ro/ai-transparency.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '161'
+  slug: ai-acceptable-use-policy
+  name: AI Acceptable Use Policy
+  category: ai
+  section: 9
+  inventory_applicability: AI platforms
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai]
+  mandatory: recommended
+  legal_basis: [Regulamentul (UE) 2024/1689 (AI Act) art. 5]
+  document_type: public
+  requires: [ai_systems, model_providers, human_oversight]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '162'
+  slug: ai-risk-assessment
+  name: AI Risk Assessment
+  category: ai
+  section: 9
+  inventory_applicability: Applicable AI systems
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_high_risk]
+  mandatory: required
+  review: High-risk AI obligations depend on the provider/deployer role and the Annex III use case.
+  legal_basis: [Regulamentul (UE) 2024/1689 (AI Act) art. 9]
+  document_type: internal
+  requires: [ai_systems, model_providers, human_oversight]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '163'
+  slug: ai-human-oversight-policy
+  name: AI Human Oversight Policy
+  category: ai
+  section: 9
+  inventory_applicability: Applicable AI systems
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_high_risk]
+  mandatory: required
+  review: High-risk AI obligations depend on the provider/deployer role and the Annex III use case.
+  legal_basis: ['Regulamentul (UE) 2024/1689 (AI Act) art. 14, 26']
+  document_type: internal
+  requires: [ai_systems, model_providers, human_oversight]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '164'
+  slug: ai-incident-reporting-procedure
+  name: AI Incident Reporting Procedure
+  category: ai
+  section: 9
+  inventory_applicability: Applicable AI providers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_high_risk]
+  mandatory: required
+  review: High-risk AI obligations depend on the provider/deployer role and the Annex III use case.
+  legal_basis: [Regulamentul (UE) 2024/1689 (AI Act) art. 73]
+  document_type: internal
+  requires: [ai_systems, model_providers, human_oversight]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '165'
+  slug: ai-literacy-policy
+  name: AI Literacy Policy
+  category: ai
+  section: 9
+  inventory_applicability: Applicable organisations
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai]
+  mandatory: conditional
+  legal_basis: [Regulamentul (UE) 2024/1689 (AI Act) art. 4 (modificat prin Regulamentul (UE) 2026/1744)]
+  document_type: internal
+  requires: [ai_systems, model_providers, human_oversight]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '166'
+  slug: ai-system-documentation
+  name: AI System Documentation
+  category: ai
+  section: 9
+  inventory_applicability: Applicable AI providers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_high_risk]
+  mandatory: required
+  review: High-risk AI obligations depend on the provider/deployer role and the Annex III use case.
+  legal_basis: ['Regulamentul (UE) 2024/1689 (AI Act) art. 11, Anexa IV']
+  document_type: internal
+  requires: [ai_systems, model_providers, human_oversight]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '167'
+  slug: ai-fundamental-rights-impact-assessment
+  name: AI Fundamental Rights Impact Assessment
+  category: ai
+  section: 9
+  inventory_applicability: Applicable deployers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_high_risk]
+  mandatory: required
+  review: A fundamental rights impact assessment applies only to certain deployers (AI Act art. 27(1)).
+  legal_basis: [Regulamentul (UE) 2024/1689 (AI Act) art. 27]
+  document_type: internal
+  requires: [ai_systems, model_providers, human_oversight]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '168'
+  slug: ai-model-evaluation-and-testing-policy
+  name: AI Model Evaluation and Testing Policy
+  category: ai
+  section: 9
+  inventory_applicability: Applicable providers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [ai, ai_high_risk]
+  mandatory: required
+  review: High-risk AI obligations depend on the provider/deployer role and the Annex III use case.
+  legal_basis: ['Regulamentul (UE) 2024/1689 (AI Act) art. 9, 15']
+  document_type: internal
+  requires: [ai_systems, model_providers, human_oversight]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '169'
+  slug: medical-disclaimer
+  name: Medical Disclaimer
+  category: industry
+  section: 10
+  inventory_applicability: Healthcare websites
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [health]
+  mandatory: conditional
+  legal_basis: [Legea 95/2006]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '170'
+  slug: telemedicine-terms-and-conditions
+  name: Telemedicine Terms and Conditions
+  category: industry
+  section: 10
+  inventory_applicability: Telemedicine
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [health, telemedicine]
+  mandatory: required
+  review: Telemedicine terms depend on the licensed medical services provided.
+  legal_basis: [Legea 95/2006 (titlul privind telemedicina)]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '171'
+  slug: medical-services-consent-form
+  name: Medical Services Consent Form
+  category: industry
+  section: 10
+  inventory_applicability: Medical services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [health]
+  mandatory: conditional
+  review: Medical consent requirements depend on the medical act.
+  legal_basis: [Legea 46/2003 art. 13]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '172'
+  slug: patient-privacy-notice
+  name: Patient Privacy Notice
+  category: industry
+  section: 10
+  inventory_applicability: Healthcare
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [health, personal_data]
+  mandatory: required
+  legal_basis: ['GDPR art. 9, 13', Legea 46/2003]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '173'
+  slug: financial-services-disclaimer
+  name: Financial Services Disclaimer
+  category: industry
+  section: 10
+  inventory_applicability: Financial services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [financial]
+  mandatory: conditional
+  review: Financial disclosures depend on the licensed activity and sector rules.
+  legal_basis: [Legea 363/2007]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '174'
+  slug: investment-risk-disclosure
+  name: Investment Risk Disclosure
+  category: industry
+  section: 10
+  inventory_applicability: Investment services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [financial, investment]
+  mandatory: required
+  review: Investment risk disclosures are sector-regulated (MiFID II).
+  legal_basis: [Legea 126/2018, Regulamentul delegat (UE) 2017/565]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '175'
+  slug: crypto-asset-risk-disclosure
+  name: Crypto Asset Risk Disclosure
+  category: industry
+  section: 10
+  inventory_applicability: Crypto services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [financial, crypto]
+  mandatory: required
+  review: Crypto-asset disclosures are sector-regulated (MiCA).
+  legal_basis: [Regulamentul (UE) 2023/1114 (MiCA)]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '176'
+  slug: aml-kyc-policy
+  name: AML/KYC Policy
+  category: industry
+  section: 10
+  inventory_applicability: Regulated entities
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability:
+  - any: [financial, gambling, real_estate]
+  mandatory: required
+  review: Whether the company is an obliged entity under Legea 129/2019 is a legal determination.
+  legal_basis: [Legea 129/2019]
+  document_type: internal
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '177'
+  slug: responsible-gambling-policy
+  name: Responsible Gambling Policy
+  category: industry
+  section: 10
+  inventory_applicability: Gambling
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [gambling]
+  mandatory: required
+  legal_basis: [OUG 77/2009]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '178'
+  slug: gambling-terms-and-conditions
+  name: Gambling Terms and Conditions
+  category: industry
+  section: 10
+  inventory_applicability: Gambling
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [gambling]
+  mandatory: required
+  legal_basis: [OUG 77/2009]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '179'
+  slug: age-verification-policy
+  name: Age Verification Policy
+  category: industry
+  section: 10
+  inventory_applicability: Age-restricted services
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [age_restricted]
+  mandatory: required
+  legal_basis: [OUG 77/2009, Legea 349/2002, Regulamentul (UE) 2022/2065 (DSA) art. 28]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '180'
+  slug: travel-booking-terms
+  name: Travel Booking Terms
+  category: industry
+  section: 10
+  inventory_applicability: Travel
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [travel]
+  mandatory: required
+  legal_basis: [OG 2/2018, Directiva (UE) 2015/2302]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '181'
+  slug: accommodation-cancellation-policy
+  name: Accommodation Cancellation Policy
+  category: industry
+  section: 10
+  inventory_applicability: Accommodation
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accommodation]
+  mandatory: conditional
+  legal_basis: [OUG 34/2014 art. 16 lit. l)]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '182'
+  slug: recruitment-privacy-notice
+  name: Recruitment Privacy Notice
+  category: industry
+  section: 10
+  inventory_applicability: Recruitment
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [recruitment]
+  mandatory: required
+  legal_basis: ['GDPR art. 13, 14']
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: 018
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '183'
+  slug: job-posting-terms
+  name: Job Posting Terms
+  category: industry
+  section: 10
+  inventory_applicability: Job boards
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [employment]
+  mandatory: conditional
+  legal_basis: [Legea 202/2002 art. 7, Regulamentul (UE) 2022/2065 (DSA) art. 14]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '184'
+  slug: educational-services-terms
+  name: Educational Services Terms
+  category: industry
+  section: 10
+  inventory_applicability: Education
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [education]
+  mandatory: conditional
+  legal_basis: [OUG 34/2014, OUG 141/2021]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '185'
+  slug: course-cancellation-and-refund-policy
+  name: Course Cancellation and Refund Policy
+  category: industry
+  section: 10
+  inventory_applicability: Online education
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [education, online_sales]
+  mandatory: conditional
+  legal_basis: ['OUG 34/2014 art. 16 lit. a), m)']
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '186'
+  slug: food-allergen-information
+  name: Food Allergen Information
+  category: industry
+  section: 10
+  inventory_applicability: Food businesses
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [food]
+  mandatory: required
+  legal_basis: ['Regulamentul (UE) nr. 1169/2011 art. 9, 14, 44']
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '187'
+  slug: product-traceability-policy
+  name: Product Traceability Policy
+  category: industry
+  section: 10
+  inventory_applicability: Relevant products
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [sells_goods]
+  mandatory: conditional
+  legal_basis: [Regulamentul (UE) 2023/988 (GPSR) art. 18]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '188'
+  slug: real-estate-listing-terms
+  name: Real Estate Listing Terms
+  category: industry
+  section: 10
+  inventory_applicability: Real estate
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [real_estate]
+  mandatory: conditional
+  legal_basis: [Legea 363/2007]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '189'
+  slug: hosting-abuse-policy
+  name: Hosting Abuse Policy
+  category: industry
+  section: 10
+  inventory_applicability: Hosting providers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [hosting]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 16]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '190'
+  slug: network-and-infrastructure-acceptable-use-policy
+  name: Network and Infrastructure Acceptable Use Policy
+  category: industry
+  section: 10
+  inventory_applicability: Hosting / datacenters
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [hosting]
+  mandatory: conditional
+  legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14]
+  document_type: public
+  requires: [business_identity, sector_information]
+  template: null
+  consolidated_into: null
+  generate: true
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '191'
+  slug: information-security-policy
+  name: Information Security Policy
+  category: internal
+  section: 11
+  inventory_applicability: Depending on obligations
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: conditional
+  required_if: nis2
+  legal_basis: ['GDPR art. 24, 32', OUG 155/2024]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '192'
+  slug: access-control-policy
+  name: Access Control Policy
+  category: internal
+  section: 11
+  inventory_applicability: Internal security
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: conditional
+  legal_basis: [GDPR art. 32]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '193'
+  slug: password-and-authentication-policy
+  name: Password and Authentication Policy
+  category: internal
+  section: 11
+  inventory_applicability: Internal security
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [accounts]
+  mandatory: conditional
+  legal_basis: [GDPR art. 32]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '194'
+  slug: incident-response-plan
+  name: Incident Response Plan
+  category: internal
+  section: 11
+  inventory_applicability: Internal security
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: conditional
+  required_if: nis2
+  legal_basis: [GDPR art. 33, OUG 155/2024]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '195'
+  slug: business-continuity-plan
+  name: Business Continuity Plan
+  category: internal
+  section: 11
+  inventory_applicability: Depending on obligations
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [commercial]
+  mandatory: conditional
+  required_if: nis2
+  legal_basis: [OUG 155/2024]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '196'
+  slug: disaster-recovery-plan
+  name: Disaster Recovery Plan
+  category: internal
+  section: 11
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: recommended
+  legal_basis: [GDPR art. 32 alin. (1) lit. c)]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '197'
+  slug: backup-and-recovery-policy
+  name: Backup and Recovery Policy
+  category: internal
+  section: 11
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: recommended
+  legal_basis: [GDPR art. 32 alin. (1) lit. c)]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '198'
+  slug: vendor-management-policy
+  name: Vendor Management Policy
+  category: internal
+  section: 11
+  inventory_applicability: Third-party vendors
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [uses_processors]
+  mandatory: conditional
+  legal_basis: [GDPR art. 28 alin. (1)]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '199'
+  slug: third-party-risk-assessment
+  name: Third-Party Risk Assessment
+  category: internal
+  section: 11
+  inventory_applicability: Relevant suppliers
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [uses_processors]
+  mandatory: conditional
+  legal_basis: [GDPR art. 28 alin. (1), OUG 155/2024]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '200'
+  slug: employee-confidentiality-agreement
+  name: Employee Confidentiality Agreement
+  category: internal
+  section: 11
+  inventory_applicability: Employees
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [employees]
+  mandatory: recommended
+  legal_basis: [Codul muncii art. 26]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '201'
+  slug: employee-data-protection-policy
+  name: Employee Data Protection Policy
+  category: internal
+  section: 11
+  inventory_applicability: Employees
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [employees]
+  mandatory: conditional
+  legal_basis: ['GDPR art. 13, 24', Legea 190/2018 art. 5]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '202'
+  slug: data-breach-register
+  name: Data Breach Register
+  category: internal
+  section: 11
+  inventory_applicability: GDPR
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 33 alin. (5)]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: data-breach-procedure
+  consolidated_into: 038
+  generate: true
+  source_template: templates/ro/data-breach-procedure.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '203'
+  slug: processing-activities-register
+  name: Processing Activities Register
+  category: internal
+  section: 11
+  inventory_applicability: GDPR
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 30]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: ropa
+  consolidated_into: '033'
+  generate: true
+  source_template: templates/ro/ropa.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '204'
+  slug: data-protection-training-records
+  name: Data Protection Training Records
+  category: internal
+  section: 11
+  inventory_applicability: Internal governance
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: recommended
+  legal_basis: [GDPR art. 5 alin. (2), GDPR art. 39]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '205'
+  slug: security-audit-reports
+  name: Security Audit Reports
+  category: internal
+  section: 11
+  inventory_applicability: Depending on obligations
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [nis2]
+  mandatory: conditional
+  legal_basis: [OUG 155/2024]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '206'
+  slug: vulnerability-management-policy
+  name: Vulnerability Management Policy
+  category: internal
+  section: 11
+  inventory_applicability: Security governance
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: recommended
+  legal_basis: [GDPR art. 32, OUG 155/2024]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '207'
+  slug: data-deletion-procedure
+  name: Data Deletion Procedure
+  category: internal
+  section: 11
+  inventory_applicability: Personal data processing
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [personal_data]
+  mandatory: required
+  legal_basis: [GDPR art. 5 alin. (1) lit. e), GDPR art. 17]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: retention-policy
+  consolidated_into: '034'
+  generate: true
+  source_template: templates/ro/retention-policy.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '208'
+  slug: records-management-policy
+  name: Records Management Policy
+  category: internal
+  section: 11
+  inventory_applicability: Corporate governance
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [commercial]
+  mandatory: recommended
+  legal_basis: [Legea 16/1996, Legea 82/1991]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '209'
+  slug: legal-compliance-register
+  name: Legal Compliance Register
+  category: internal
+  section: 11
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [commercial]
+  mandatory: recommended
+  legal_basis: [GDPR art. 5 alin. (2)]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '210'
+  slug: regulatory-change-management-policy
+  name: Regulatory Change Management Policy
+  category: internal
+  section: 11
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [commercial]
+  mandatory: recommended
+  legal_basis: [GDPR art. 24 alin. (1)]
+  document_type: internal
+  requires: [business_identity, internal_processes]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '211'
+  slug: nis2-compliance-documentation
+  name: NIS2 Compliance Documentation
+  category: cybersecurity
+  section: 12
+  inventory_applicability: Entities within scope
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [nis2]
+  mandatory: required
+  legal_basis: [OUG 155/2024, Directiva (UE) 2022/2555 (NIS2)]
+  document_type: internal
+  requires: [business_identity, security_measures, incident_contacts]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '212'
+  slug: cybersecurity-risk-management-policy
+  name: Cybersecurity Risk Management Policy
+  category: cybersecurity
+  section: 12
+  inventory_applicability: Applicable entities
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [nis2]
+  mandatory: required
+  legal_basis: [OUG 155/2024, Directiva (UE) 2022/2555 (NIS2) art. 21]
+  document_type: internal
+  requires: [business_identity, security_measures, incident_contacts]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '213'
+  slug: cybersecurity-incident-reporting-procedure
+  name: Cybersecurity Incident Reporting Procedure
+  category: cybersecurity
+  section: 12
+  inventory_applicability: Applicable entities
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [nis2]
+  mandatory: required
+  legal_basis: [OUG 155/2024, Directiva (UE) 2022/2555 (NIS2) art. 23]
+  document_type: internal
+  requires: [business_identity, security_measures, incident_contacts]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '214'
+  slug: supply-chain-security-policy
+  name: Supply Chain Security Policy
+  category: cybersecurity
+  section: 12
+  inventory_applicability: Applicable entities
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [nis2]
+  mandatory: required
+  legal_basis: [Directiva (UE) 2022/2555 (NIS2) art. 21 alin. (2) lit. d)]
+  document_type: internal
+  requires: [business_identity, security_measures, incident_contacts]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '215'
+  slug: vulnerability-disclosure-policy
+  name: Vulnerability Disclosure Policy
+  category: cybersecurity
+  section: 12
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: conditional
+  required_if: nis2
+  legal_basis: [OUG 155/2024 art. 36, Directiva (UE) 2022/2555 (NIS2) art. 12]
+  document_type: public
+  requires: [business_identity, security_measures, incident_contacts]
+  template: vulnerability-disclosure
+  consolidated_into: null
+  generate: true
+  source_template: templates/ro/vulnerability-disclosure.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '216'
+  slug: responsible-disclosure-policy
+  name: Responsible Disclosure Policy
+  category: cybersecurity
+  section: 12
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: conditional
+  required_if: nis2
+  legal_basis: [OUG 155/2024 art. 36, Directiva (UE) 2022/2555 (NIS2) art. 12]
+  document_type: public
+  requires: [business_identity, security_measures, incident_contacts]
+  template: vulnerability-disclosure
+  consolidated_into: '215'
+  generate: true
+  source_template: templates/ro/vulnerability-disclosure.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '217'
+  slug: penetration-testing-policy
+  name: Penetration Testing Policy
+  category: cybersecurity
+  section: 12
+  inventory_applicability: Recommended
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [website]
+  mandatory: recommended
+  legal_basis: [GDPR art. 32 alin. (1) lit. d)]
+  document_type: internal
+  requires: [business_identity, security_measures, incident_contacts]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '218'
+  slug: security-contact-and-abuse-reporting
+  name: Security Contact and Abuse Reporting
+  category: cybersecurity
+  section: 12
+  inventory_applicability: Hosting / platforms
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability:
+  - any: [hosting, hosts_user_content]
+  mandatory: conditional
+  legal_basis: ['Regulamentul (UE) 2022/2065 (DSA) art. 11, 12, 16']
+  document_type: public
+  requires: [business_identity, security_measures, incident_contacts]
+  template: vulnerability-disclosure
+  consolidated_into: '215'
+  generate: true
+  source_template: templates/ro/vulnerability-disclosure.md
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '219'
+  slug: business-continuity-and-resilience-documentation
+  name: Business Continuity and Resilience Documentation
+  category: cybersecurity
+  section: 12
+  inventory_applicability: Applicable entities
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [nis2]
+  mandatory: required
+  legal_basis: [Directiva (UE) 2022/2555 (NIS2) art. 21 alin. (2) lit. c)]
+  document_type: internal
+  requires: [business_identity, security_measures, incident_contacts]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '220'
+  slug: dora-compliance-documentation
+  name: DORA Compliance Documentation
+  category: cybersecurity
+  section: 12
+  inventory_applicability: Financial entities within scope
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [financial, dora]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2554 (DORA)]
+  document_type: internal
+  requires: [business_identity, security_measures, incident_contacts]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '221'
+  slug: ict-third-party-risk-policy
+  name: ICT Third-Party Risk Policy
+  category: cybersecurity
+  section: 12
+  inventory_applicability: DORA entities
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [financial, dora]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2554 (DORA) art. 28]
+  document_type: internal
+  requires: [business_identity, security_measures, incident_contacts]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
+- id: '222'
+  slug: ict-incident-management-policy
+  name: ICT Incident Management Policy
+  category: cybersecurity
+  section: 12
+  inventory_applicability: DORA entities
+  jurisdictions: [RO, EU]
+  languages: [ro, en]
+  applicability: [financial, dora]
+  mandatory: required
+  legal_basis: [Regulamentul (UE) 2022/2554 (DORA) art. 17]
+  document_type: internal
+  requires: [business_identity, security_measures, incident_contacts]
+  template: null
+  consolidated_into: null
+  generate: false
+  source_template: null
+  source_license: null
+  review_status: pending_legal_review
+  last_reviewed: null
+  next_review: null
