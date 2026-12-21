@@ -85,3 +85,7 @@ Last legal check: 2026-12-21.
 8. **E-invoicing.** The template says the invoice is "pusă la dispoziție în format electronic". RO e-Factura reporting rules for B2C were not analysed. Check with the client's accountant.
 9. **Marketplace sellers** (art. 6^1 OUG 34; Legea 363 art. 7 ranking parameters) are out of scope here.
 10. **Sanction amounts** for breaches of art. 8 alin. (2), art. 11^1 and art. 19^1 after OUG 18/2026 were not verified.
+
+## Reference drafts comparison
+
+Private lawyer-drafted platform terms and a review policy (October–November 2026) were used only for the review paragraph: the `[DE COMPLETAT]` marker was replaced by `reviews.verified` / `reviews.verification_measures[]` / `reviews.incentives`, with an honest "we do not verify individually, but…" branch, the access-to-all-reviews statement (Legea 363/2007 art. 7 alin. (6)) and the fake-review ban (Anexa 1 pct. 26-27), plus a link to the review policy (`links.review_policy`). The withdrawal-period comparison `returns.period_days >= 20` now uses `default(14)` so that a profile without that field no longer raises a Jinja error.

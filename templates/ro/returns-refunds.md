@@ -61,11 +61,11 @@ Prezenta politică explică în ce condiții puteți renunța la o comandă plas
 
 În calitate de Consumator, aveți dreptul de a vă retrage din contractul încheiat la distanță, **fără a preciza motivele, în termen de 14 zile**, potrivit art. 9 din OUG nr. 34/2014.
 
-{% if returns.period_days > 14 %}
+{% if returns.period_days | default(14) > 14 %}
 În plus față de termenul legal, vă acordăm voluntar un termen extins de retur de **{{ returns.period_days }} de zile**, calculat în același mod ca termenul legal. Pe durata termenului extins se aplică aceleași reguli ca pentru retragerea legală (modalitatea de exercitare, returnarea produselor, rambursarea). Termenul extins nu restrânge în niciun fel drepturile dumneavoastră legale.
 {% endif %}
 
-Perioada de retragere expiră după 14 zile{% if returns.period_days > 14 %} (respectiv după {{ returns.period_days }} de zile, pentru termenul extins){% endif %} începând de la ziua:
+Perioada de retragere expiră după 14 zile{% if returns.period_days | default(14) > 14 %} (respectiv după {{ returns.period_days }} de zile, pentru termenul extins){% endif %} începând de la ziua:
 
 {% if business.sells_digital or business.saas or business.subscriptions %}- **încheierii contractului** — în cazul contractelor de prestări de servicii și al contractelor de furnizare de conținut digital care nu este livrat pe un suport material;
 {% endif %}- în care intrați dumneavoastră sau o parte terță, alta decât transportatorul, indicată de dumneavoastră, în posesia fizică a produselor — în cazul unui contract de vânzare;
