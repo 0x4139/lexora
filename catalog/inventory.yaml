@@ -7,6 +7,8 @@
 #                (required_if, when true, upgrades a conditional entry to REQUIRED)
 # review         when applicable -> NEEDS_LEGAL_REVIEW, with this note
 # template       bundled template (templates/ro/<slug>.md) whose inventory_ids list this entry
+# also_covered_by  other bundled templates whose inventory_ids also list this entry (the
+#                `template` one is the entry's primary document)
 # consolidated_into  id of the entry whose document contains this one
 # generate       in the MVP generation scope (website-facing documents + ROPA, breach
 #                procedure, DSAR procedure, retention policy, DPA)
@@ -445,15 +447,15 @@ entries:
   inventory_applicability: Business relationships
   jurisdictions: [RO, EU]
   languages: [ro, en]
-  applicability: [b2b]
+  applicability: [{any: [b2b, marketplace]}]
   mandatory: conditional
   legal_basis: ['GDPR art. 13, 14']
-  document_type: internal
+  document_type: public
   requires: [business_identity, processing_purposes, legal_bases, data_categories, retention_periods, recipients, data_subject_rights]
-  template: null
-  consolidated_into: null
-  generate: false
-  source_template: null
+  template: privacy-policy
+  consolidated_into: '014'
+  generate: true
+  source_template: templates/ro/privacy-policy.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -1903,7 +1905,7 @@ entries:
   inventory_applicability: Marketplace sales
   jurisdictions: [RO, EU]
   languages: [ro, en]
-  applicability: [marketplace]
+  applicability: [marketplace, marketplace_transactions]
   mandatory: required
   legal_basis: [OUG 34/2014 art. 6^1, Directiva (UE) 2019/2161]
   document_type: public
@@ -2098,10 +2100,11 @@ entries:
   legal_basis: ['Regulamentul (UE) 2022/2065 (DSA) art. 14, 23', Regulamentul (UE) 2019/1150 (P2B) art. 4]
   document_type: public
   requires: [business_identity, service_description, plans_and_prices, support, data_handling]
-  template: saas-terms
-  consolidated_into: 091
+  template: terms-and-conditions
+  also_covered_by: [saas-terms, platform-business-terms]
+  consolidated_into: '001'
   generate: true
-  source_template: templates/ro/saas-terms.md
+  source_template: templates/ro/terms-and-conditions.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2119,10 +2122,11 @@ entries:
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14, Regulamentul (UE) 2019/1150 (P2B) art. 4]
   document_type: public
   requires: [business_identity, service_description, plans_and_prices, support, data_handling]
-  template: saas-terms
-  consolidated_into: 091
+  template: terms-and-conditions
+  also_covered_by: [saas-terms, platform-business-terms]
+  consolidated_into: '001'
   generate: true
-  source_template: templates/ro/saas-terms.md
+  source_template: templates/ro/terms-and-conditions.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2668,10 +2672,10 @@ entries:
       3]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: platform-business-terms
+  consolidated_into: '127'
   generate: true
-  source_template: null
+  source_template: templates/ro/platform-business-terms.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2689,10 +2693,10 @@ entries:
   legal_basis: [Regulamentul (UE) 2019/1150 (P2B) art. 3, Codul civil art. 1203]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
+  template: platform-business-terms
   consolidated_into: null
   generate: true
-  source_template: null
+  source_template: templates/ro/platform-business-terms.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2710,10 +2714,10 @@ entries:
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: platform-business-terms
+  consolidated_into: '127'
   generate: true
-  source_template: null
+  source_template: templates/ro/platform-business-terms.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2726,15 +2730,15 @@ entries:
   inventory_applicability: DSA marketplace obligations
   jurisdictions: [RO, EU]
   languages: [ro, en]
-  applicability: [marketplace]
+  applicability: [marketplace, marketplace_transactions]
   mandatory: required
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 30]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: platform-business-terms
+  consolidated_into: '127'
   generate: true
-  source_template: null
+  source_template: templates/ro/platform-business-terms.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2747,15 +2751,15 @@ entries:
   inventory_applicability: DSA marketplace obligations
   jurisdictions: [RO, EU]
   languages: [ro, en]
-  applicability: [marketplace]
+  applicability: [marketplace, marketplace_transactions]
   mandatory: required
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 30-31]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: platform-business-terms
+  consolidated_into: '127'
   generate: true
-  source_template: null
+  source_template: templates/ro/platform-business-terms.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2773,10 +2777,10 @@ entries:
   legal_basis: ['Regulamentul (UE) 2022/2065 (DSA) art. 14, 15']
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
+  template: review-moderation-policy
   consolidated_into: null
   generate: true
-  source_template: null
+  source_template: templates/ro/review-moderation-policy.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2794,10 +2798,10 @@ entries:
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 16, Legea 50/2024]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: review-moderation-policy
+  consolidated_into: '131'
   generate: true
-  source_template: null
+  source_template: templates/ro/review-moderation-policy.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2815,10 +2819,10 @@ entries:
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 16-17]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: '132'
+  template: review-moderation-policy
+  consolidated_into: '131'
   generate: true
-  source_template: null
+  source_template: templates/ro/review-moderation-policy.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2836,10 +2840,10 @@ entries:
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 20]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: review-moderation-policy
+  consolidated_into: '131'
   generate: true
-  source_template: null
+  source_template: templates/ro/review-moderation-policy.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2857,10 +2861,10 @@ entries:
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 20-21]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: review-moderation-policy
+  consolidated_into: '131'
   generate: true
-  source_template: null
+  source_template: templates/ro/review-moderation-policy.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2899,10 +2903,10 @@ entries:
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 27]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: terms-and-conditions
+  consolidated_into: '001'
   generate: true
-  source_template: null
+  source_template: templates/ro/terms-and-conditions.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2941,10 +2945,10 @@ entries:
   legal_basis: [Legea 363/2007 art. 7 alin. (6), Legea 363/2007 Anexa nr. 1 pct. 23^2-23^3]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: review-moderation-policy
+  consolidated_into: '131'
   generate: true
-  source_template: null
+  source_template: templates/ro/review-moderation-policy.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -2962,10 +2966,10 @@ entries:
   legal_basis: [Legea 8/1996, Regulamentul (UE) 2022/2065 (DSA) art. 14]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: terms-and-conditions
+  consolidated_into: '001'
   generate: true
-  source_template: null
+  source_template: templates/ro/terms-and-conditions.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -3025,10 +3029,10 @@ entries:
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: review-moderation-policy
+  consolidated_into: '131'
   generate: true
-  source_template: null
+  source_template: templates/ro/review-moderation-policy.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -3046,10 +3050,10 @@ entries:
   legal_basis: [Regulamentul (UE) 2022/2065 (DSA) art. 14]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: platform-business-terms
+  consolidated_into: '127'
   generate: true
-  source_template: null
+  source_template: templates/ro/platform-business-terms.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null
@@ -3067,10 +3071,10 @@ entries:
   legal_basis: [Regulamentul (UE) 2019/1150 (P2B) art. 5, Legea 363/2007 Anexa nr. 1 pct. 11^1]
   document_type: public
   requires: [business_identity, moderation_process, contact_points]
-  template: null
-  consolidated_into: null
+  template: platform-business-terms
+  consolidated_into: '127'
   generate: true
-  source_template: null
+  source_template: templates/ro/platform-business-terms.md
   source_license: null
   review_status: pending_legal_review
   last_reviewed: null

@@ -169,6 +169,8 @@ def test_registry_entries_are_well_formed():
                 assert item.get("question"), f"{path}[].{name}"
                 if item.get("type") == "enum":
                     assert item.get("values"), f"{path}[].{name}"
+        if e.get("ask_if"):
+            assert tf.fields_in(tf.condition(e["ask_if"])) <= set(registry.fields), f"{path}: ask_if"
     assert registry.entry("returns.period_days")["default"] == 14
     assert registry.entry("cookies[].category")["values"] == ["necesare", "preferințe", "statistici", "marketing"]
     assert registry.entry("counterparty.legal_name")["source"] == "per_contract"
@@ -224,7 +226,9 @@ def test_fixture_asks_a_short_grouped_set_and_nothing_already_known(tmp_path):
     assert groups == sorted(groups, key=reg.load_registry().group_order)
     assert {"business_model", "contact", "dpo"} <= set(groups)
     assert {"business.b2c", "business.b2b", "dpo.appointed", "contact.email", "contact.phone"} <= fields
-    assert result["counts"]["required"] <= 30
+    # 32: the enriched privacy and cookie policies also need the processor role, the art. 32 security
+    # measures and automated moderation; the new platform/review fields wait for their ask_if gates
+    assert result["counts"]["required"] <= 32
     # nothing whose answer is in the profile (ANAF) or the scan signals
     assert not fields & ANAF_FIELDS
     assert not any(f.startswith("signals.") for f in fields)
@@ -287,6 +291,30 @@ def test_known_false_condition_skips_its_questions(tmp_path):
     assert not any(f.startswith("returns.") for f in fields)
     assert "dpo.name" not in fields and "dpo.email" not in fields
     assert {"returns.period_days", "dpo.name"} <= set(result["not_asked"]["not_relevant"])
+
+
+def test_platform_and_review_questions_wait_for_their_ask_if_gates(tmp_path):
+    out = setup_shop(tmp_path)  # no reviews or user content in the fixture
+    docs = ["privacy-policy", "terms-and-conditions", "platform-business-terms", "review-moderation-policy"]
+    platform = ("marketplace.", "p2b.", "ranking.", "reviews.", "moderation.", "links.business_terms")
+    first = intake.run(out, docs)
+    assert not any(f.startswith(platform) for f in asked_fields(first))
+    pending = {p["field"]: p for p in first["pending"]}
+    assert pending["p2b.change_notice_days"]["waiting_on"] == ["business.marketplace"]
+    assert pending["p2b.mediators"]["when"] == "business.marketplace and not company.small_enterprise"
+    assert "reviews.verified" in first["not_asked"]["not_relevant"]  # scan found no reviews
+
+    profile_set.main(["business.marketplace=false", "--out", str(out.root)])
+    result = intake.run(out, docs, ask_all=True)
+    assert not any(f.startswith(platform) for f in asked_fields(result))
+    assert {"p2b.change_notice_days", "marketplace.lead_requests", "ranking.parameters",
+            "moderation.timing"} <= set(result["not_asked"]["not_relevant"])
+
+    profile_set.main(["business.marketplace=true", "--out", str(out.root)])
+    qs = {q["field"]: q for q in asked(intake.run(out, docs))}
+    assert {"marketplace.transactions", "ranking.parameters", "moderation.timing", "links.business_terms"} <= set(qs)
+    assert qs["p2b.change_notice_days"]["default"] == 15 and "P2B" in qs["p2b.change_notice_days"]["default_note"]
+    assert "reviews.verified" not in qs
 
 
 def test_new_signal_triggers_only_the_questions_it_needs(tmp_path):

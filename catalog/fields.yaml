@@ -16,6 +16,9 @@
 #   default_note why that default (statute, common practice)
 #   optional     an empty answer is fine (the template omits or falls back); `fallback`
 #                names the field the template uses instead
+#   ask_if       Jinja test over other fields (e.g. "business.marketplace"): added to the
+#                template conditions of every use of the field, so it is asked only when the
+#                test holds, waits while it is unknown and is skipped when it is false
 #   source       user (default)  asked at intake
 #                anaf            filled by scripts/anaf.py from the CUI; asked only if ANAF had nothing
 #                scan            signals.*: computed from scan signals; asked only when no scan ran
@@ -48,6 +51,8 @@ groups:
   newsletter: Newsletter and marketing messages
   saas: SaaS / online service
   subscription: Subscriptions
+  platform: Platform with business partners (marketplace, directory, listings)
+  reviews: Reviews and content moderation
   ai: AI features
   security: Security and vulnerability disclosure
   accessibility: Accessibility (Legea 232/2022)
@@ -106,6 +111,13 @@ fields:
   company.representative:
     group: identity
     question: Who is the legal representative / signatory (name and position)?
+  company.small_enterprise:
+    group: identity
+    type: bool
+    optional: true
+    ask_if: signals.ugc or signals.reviews or business.marketplace
+    question: Is the company a micro or small enterprise (fewer than 50 staff and annual turnover or balance sheet of at most 10 million EUR, Recommendation 2003/361/EC), and not a very large online platform?
+    hint: Exempts it from DSA art. 15, 19, 29 and P2B art. 11(5), 12(7) (transparency reports, trusted flaggers, mediators). Count linked and partner enterprises. If unsure, leave it unanswered; the stricter (non-exempt) wording is used.
 
   # --- website --------------------------------------------------------------------
   site.url:
@@ -153,6 +165,14 @@ fields:
     fallback: contact.email
     question: Is there a dedicated e-mail address for abuse and illegal-content notices?
     propose: {same_as: contact.email}
+  contact.partners_email:
+    group: contact
+    type: email
+    optional: true
+    fallback: contact.email
+    ask_if: business.marketplace
+    question: Is there a dedicated e-mail address for business partners listed on the platform (e.g. parteneri@…)?
+    propose: {same_as: contact.email}
 
   # --- business model -------------------------------------------------------------
   business.b2c:
@@ -182,7 +202,8 @@ fields:
   business.marketplace:
     group: business_model
     type: bool
-    question: Is the site a marketplace where third-party sellers offer products?
+    question: Do third-party businesses (sellers, service providers, listed companies) present their own offers on the site, as on a marketplace, directory, listing or lead-generation platform?
+    hint: Yes turns on the partner (P2B) terms and the platform sections of the terms and privacy policy; whether users also buy from partners through the site is asked separately (marketplace.transactions).
   business.ai_features:
     group: business_model
     type: bool
@@ -205,6 +226,12 @@ fields:
     group: business_model
     type: bool
     question: Do you sell second-hand goods?
+  business.b2b_prospecting:
+    group: business_model
+    type: bool
+    ask_if: business.b2b
+    question: Before any contract, do you contact representatives of other companies using data from public sources (websites, registers, directories, professional profiles) to offer your services?
+    hint: Adds the B2B prospecting section to the privacy policy (GDPR art. 14; Legea 506/2004 art. 12 forbids unsolicited electronic marketing without prior consent).
   business.codes_of_conduct:
     group: business_model
     type: list
@@ -268,6 +295,23 @@ fields:
     source: scan
     derive: {signals: [ugc, reviews, forms.comment]}
     question: Can users publish content on the site (reviews, comments, posts, uploads)?
+
+  accounts.social_login:
+    group: website
+    optional: true
+    ask_if: signals.accounts
+    question: Can users sign in through an external identity provider? Which (e.g. „Google, Apple”)?
+    hint: Romanian phrase. Leave empty if none.
+  accounts.consumer_withdrawal:
+    group: website
+    type: bool
+    ask_if: signals.accounts and business.b2c
+    question: Should the terms treat the free user account as a digital service supplied against personal data, giving consumers a 14-day right to withdraw from the account contract (with an online withdrawal function and a model form)?
+    hint: OUG 34/2014 art. 3 alin. (1^1). Conservative choice for consumer-facing accounts; needs a withdrawal function in the account.
+  accounts.withdrawal_path:
+    group: website
+    optional: true
+    question: Where in the account is the withdrawal function, as a Romanian phrase (e.g. „Setări cont › Retrageți-vă din contract aici”)?
 
   # --- sales ----------------------------------------------------------------------
   delivery.zones:
@@ -444,6 +488,11 @@ fields:
     items: string
     question: Which technical and organisational security measures protect personal data (encryption, access control, backups, training…)?
     hint: Romanian phrases, one per measure (GDPR art. 32).
+  security.backup_retention:
+    group: privacy
+    optional: true
+    question: At most how long do deleted data persist in backups before they are overwritten (e.g. „30 de zile”)?
+    hint: Leave empty to omit the sentence from the privacy policy.
 
   # --- DPO ------------------------------------------------------------------------
   dpo.appointed:
@@ -483,6 +532,23 @@ fields:
     question: How long is a cookie choice kept before asking again?
     default: 6 luni
     default_note: common practice; consent must be renewable at any time
+  consent.proof_retention:
+    group: cookies
+    optional: true
+    question: How long do you keep the log that proves each visitor's cookie consent (e.g. „36 de luni”)?
+    hint: Unanswered, the cookie policy says it is kept for the general 3-year limitation period.
+  cookieless_tools:
+    group: cookies
+    type: list
+    optional: true
+    question: Do you use tools that, as configured, neither store nor read anything on the visitor's device (e.g. a cookieless visit counter, an anti-bot check)? For each - name, provider, purpose, data processed, legal basis.
+    hint: Listed in the cookie and privacy policies as not needing cookie consent. Leave empty if none.
+    item_fields:
+      name: {question: "Tool name"}
+      provider: {question: "Provider (empty = the company itself)", optional: true}
+      purpose: {question: "Purpose (Romanian phrase)"}
+      data: {question: "Data processed (Romanian phrase, e.g. „adresa IP trunchiată, pagina vizitată”)"}
+      legal_basis: {question: "Legal basis, e.g. „art. 6 alin. (1) lit. f) GDPR (interes legitim)”", optional: true}
   consent.has_preferences:
     group: cookies
     type: bool
@@ -669,6 +735,207 @@ fields:
     group: subscription
     type: bool
     question: On cancellation, do you refund unused prepaid periods pro rata?
+
+  # --- platform (business partners) ----------------------------------------------
+  marketplace.transactions:
+    group: platform
+    type: bool
+    ask_if: business.marketplace
+    question: Do users conclude contracts with the partners through the site itself (order, book or pay on the site)? Answer no if the site only lists partners or forwards enquiries (directory / lead generation).
+    hint: Yes makes it an online marketplace (OUG 34/2014 art. 2 pct. 17); it adds OUG 34/2014 art. 6^1 information, DSA art. 30-31 trader traceability and product-safety duties.
+  marketplace.lead_requests:
+    group: platform
+    type: bool
+    ask_if: business.marketplace
+    question: Can users send quote or information requests to partners through a form on the site?
+    hint: Partners then receive the requester's data as independent controllers.
+  marketplace.unclaimed_profiles:
+    group: platform
+    type: bool
+    ask_if: business.marketplace
+    question: Do you create partner profiles from public sources before the business has signed up (unclaimed profiles they can later claim or have removed)?
+  marketplace.labels:
+    group: platform
+    optional: true
+    ask_if: business.marketplace
+    question: Which labels can partner profiles carry and what does each mean (e.g. „«Premium» – partener cu abonament plătit; «Verificat» – identitate verificată”)?
+    hint: Romanian phrase. Leave empty if none.
+  marketplace.lead_response_days:
+    group: platform
+    type: int
+    optional: true
+    ask_if: business.marketplace
+    question: Within how many working days must partners answer quote requests?
+    hint: Leave empty if there is no fixed term.
+  marketplace.obligations_split:
+    group: platform
+    type: text
+    ask_if: business.marketplace
+    question: How are the obligations of a contract concluded on the site split between the partner and you, as a Romanian clause (e.g. „Partenerul răspunde pentru livrare, retur și garanție; Societatea, pentru funcționarea Platformei și procesarea plăților”)?
+    hint: OUG 34/2014 art. 6^1 lit. d). Used only when marketplace.transactions is true.
+  ranking.parameters:
+    group: platform
+    type: list
+    ask_if: business.marketplace
+    question: Which main parameters decide the order of partners and offers in results, from most to least important, and why does each matter?
+    hint: Legea 363/2007 art. 7 alin. (4^1); P2B art. 5; DSA art. 27. Romanian phrases; no need to disclose the algorithm.
+    item_fields:
+      parameter: {question: "Parameter (Romanian phrase, e.g. „relevanța față de căutare”)"}
+      reason: {question: "Why it matters, completing „întrucât …” (e.g. „arată cât de bine corespunde oferta căutării”)"}
+  ranking.paid:
+    group: platform
+    type: bool
+    ask_if: business.marketplace
+    question: Can partners pay to influence their ranking or placement (paid plans, promoted listings)?
+  ranking.paid_label:
+    group: platform
+    optional: true
+    ask_if: business.marketplace
+    question: Which label marks promoted results?
+    default: Promovat
+    default_note: paid placement must be clearly disclosed (Legea 363/2007 Anexa nr. 1 pct. 24); any clear label works
+  ranking.paid_description:
+    group: platform
+    type: text
+    optional: true
+    ask_if: business.marketplace
+    question: How does payment influence ranking or placement, as a Romanian phrase?
+    hint: P2B art. 5(3). Unanswered, the partner terms describe paid plans and promoted listings shown in highlighted, labelled positions.
+  ranking.page_url:
+    group: platform
+    type: url
+    optional: true
+    ask_if: business.marketplace
+    question: Is there a page explaining to users how results are ranked? Its URL?
+  ranking.options:
+    group: platform
+    optional: true
+    ask_if: business.marketplace
+    question: How can users change the order of results (e.g. „după preț, după notă sau după distanță”)?
+    hint: DSA art. 27(1). Romanian phrase; leave empty if they cannot.
+  p2b.change_notice_days:
+    group: platform
+    type: int
+    ask_if: business.marketplace
+    question: How many days' notice do partners get before changes to the partner terms take effect?
+    default: 15
+    default_note: statutory minimum (P2B art. 3(2)); longer when partners need to make significant adaptations
+  p2b.termination_notice_days:
+    group: platform
+    type: int
+    ask_if: business.marketplace
+    question: How many days' notice do partners get before you terminate their contract?
+    default: 30
+    default_note: statutory minimum (P2B art. 4(2)), except the art. 4(4) cases
+  p2b.mediators:
+    group: platform
+    type: list
+    ask_if: business.marketplace and not company.small_enterprise
+    question: Which (at least two) mediators are you willing to use for disputes with partners?
+    hint: P2B art. 12; not required for micro and small enterprises (art. 12(7)). Mediators must be outside the company and its group.
+    item_fields:
+      name: {question: "Mediator name"}
+      contact: {question: "Contact (address, e-mail or website)", optional: true}
+  p2b.other_channels:
+    group: platform
+    type: text
+    ask_if: business.marketplace
+    question: Do you market partners' offers through other distribution channels or affiliate programmes? Which, as a Romanian sentence?
+    hint: P2B art. 3(1)(d). If none, answer with an empty string ("") and the terms say so; unanswered renders a gap.
+  p2b.ancillary_services:
+    group: platform
+    type: text
+    ask_if: business.marketplace
+    question: Do you offer users ancillary goods or services alongside partners' offers (e.g. financing, insurance, delivery)? Describe them as a Romanian sentence.
+    hint: P2B art. 6. If none, answer with an empty string ("") and the terms say so; unanswered renders a gap.
+  p2b.differentiated_treatment:
+    group: platform
+    type: text
+    ask_if: business.marketplace
+    question: Do you or companies you control offer goods or services on the platform in competition with partners, or treat some partners differently (ranking, data access, fees)? Describe it as a Romanian sentence.
+    hint: P2B art. 7. If none, answer with an empty string ("") and the terms say so; unanswered renders a gap.
+  p2b.parity_clauses:
+    group: platform
+    type: text
+    ask_if: business.marketplace
+    question: Do you restrict partners from offering the same goods or services on different terms through other channels (parity clauses)? If so, describe the restriction and its grounds as a Romanian sentence.
+    hint: P2B art. 10. If none, answer with an empty string ("") and the terms say so; unanswered renders a gap.
+  p2b.data_access_details:
+    group: platform
+    type: text
+    optional: true
+    ask_if: business.marketplace
+    question: Anything to add to the standard description of who can access which data generated on the platform (you, partners, third parties), as Romanian sentences?
+    hint: P2B art. 9. Leave empty if the standard description is accurate.
+
+  # --- reviews and moderation -----------------------------------------------------
+  reviews.verified:
+    group: reviews
+    type: bool
+    ask_if: signals.reviews or signals.ugc
+    question: Do you check that reviews come from consumers who actually used or bought what they review (e.g. only verified buyers can review)?
+    hint: Legea 363/2007 art. 7 alin. (6); claiming verification without reasonable and proportionate checks is banned (Anexa nr. 1 pct. 26). No renders the "not individually verified" wording.
+  reviews.verification_measures:
+    group: reviews
+    type: list
+    items: string
+    ask_if: signals.reviews or signals.ugc
+    question: Which concrete measures do you take to ensure reviews are genuine?
+    hint: Romanian phrases, one per measure (e.g. „trimitem invitații de evaluare numai după livrarea comenzii”, „o singură recenzie pe cont pentru aceeași experiență”).
+  reviews.subject:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: What do reviews cover, as an articulated Romanian noun phrase (e.g. „produsele comercializate pe Site”, „serviciile Partenerilor”)?
+  reviews.rating_scale:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: What is the rating scale (e.g. „de la 1 la 5 stele”)?
+  reviews.display_name:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: How is the review author shown (e.g. „prenumele și inițiala numelui de familie ale autorului”)?
+  reviews.sort_order:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: In what order are reviews shown by default (e.g. „de la cea mai recentă la cea mai veche”)?
+  reviews.sort_options:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: Which other orderings can users choose (e.g. „după notă”)?
+    hint: Romanian phrase completing „Utilizatorii le pot ordona și …”. Leave empty if none.
+  reviews.owner_reply:
+    group: reviews
+    type: bool
+    ask_if: signals.reviews or signals.ugc
+    question: Can the reviewed party (you or the partner) publish a public reply to a review?
+  reviews.incentives:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: Do you offer anything in exchange for leaving a review (discount, loyalty points…)? What, as a Romanian phrase?
+    hint: Incentivised reviews must be disclosed and the incentive must not depend on the review being positive. Leave empty if none.
+  reviews.anonymised_on_deletion:
+    group: reviews
+    type: bool
+    ask_if: signals.reviews or signals.ugc
+    question: When a user deletes their account, do their reviews stay published without identifying the author?
+  moderation.timing:
+    group: reviews
+    ask_if: signals.reviews or signals.ugc or business.marketplace
+    question: When do you check user content - before publication, after publication, or both?
+    hint: Romanian phrase completing „Verificăm conținutul …” (e.g. „după publicare”, „înainte de publicare”, „atât înainte, cât și după publicare”) (DSA art. 14).
+  moderation.appeal_response_days:
+    group: reviews
+    type: int
+    ask_if: signals.reviews or signals.ugc or business.marketplace
+    question: Within how many working days do you answer an appeal against a moderation decision?
+    default: 15
+    default_note: business commitment; the DSA (art. 20) only requires timely handling
 
   # --- AI -------------------------------------------------------------------------
   ai_systems:
@@ -959,6 +1226,18 @@ fields:
     type: url
     question: At what URL is the data processing agreement published?
     propose: {format: "{site.url}/acord-prelucrare-date"}
+  links.review_policy:
+    group: links
+    type: url
+    ask_if: signals.reviews or signals.ugc
+    question: At what URL is the review and moderation policy published?
+    propose: {format: "{site.url}/politica-de-recenzii-si-moderare"}
+  links.business_terms:
+    group: links
+    type: url
+    ask_if: business.marketplace
+    question: At what URL are the terms for business partners published?
+    propose: {format: "{site.url}/termeni-si-conditii-pentru-parteneri"}
 
   # --- DPA (per contract) ---------------------------------------------------------
   counterparty.legal_name: {group: dpa, source: per_contract, question: "Legal name of the other party to the DPA"}

@@ -13,7 +13,9 @@ selects from the assessment (lexlib/scope.py), else the documents in legal/.lexo
 else every bundled template), finds every profile field they use and under which conditions, and drops the
 ones already known (legal/profile.yaml, ANAF data, scan signals), computed from other
 fields (written to the profile with provenance ``derived``), not relevant (their
-condition is known false, e.g. returns questions when ``business.b2c`` is false) or
+condition is known false, e.g. returns questions when ``business.b2c`` is false; the
+registry's ``ask_if`` adds a condition to every use of a field, e.g. partner questions
+only when ``business.marketplace``) or
 per-contract (DPA counterparty). What is left is printed as JSON questions.
 
 Questions whose condition is still unknown wait for the answers they depend on
@@ -30,6 +32,7 @@ import argparse
 import copy
 import json
 import sys
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -202,6 +205,22 @@ def _units(docs: list[str], index: dict[str, Path]) -> tuple[dict[str, dict[str,
     return units, missing_docs
 
 
+def _add_ask_if(units: dict[str, dict[str, Any]], registry: reg.Registry) -> None:
+    """A registry ``ask_if`` condition guards every reference to the field, in every template."""
+    for path, u in units.items():
+        cond = (registry.entry(path) or {}).get("ask_if")
+        if not cond:
+            continue
+        g = _conjuncts(tf.condition(cond))
+        u["refs"] = [replace(r, guards=(*r.guards, *g)) for r in u["refs"]]
+        u["items"] = {p: [replace(r, guards=(*r.guards, *g)) for r in rs] for p, rs in u["items"].items()}
+
+
+def _conjuncts(e: tuple) -> tuple:
+    """``a and b`` -> (a, b): separate guards read better in ``when`` and are checked the same."""
+    return _conjuncts(e[1]) + _conjuncts(e[2]) if e[0] == "and" else (e,)
+
+
 def _question(path: str, entry: dict[str, Any], refs: list[tf.Ref], docs: list[str], known: Known,
               registry: reg.Registry, item_paths: list[str]) -> dict[str, Any]:
     q: dict[str, Any] = {"field": path, "question": entry.get("question", path), "type": entry.get("type", "string")}
@@ -242,6 +261,7 @@ def run(out: OutputDir, docs: list[str] | None = None, skip: list[str] | None = 
     index = template_index(out)
     docs = select_docs(out, docs, index)
     units, missing_docs = _units(docs, index)
+    _add_ask_if(units, registry)
     known = Known(profile, registry, signals)
 
     asked: list[dict[str, Any]] = []
