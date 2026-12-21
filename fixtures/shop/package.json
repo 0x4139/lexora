@@ -1,0 +1,13 @@
+{
+  "name": "magazin-exemplu",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "dev": "next dev", "build": "next build" },
+  "dependencies": {
+    "next": "15.1.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "stripe": "17.4.0",
+    "@stripe/stripe-js": "5.2.0"
+  }
+}

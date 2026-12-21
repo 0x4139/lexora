@@ -1,0 +1,25 @@
+@page {
+  size: A4;
+  margin: 22mm 20mm 22mm 20mm;
+  @top-left { font-size: 8pt; color: #6b7280; }
+  @top-right { content: string(doctitle); font-size: 8pt; color: #6b7280; }
+  @bottom-right { content: "Pagina " counter(page) " din " counter(pages); font-size: 8pt; color: #6b7280; }
+}
+@page :first { @top-right { content: none; } }
+
+html { font-family: "Inter", "Noto Sans", "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.5; color: #111827; }
+h1 { string-set: doctitle content(); font-size: 20pt; line-height: 1.2; color: #13245A; margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 2px solid #F2B632; }
+h2 { font-size: 13pt; color: #13245A; margin: 7mm 0 2mm; break-after: avoid; }
+h3 { font-size: 11pt; color: #13245A; margin: 5mm 0 1.5mm; break-after: avoid; }
+p, li { orphans: 3; widows: 3; text-align: justify; hyphens: auto; }
+a { color: #1d4ed8; text-decoration: none; }
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9pt; break-inside: auto; }
+th, td { border: 0.5pt solid #d1d5db; padding: 1.6mm 2.2mm; vertical-align: top; text-align: left; }
+th { background: #f3f4f6; font-weight: 600; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+table:has(thead th:empty) thead { display: none; }
+blockquote { margin: 3mm 0; padding: 2mm 4mm; border-left: 3px solid #13245A; background: #f8fafc; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.5pt; }
+mark.gap { background: #FEF08A; color: #7c2d12; font-weight: 600; padding: 0 0.6mm; border-radius: 1mm; }
+hr { border: 0; border-top: 0.5pt solid #d1d5db; margin: 6mm 0; }

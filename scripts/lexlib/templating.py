@@ -1,0 +1,98 @@
+"""Render Lexora templates so that unknown values become visible gaps, never guesses.
+
+Templates are Jinja2 Markdown with YAML front matter (see templates/CONVENTIONS.md).
+Any value missing from the profile renders as ``[DE COMPLETAT: <field>]`` and is
+recorded, so the compliance report can list every gap per document.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+from jinja2 import ChainableUndefined, Environment, StrictUndefined  # noqa: F401
+
+GAP_PREFIX = "[DE COMPLETAT: "
+
+
+@dataclass
+class Template:
+    slug: str
+    meta: dict[str, Any]
+    body: str
+    path: Path
+
+    @property
+    def title(self) -> str:
+        return self.meta.get("title", self.slug)
+
+
+def read_template(path: Path) -> Template:
+    text = path.read_text(encoding="utf-8")
+    meta: dict[str, Any] = {}
+    body = text
+    if text.startswith("---\n"):
+        _, fm, body = text.split("---\n", 2)
+        meta = yaml.safe_load(fm) or {}
+    return Template(slug=meta.get("slug", path.stem), meta=meta, body=body.lstrip("\n"), path=path)
+
+
+class _Node(dict):
+    """A profile mapping that remembers its dotted path, so a missing key can name itself."""
+
+    def __init__(self, data: dict[str, Any], path: str):
+        super().__init__(data)
+        self.path = path
+
+
+def _wrap(value: Any, path: str) -> Any:
+    if isinstance(value, dict):
+        return _Node({k: _wrap(v, f"{path}.{k}" if path else k) for k, v in value.items()}, path)
+    if isinstance(value, list):
+        return [_wrap(v, f"{path}[]") for v in value]
+    return value
+
+
+class Renderer:
+    def __init__(self) -> None:
+        gaps: list[str] = []
+        self.gaps = gaps
+
+        class Gap(ChainableUndefined):
+            """Falsy in conditions, empty in loops, a visible marker when printed."""
+
+            def __getattr__(self, name: str) -> "Gap":
+                if name.startswith("__"):
+                    raise AttributeError(name)
+                return Gap(name=f"{self._undefined_name}.{name}")
+
+            __getitem__ = __getattr__
+
+            def __str__(self) -> str:
+                gaps.append(self._undefined_name or "?")
+                return f"{GAP_PREFIX}{self._undefined_name}]"
+
+            __html__ = __str__
+
+        class Env(Environment):
+            def getattr(self, obj: Any, attribute: str) -> Any:
+                if isinstance(obj, _Node) and attribute not in obj:
+                    return Gap(name=f"{obj.path}.{attribute}" if obj.path else attribute)
+                return super().getattr(obj, attribute)
+
+            def getitem(self, obj: Any, argument: Any) -> Any:
+                if isinstance(obj, _Node) and isinstance(argument, str) and argument not in obj:
+                    return Gap(name=f"{obj.path}.{argument}" if obj.path else argument)
+                return super().getitem(obj, argument)
+
+        self.env = Env(undefined=Gap, keep_trailing_newline=True, autoescape=False)
+
+    def render(self, template: Template, context: dict[str, Any]) -> str:
+        self.gaps.clear()
+        ctx = {k: _wrap(v, k) for k, v in context.items() if not k.startswith("_")}
+        return self.env.from_string(template.body).render(**ctx)
+
+    def unique_gaps(self) -> list[str]:
+        return list(dict.fromkeys(self.gaps))
