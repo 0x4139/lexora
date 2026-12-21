@@ -9,8 +9,9 @@ Lexora turns evidence about a website into Romanian legal documents. You (the ag
 a pipeline of small scripts; every stage writes a file under the target project's `legal/`
 folder, so any stage can be re-run on its own.
 
-**Status (MVP in progress).** Available now: code scan, website crawl (pre-consent pass,
-local headless Chromium) with the first website checks (CK-18 HTTPS, CK-19 security.txt),
+**Status (MVP in progress).** Available now: code scan, website crawl (pre-consent, reject and
+accept passes) with website checks CK-01–CK-08 (cookies, trackers and
+the consent banner), CK-18 (HTTPS) and CK-19 (security.txt), the observed cookie inventory,
 ANAF company lookup, assessment of all 222 document types with the compliance report, the
 intake interview for every template field (`intake.py`), profile answers, and generation of
 **every applicable document that has a bundled template** (`templates/ro/`: legal notice,
@@ -19,8 +20,8 @@ disputes, privacy and cookie policies, newsletter notice, SaaS / subscription te
 acceptable use, review & moderation policy, platform business terms, accessibility, AI
 transparency, vulnerability disclosure, ROPA, breach / DSAR procedures, retention policy,
 DPA…) as Markdown, one PDF each, `all-documents.pdf` and the `[DE COMPLETAT]` gap list in the
-compliance report. Coming next (see issues on github.com/0x4139/lexora): consent
-reject/accept passes and the other website checks, Morrow browser, fetching templates at run
+compliance report. Crawls run on Morrow when configured, else local Chromium. Coming next (see issues on
+github.com/0x4139/lexora): the other website checks (CK-09–CK-23), fetching templates at run
 time for applicable documents with no bundled template, English output. If the user asks for
 something not yet available, say so plainly and do what is available.
 
@@ -80,6 +81,21 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    `legal/.lexora/shots/`. Summarise for the user: browser used (`browser` in the output —
    mention it in your report), existing legal pages found (`legal_pages`), cookies and
    third-party hosts loaded **before consent**, forms, and any `fail` check with its summary.
+   **Consent passes.** If a consent banner is found (`consent_manager`: OneTrust, Cookiebot,
+   CookieYes, Complianz, Termly or a generic banner recognised by its „Refuz toate” / „Accept
+   toate” buttons), each priority page is loaded again in a fresh browser context after clicking
+   reject-all, and in another after clicking accept-all; the settings layer is opened once to
+   read its category toggles. If no banner is found the passes are skipped — say so, quoting
+   `consent_passes.note`. Present CK-01–CK-08 as a short table (check, result, one-line
+   summary); for each `fail` give the evidence from `legal/.lexora/checks.json` (cookie or host,
+   page URL, button text, screenshot path) and its legal basis (Legea 506/2004 art. 4 alin. (5)
+   as amended by Legea 219/2026: „Refuz toate” as prominent as „Accept toate” on the first
+   layer, no pre-ticked boxes, withdrawal as easy as consent). Explain `inconclusive` as "could
+   not be decided automatically, check by hand", never as a pass.
+   **Cookie inventory.** `cookie_inventory` (cookies seen before consent and after accepting)
+   pre-fills `cookies[]` in `legal/profile.yaml` (provenance `observed:web`; entries the user
+   gave are never overwritten) and `consent.manager` for a known CMP. Cookies listed under
+   `uncategorised` have no category or purpose: `intake.py` asks for them — never guess.
    If it exits with code 2 (no Chromium), show the install command it printed
    (`uvx --from 'playwright==1.60.*' playwright install chromium`) and ask before running it.
    **Browser.** With `MORROW_URL` and `MORROW_API_KEY` set, the crawl runs on Morrow (`browser:

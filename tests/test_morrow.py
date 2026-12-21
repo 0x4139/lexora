@@ -192,7 +192,7 @@ def captured(monkeypatch):
     """crawl.main with crawl.crawl stubbed: records which backend main chose."""
     seen: dict[str, Any] = {}
 
-    def fake_crawl(url, out, max_pages, browser, checks_only, delay, keep_profile=False):
+    def fake_crawl(url, out, max_pages, browser, checks_only, delay, keep_profile=False, consent_pages=10):
         seen.update(browser=browser, keep_profile=keep_profile)
         return {"browser": browser}
     monkeypatch.setattr(crawl, "crawl", fake_crawl)
