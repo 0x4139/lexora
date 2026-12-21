@@ -35,6 +35,8 @@
 #                  {host_of: <field>}               host name of a URL field
 #                  {today_plus_days: N, date_format: "%d.%m.%Y" | rfc3339}
 #                  {signal_vendors: {<signal category>: <Romanian purpose>}}   processors from scan evidence
+#                  {signals: [category or key prefix, ...]}   true when the scan saw one (never proposes false)
+#                  {signal_vendor: <category or key prefix>}  the vendor names the scan saw for it
 
 groups:
   identity: Company identity
@@ -208,6 +210,7 @@ fields:
     group: business_model
     type: bool
     question: Does the site or service offer AI features to its users (chatbot, generated content, recommendations…)?
+    propose: {signals: [ai]}
   business.children_users:
     group: business_model
     type: bool
@@ -569,6 +572,7 @@ fields:
   newsletter.provider:
     group: newsletter
     question: Which e-mail service sends the newsletter (Mailchimp, Brevo, own server…)?
+    propose: {signal_vendor: newsletter}
   newsletter.content:
     group: newsletter
     question: What does the newsletter contain (Romanian noun phrase, e.g. „noutăți, oferte și promoții”)?

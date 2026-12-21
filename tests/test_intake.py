@@ -264,6 +264,23 @@ def test_defaults_are_proposed_not_applied(tmp_path):
         assert not prof.has_field(profile, f)
 
 
+def test_scan_findings_are_proposed(tmp_path):
+    """What the scan saw is proposed (never applied): AI features, the newsletter's e-mail service."""
+    out = setup_shop(tmp_path)
+    qs = {q["field"]: q for q in asked(intake.run(out, ["ai-transparency", "newsletter-notice", "privacy-policy"]))}
+    assert qs["business.ai_features"]["default"] is True
+    assert qs["newsletter.provider"]["default"].startswith("Mailchimp")
+    assert not prof.has_field(prof.load(out.profile), "business.ai_features")
+    # nothing detected proposes nothing: the scan can miss a feature
+    site = tmp_path / "bare"
+    (site / "app").mkdir(parents=True)
+    (site / "app" / "page.tsx").write_text("export default () => <p>Bună ziua</p>;\n")
+    bare = OutputDir.at(site / "legal").ensure()
+    scan_code.main([str(site), "--out", str(bare.root)])
+    qs = {q["field"]: q for q in asked(intake.run(bare, ["privacy-policy"]))}
+    assert "default" not in qs.get("business.ai_features", {})
+
+
 def test_answers_persist_with_provenance_and_second_run_asks_nothing(tmp_path):
     out = setup_shop(tmp_path)
     seen, final = interview(out, SHOP_DOCS)

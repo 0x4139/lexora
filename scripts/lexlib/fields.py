@@ -206,6 +206,13 @@ def propose(entry: dict[str, Any], get, signals: list[dict[str, Any]] | None, to
             value = f"{d.isoformat()}T00:00:00Z" if fmt == "rfc3339" else d.strftime(fmt)
         elif "signal_vendors" in rule and signals:
             value = vendors_from_signals(signals, rule["signal_vendors"]) or None
+        elif "signals" in rule and signals:
+            # only a detection is evidence: nothing found proposes nothing (the scan can miss things)
+            value = True if any(signal_matches(s, p) for s in signals for p in rule["signals"]) else None
+        elif "signal_vendor" in rule and signals:
+            names = [v["name"] for v in vendors_from_signals(
+                [s for s in signals if signal_matches(s, rule["signal_vendor"])], {})]
+            value = ", ".join(names) or None
     if value is None and "default" in entry:
         value = entry["default"]
     if value is not None and entry.get("type") == "list" and not isinstance(value, list):
