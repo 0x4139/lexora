@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["markdown>=3.5", "weasyprint>=62", "pyyaml>=6"]
+# dependencies = ["markdown>=3.5", "weasyprint>=62", "pyyaml>=6", "jinja2>=3.1"]
 # ///
 """Render the compliance report: legal/compliance-report.pdf from legal/.lexora/assessment.json.
 
@@ -8,7 +8,9 @@ Usage:
     uv run scripts/report.py [--out legal]
 
 Lists all catalog entries grouped by status, each with reason, evidence, provenance and legal
-basis. The Markdown source is kept at legal/.lexora/compliance-report.md.
+basis, then every unresolved [DE COMPLETAT] value per generated document (legal/.lexora/generated.json)
+and the in-scope documents not generated (no template yet, or awaiting answers). The Markdown source
+is kept at legal/.lexora/compliance-report.md.
 """
 
 from __future__ import annotations
@@ -24,9 +26,12 @@ from weasyprint import CSS, HTML
 
 import render
 from lexlib import ASSETS_DIR
+from lexlib import fields as reg
 from lexlib import profile as prof
+from lexlib import scope
 from lexlib.assessment import STATUSES, load_signal_docs
 from lexlib.paths import OutputDir
+from lexlib.templating import find_gaps
 
 TITLE = "Compliance report"
 STATUS_ORDER = ("NEEDS_LEGAL_REVIEW", "REQUIRED", "ALREADY_EXISTS", "CONDITIONAL", "NEEDS_VERIFICATION", "NOT_APPLICABLE")
@@ -113,10 +118,72 @@ def website_checks_section(out: OutputDir) -> str:
             "they are not available in this version.</div>\n")
 
 
+def _gap_field(name: str, registry: reg.Registry) -> tuple[str | None, dict[str, Any]]:
+    """The registry field a gap marker names: ``contact.email``, or the first word of a template's
+    literal marker such as ``security.scope - aplicații, API-uri …``."""
+    for candidate in (name, name.split(" ", 1)[0]):
+        entry = registry.entry(candidate)
+        if entry is not None:
+            return candidate, entry
+    return None, {}
+
+
 def gaps_section(out: OutputDir) -> str:
-    """HOOK (issue #10): every unresolved [DE COMPLETAT] placeholder, by generated document, goes here."""
-    return ("## Values to complete in the documents\n\n<div class=\"hook\">The list of unresolved "
-            "[DE COMPLETAT] placeholders per generated document is not included in this version.</div>\n")
+    """Every unresolved [DE COMPLETAT] placeholder, by generated document (legal/.lexora/generated.json),
+    with the question that resolves it (catalog/fields.yaml); then what was not generated and why."""
+    md = ["## Values to complete in the documents", ""]
+    manifest_path = out.work / "generated.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    if not manifest:
+        md += ["No documents have been generated yet (run `generate.py`, then `render.py`).", ""]
+    else:
+        registry = reg.load_registry()
+        per_doc = []
+        for slug, d in render.bundle_order(manifest):
+            path = out.root / d["file"]
+            gaps = find_gaps(path.read_text(encoding="utf-8")) if path.exists() else list(d.get("gaps") or [])
+            per_doc.append((slug, d, gaps))
+        total = sum(len(g) for _, _, g in per_doc)
+        md += [f"{total} unresolved `[DE COMPLETAT]` values in {sum(1 for *_, g in per_doc if g)} of the "
+               f"{len(per_doc)} generated documents. Answer them (`intake.py`, `profile_set.py`), then re-run "
+               "`generate.py` and `render.py`. Fields marked *per contract* are filled in each signed copy.", "",
+               "| Document | File | Covers | Values to complete | Flags |", "|---|---|---|---|---|"]
+        for slug, d, gaps in per_doc:
+            flags = []
+            if d.get("document_type") == "internal":
+                flags.append("internal")
+            if d.get("needs_legal_review"):
+                flags.append("legal review: " + ", ".join(d["needs_legal_review"]))
+            if d.get("waiting"):
+                flags.append("awaiting answers: " + ", ".join(d["waiting"]))
+            md.append(f"| {_cell(d['title'])} | {_cell(d.get('pdf') or d['file'])} | "
+                      f"{_cell(', '.join(d.get('inventory_ids') or []))} | {len(gaps)} | {_cell('; '.join(flags)) or '—'} |")
+        for slug, d, gaps in per_doc:
+            if not gaps:
+                continue
+            md += ["", f"### {_e(d['title'])}", "", "| Placeholder | What to provide |", "|---|---|"]
+            for g in gaps:
+                field_name, entry = _gap_field(g, registry)
+                what = entry.get("question") or ("Described in the placeholder itself." if field_name is None else "—")
+                if entry.get("source") == "per_contract":
+                    what += " *(per contract)*"
+                md.append(f"| `{_cell(g)}` | {_cell(what)} |")
+    assessment = scope.load_assessment(out.work)
+    if assessment is not None:
+        sel = scope.select(assessment, scope.template_index(out.work), out.work)
+        if sel.no_template:
+            md += ["", "### Applicable documents without a template yet", "",
+                   "In scope and applicable, but no template is bundled or cached in `legal/.lexora/templates/`.", "",
+                   "| ID | Document | Entries | Status |", "|---|---|---|---|"]
+            md += [f"| {x['id']} | {_cell(x['name'])} | {', '.join(x['inventory_ids'])} | "
+                   f"{', '.join(sorted(set(x['statuses'].values())))} |" for x in sel.no_template]
+        if sel.waiting:
+            md += ["", "### Not generated until verified", "",
+                   "NEEDS_VERIFICATION entries in the generation scope: answer the open questions and re-run "
+                   "`assess.py` and `generate.py`.", "", "| ID | Document | Template | Open questions |", "|---|---|---|---|"]
+            md += [f"| {w['id']} | {_cell(w['name'])} | {w['template'] or 'none yet'} | "
+                   f"{_cell(', '.join(w['missing_fields'])) or '—'} |" for w in sel.waiting]
+    return "\n".join(md) + "\n"
 
 
 def build_markdown(assessment: dict[str, Any], profile: dict[str, Any], out: OutputDir) -> str:
