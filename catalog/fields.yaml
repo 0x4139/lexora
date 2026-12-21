@@ -463,7 +463,7 @@ fields:
     group: cookies
     type: list
     question: Which cookies does the site set (name, provider, purpose, category, duration)?
-    hint: The website crawl (#6) will fill this; until then, ask or copy from the consent manager's cookie list.
+    hint: The website crawl fills this (provenance observed:web); ask only for what it left out (unknown cookies' category / purpose), or copy from the consent manager's cookie list.
     item_fields:
       name: {question: "Cookie name"}
       provider: {question: "Who sets it (first party or provider)"}

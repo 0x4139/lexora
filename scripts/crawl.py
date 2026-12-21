@@ -1,24 +1,33 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["playwright==1.60.*"]
+# dependencies = ["playwright==1.60.*", "pyyaml>=6"]
 # ///
-"""Crawl a live website (read-only) and record what it does before consent, with evidence.
+"""Crawl a live website (read-only) and record what it does before and after consent, with evidence.
 
 Usage:
     uv run scripts/crawl.py https://site.ro [--max-pages 30] [--out legal] [--browser chromium] [--checks-only]
-                                            [--delay 0.5]
+                                            [--delay 0.5] [--consent-pages 10]
 
 Visits up to --max-pages same-site pages (www. and the apex count as one site),
 legal/footer links first, then contact, signup/account, cart and checkout. Honours
 robots.txt (RFC 9309), never submits forms, never follows add-to-cart/logout links.
 Each page is loaded in a fresh browser context and left untouched (pre-consent pass):
 cookies, local/session storage keys, third-party requests, forms and a screenshot are
-recorded with the page URL.
+recorded with the page URL, plus what the consent banner looks like (lexlib.consent).
+
+If a consent banner is found, each priority page (start, legal, contact, signup, cart,
+checkout; at most --consent-pages) is loaded again in a fresh context after clicking
+reject-all (reject pass) and in another fresh context after clicking accept-all (accept
+pass), and the start page's settings layer is opened once to read its category toggles.
+Otherwise those passes are skipped and web_meta.consent.note says why. The accept pass
+yields the cookie inventory (lexlib.cookies), pre-filled into legal/profile.yaml
+``cookies[]`` (provenance observed:web; the user's entries are never overwritten).
 
 Writes:
   legal/.lexora/signals.web.json   web signals (same shape as signals.code.json) + web_meta
   legal/.lexora/checks.json        website compliance check results (lexlib.checks)
   legal/.lexora/shots/*.png        screenshots
+  legal/profile.yaml               cookies[] and consent.manager, when observed
 
 --checks-only writes checks.json and screenshots but leaves signals.web.json (and so
 document generation) untouched. Needs Chromium:
@@ -42,7 +51,10 @@ from urllib.parse import unquote, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
 
 from lexlib import checks as checks_mod
+from lexlib import consent as consent_mod
+from lexlib import cookies as cookies_mod
 from lexlib import legal_pages, web_rules
+from lexlib import profile as prof
 from lexlib.browser import BACKENDS, BrowserSession, BrowserUnavailable, open_browser
 from lexlib.paths import OutputDir
 from lexlib.signals import Evidence, Signal, write
@@ -151,7 +163,7 @@ def link_rank(text: str, url: str, in_footer: bool) -> tuple[int, str]:
 class Crawler:
     def __init__(self, session: BrowserSession, start_url: str, max_pages: int, shots_dir: Path,
                  shots_rel: str = ".lexora/shots", goto_timeout_ms: int = 20000, settle_ms: int = 2500,
-                 delay_s: float = 0.5):
+                 delay_s: float = 0.5, consent_pages: int = 10):
         self.session = session
         self.start_url = normalize_url(start_url)
         self.site = urlsplit(self.start_url).hostname or ""
@@ -161,6 +173,7 @@ class Crawler:
         self.goto_timeout_ms = goto_timeout_ms
         self.settle_ms = settle_ms
         self.delay_s = delay_s
+        self.consent_pages = consent_pages
         self.pages: list[dict[str, Any]] = []
         self.skipped: list[dict[str, Any]] = []
         self.blocked: list[dict[str, Any]] = []
@@ -271,11 +284,18 @@ class Crawler:
             except PlaywrightError as e:  # e.g. a script navigated away mid-read
                 self._skip(url, "page changed while reading", error=str(e).splitlines()[0][:200])
                 return None
+            try:
+                banner = consent_mod.summarise(consent_mod.detect(page))
+            except PlaywrightError:
+                banner = None
             shot = self._screenshot(page, final)
             cookies = ctx.cookies()
+            visited_at = now_iso()
         finally:
             ctx.close()
-        return self._record(url, final, resp, rank, reason, info, storage, cookies, requests, shot)
+        rec = self._record(url, final, resp, rank, reason, info, storage, cookies, requests, shot)
+        rec.update(consent=banner, visited_at=visited_at)
+        return rec
 
     def _screenshot(self, page: Any, url: str) -> str | None:
         name = f"pre-{len(self.pages) + 1:02d}-{slugify(urlsplit(url).path)[:60] or 'home'}.png"
@@ -400,6 +420,8 @@ class Crawler:
             probes = self.probes(site_url)
         finally:
             self._probe_ctx.close()
+        consent = (consent_mod.ConsentPasses(self, cookie_record).run(self.pages, self.consent_pages)
+                   if self.pages else {"manager": None, "passes_run": False, "note": "no page could be crawled"})
         return {
             **self.session.meta(),
             "start_url": self.start_url,
@@ -408,8 +430,10 @@ class Crawler:
             "max_pages": self.max_pages,
             "pages_crawled": len(self.pages),
             "pass": "pre-consent",
+            "passes": ["pre-consent", *(["reject", "accept"] if consent.get("passes_run") else [])],
             "exit_ip_country": None,
-            "consent_manager": None,  # detection arrives with the reject/accept passes (#7)
+            "consent_manager": (consent.get("manager") or {}).get("id") if consent.get("passes_run") else None,
+            "consent": consent,
             "robots": list(self.robots.values()),
             "pages": self.pages,
             "skipped": self.skipped,
@@ -492,11 +516,23 @@ def build_signals(meta: dict[str, Any]) -> tuple[list[Signal], dict[str, Any]]:
             agg = hosts.setdefault(h["host"], {k: h[k] for k in ("host", "vendor", "category", "country", "signal",
                                                                  "sample_url")} | {"pages": []})
             agg["pages"].append(p["url"])
+    consent = meta.get("consent") or {}
+    for h in hosts.values():
+        h["passes"] = ["pre-consent"]
+    for rec in consent.get("accept_pass") or []:  # loaded only once the visitor accepts
+        for h in rec.get("third_party_requests") or []:
+            agg = hosts.setdefault(h["host"], {k: h[k] for k in ("host", "vendor", "category", "country", "signal",
+                                                                 "sample_url")} | {"pages": [], "passes": []})
+            agg.setdefault("accept_pages", []).append(rec["url"])
+            if "accept" not in agg["passes"]:
+                agg["passes"].append("accept")
     for h in hosts.values():
         if h["signal"]:
-            add(h["signal"], h["category"], Evidence("request", h["pages"][0], {
+            pre = bool(h["pages"])
+            add(h["signal"], h["category"], Evidence("request", (h["pages"] or h["accept_pages"])[0], {
                 "host": h["host"], "vendor": h["vendor"], "country": h["country"], "sample_url": h["sample_url"],
-                "pre_consent": True, "pages": h["pages"]}))
+                "pre_consent": pre, "pages": h["pages"] or h["accept_pages"],
+                **({} if pre else {"after": "accept"})}))
 
     # cookies
     cookies: dict[tuple, dict[str, Any]] = {}
@@ -508,6 +544,7 @@ def build_signals(meta: dict[str, Any]) -> tuple[list[Signal], dict[str, Any]]:
                 continue
             first_party = web_rules.first_party(c["domain"].lstrip("."), site)
             cls, vendor = web_rules.classify_cookie(c["name"], c["domain"], first_party)
+            cls = cookies_mod.signal_class(c["name"], c["domain"], site, cls)
             cookies[k] = {**c, "first_party": first_party, "class": cls,
                           "vendor": vendor.vendor if vendor else None, "first_seen_on": p["url"], "pages": [p["url"]]}
             detail = {**c, "class": cls, "first_party": first_party, "vendor": vendor.vendor if vendor else None,
@@ -516,6 +553,31 @@ def build_signals(meta: dict[str, Any]) -> tuple[list[Signal], dict[str, Any]]:
             if vendor:
                 add(vendor.key, vendor.category, Evidence("cookie", p["url"], detail))
 
+    accept_cookies = cookies_mod.aggregate(
+        [(r["url"], r.get("observed_at"), r.get("cookies") or []) for r in consent.get("accept_pass") or []
+         if (r.get("choice") or {}).get("method")], site)
+    for c in accept_cookies:
+        if (c["name"], c["domain"], c["path"]) in cookies:
+            continue
+        first_party = web_rules.first_party(c["domain"].lstrip("."), site)
+        cls, vendor = web_rules.classify_cookie(c["name"], c["domain"], first_party)
+        cls = cookies_mod.signal_class(c["name"], c["domain"], site, cls)
+        detail = {k: c[k] for k in ("name", "domain", "path", "expires", "httpOnly", "secure", "sameSite")}
+        detail.update({"class": cls, "first_party": first_party, "vendor": vendor.vendor if vendor else None,
+                       "pre_consent": False, "after": "accept"})
+        add(f"cookies.{cls}", "cookies", Evidence("cookie", c["first_seen_on"], detail))
+        if vendor:
+            add(vendor.key, vendor.category, Evidence("cookie", c["first_seen_on"], detail))
+    reject_cookies = cookies_mod.aggregate(
+        [(r["url"], r.get("observed_at"), r.get("cookies") or []) for r in consent.get("reject_pass") or []
+         if (r.get("choice") or {}).get("method")], site)
+    visited = {p["url"]: p.get("visited_at") for p in meta["pages"]}
+    pre_cookies = []
+    for c in cookies.values():
+        info = cookies_mod.enrich(c, site, visited.get(c["first_seen_on"]))
+        pre_cookies.append({**c, **{k: info.get(k) for k in ("provider", "purpose", "category", "category_source",
+                                                             "note", "duration")}})
+
     storage: dict[str, dict[str, list[str]]] = {"local": {}, "session": {}}
     for p in meta["pages"]:
         for kind in ("local", "session"):
@@ -523,8 +585,10 @@ def build_signals(meta: dict[str, Any]) -> tuple[list[Signal], dict[str, Any]]:
                 storage[kind].setdefault(key, []).append(p["url"])
 
     aggregates = {
-        "pre_consent_cookies": list(cookies.values()),
-        "post_consent_cookies": None,  # reject/accept passes: issue #7
+        "pre_consent_cookies": pre_cookies,
+        "post_consent_cookies": accept_cookies if consent.get("passes_run") else None,
+        "post_reject_cookies": reject_cookies if consent.get("passes_run") else None,
+        "cookie_inventory": cookies_mod.inventory(pre_cookies, accept_cookies if consent.get("passes_run") else None),
         "pre_consent_storage": {k: [{"key": key, "pages": v} for key, v in d.items()] for k, d in storage.items()},
         "third_party_hosts": sorted(hosts.values(), key=lambda h: h["host"]),
         "legal_pages": {s.key.split(".", 1)[1]: sorted({e.location for e in s.evidence})
@@ -536,12 +600,12 @@ def build_signals(meta: dict[str, Any]) -> tuple[list[Signal], dict[str, Any]]:
 # --- CLI --------------------------------------------------------------------------------------------
 
 def crawl(url: str, out: OutputDir, max_pages: int, browser: str = "chromium",
-          checks_only: bool = False, delay_s: float = 0.5) -> dict[str, Any]:
+          checks_only: bool = False, delay_s: float = 0.5, consent_pages: int = 10) -> dict[str, Any]:
     shots = out.work / "shots"
     if shots.exists():
         shutil.rmtree(shots)  # screenshots from a previous crawl would be stale evidence
     with open_browser(browser, target=url) as session:
-        meta = Crawler(session, url, max_pages, shots, delay_s=delay_s).run()
+        meta = Crawler(session, url, max_pages, shots, delay_s=delay_s, consent_pages=consent_pages).run()
     signals, aggregates = build_signals(meta)
     web_meta = {**meta, **aggregates}
     results = checks_mod.run_all(checks_mod.CheckInput(web_meta, [asdict(s) for s in signals]))
@@ -553,15 +617,34 @@ def crawl(url: str, out: OutputDir, max_pages: int, browser: str = "chromium",
         "pages": [p["url"] for p in meta["pages"]],
         "checks_written_to": str(out.work / "checks.json"),
         "checks": {c["id"]: c["result"] for c in checks_doc["checks"]},
+        "check_summaries": {c["id"]: c["summary"] for c in checks_doc["checks"] if c["result"] != "pass"},
         "screenshots": str(shots),
+        "consent_manager": (meta["consent"].get("manager") or {}).get("label") if meta["consent_manager"] else None,
+        "consent_passes": {"run": bool(meta["consent"].get("passes_run")),
+                           "pages": len(meta["consent"].get("priority_pages") or []),
+                           **({"note": meta["consent"]["note"]} if meta["consent"].get("note") else {})},
     }
     if not meta["pages"]:
         summary["error"] = f"could not load {meta['start_url']}: " + "; ".join(
             f"{s['reason']}: {s.get('error', '')}" for s in meta["skipped"][:3])
         return summary
+    inv = aggregates["cookie_inventory"]
+    summary["cookie_inventory"] = {
+        "total": len(inv),
+        "by_category": {cat: sorted({c["name"] for c in inv if c["category"] == cat}) for cat in cookies_mod.CATEGORIES},
+        "uncategorised": sorted({c["name"] for c in inv if not c["category"]}),
+    }
     if not checks_only:
         write(out.signals("web"), signals, target=meta["start_url"], extra={"web_meta": web_meta})
         summary["written_to"] = str(out.signals("web"))
+        profile = prof.load(out.profile)
+        mgr = meta["consent"].get("manager") or {}
+        changed = cookies_mod.merge_into_profile(
+            profile, cookies_mod.profile_items(inv), mgr.get("label") if mgr.get("id") in consent_mod.CMP_LABELS
+            and mgr.get("id") != "generic" else None)
+        if changed:
+            prof.save(out.profile, profile)
+            summary["profile_updated"] = {"path": str(out.profile), **changed}
     summary["signals"] = {s.key: sorted({e.location for e in s.evidence}) for s in sorted(signals, key=lambda s: s.key)}
     summary["legal_pages"] = aggregates["legal_pages"]
     summary["third_party_hosts"] = [h["host"] for h in aggregates["third_party_hosts"]]
@@ -580,6 +663,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="write checks.json only; leave signals.web.json and documents untouched")
     ap.add_argument("--delay", type=float, default=0.5,
                     help="seconds between page loads (robots.txt Crawl-delay wins, max 10)")
+    ap.add_argument("--consent-pages", type=int, default=10,
+                    help="priority pages loaded again in the reject and accept passes (default 10)")
     args = ap.parse_args(argv)
     url = args.url if "://" in args.url else "https://" + args.url
     if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).hostname:
@@ -590,7 +675,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     out = OutputDir.at(args.out).ensure()
     try:
-        summary = crawl(url, out, args.max_pages, args.browser, args.checks_only, max(args.delay, 0.0))
+        summary = crawl(url, out, args.max_pages, args.browser, args.checks_only, max(args.delay, 0.0),
+                        max(args.consent_pages, 1))
     except BrowserUnavailable as e:
         print(str(e), file=sys.stderr)
         return 2
