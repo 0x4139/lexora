@@ -1,0 +1,36 @@
+{#-
+  slug: security-txt
+  title: security.txt (RFC 9116)
+  inventory_ids: ["011", "218"]
+  companion_of: vulnerability-disclosure
+  legal_basis: RFC 9116; OUG 155/2024 art. 36 alin. (7) lit. c) (publishing contact details and terms for vulnerability reporting)
+  sources: https://www.rfc-editor.org/rfc/rfc9116.html ; https://www.iana.org/assignments/security-txt-fields/security-txt-fields.xhtml (retrieved 2026-12-21)
+  last_legal_check: 2026-12-21
+
+  Plain text, not Markdown. Field names are fixed English tokens defined by RFC 9116; do not translate them.
+  Deployment (RFC 9116 sect. 3):
+  - serve at https://<domain>/.well-known/security.txt (HTTPS only), optionally also /security.txt as a redirect;
+  - Content-Type: text/plain; charset=utf-8;
+  - Contact and Expires are REQUIRED; Expires must appear exactly once, in RFC 3339 format, and SHOULD be less than one year ahead;
+    regenerate the file before it expires (an expired file must be treated as stale);
+  - Preferred-Languages may appear at most once;
+  - the file MAY be signed with an OpenPGP cleartext signature; if signed, include Canonical.
+  Unresolved required values render as [DE COMPLETAT: ...] and must be filled before publishing.
+-#}
+# Security contact for {{ site.name }} ({{ company.legal_name }})
+# Politica de divulgare a vulnerabilităților / Vulnerability disclosure policy: see Policy below.
+# For spam, phishing or abuse reports, write to {{ contact.abuse_email | default(contact.email) }}.
+
+Contact: mailto:{{ security.contact_email | default(contact.email) }}
+{% if security.contact_url %}Contact: {{ security.contact_url }}
+{% endif %}Expires: {{ security.expires }}
+{% if security.encryption_url %}Encryption: {{ security.encryption_url }}
+{% endif %}{% if security.acknowledgments_url %}Acknowledgments: {{ security.acknowledgments_url }}
+{% endif %}Preferred-Languages: {{ security.preferred_languages | default("ro, en") }}
+{% if security.canonical_url %}Canonical: {{ security.canonical_url }}
+{% else %}Canonical: {{ site.url }}/.well-known/security.txt
+{% endif %}Policy: {{ links.vulnerability_disclosure }}
+{% if security.hiring_url %}Hiring: {{ security.hiring_url }}
+{% endif %}{% if security.csaf_url %}CSAF: {{ security.csaf_url }}
+{% endif %}{% if security.bug_bounty_url %}Bug-Bounty: {{ security.bug_bounty_url }}
+{% endif %}
