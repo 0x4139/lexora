@@ -85,8 +85,8 @@ Toate comunicările scrise transmise prin e-mail sunt păstrate pe un suport dur
 | Prețul total, cu toate taxele incluse, și costurile de livrare | Pagina Produsului, coșul de cumpărături și pagina de finalizare a comenzii; secțiunile „Prețuri și taxe” și „Reduceri de preț” |
 | Modalitățile de plată și de livrare, termenul de livrare, restricțiile de livrare | Secțiunile „Plata” și „Livrarea”; restricțiile și mijloacele de plată sunt afișate cel târziu la începutul procesului de comandă |
 {% if business.b2c %}| Dreptul de retragere, condițiile, termenul, procedura, funcția de retragere online și formularul de retragere | Secțiunea „Dreptul de retragere” și documentele „Informații privind dreptul de retragere” și „Formular standard de retragere” |
-| Excepțiile de la dreptul de retragere | Documentul „Informații privind dreptul de retragere” și pagina Produsului vizat |{% endif %}
-| Garanția legală de conformitate și, după caz, garanțiile comerciale și serviciile post-vânzare | Secțiunea „Garanții” |
+| Excepțiile de la dreptul de retragere | Documentul „Informații privind dreptul de retragere” și pagina Produsului vizat |
+{% endif %}| Garanția legală de conformitate și, după caz, garanțiile comerciale și serviciile post-vânzare | Secțiunea „Garanții” |
 | Politica de soluționare a reclamațiilor și mecanismele extrajudiciare | Secțiunea „Reclamații și soluționarea litigiilor” |
 
 Aceste informații fac parte integrantă din Contract și nu pot fi modificate decât prin acordul expres al părților (art. 6 alin. (5) din OUG nr. 34/2014). Toate informațiile contractuale sunt prezentate în limba română.
@@ -107,8 +107,9 @@ Acolo unde producătorul ne pune la dispoziție astfel de informații, pagina Pr
 
 Prețurile Produselor sunt exprimate în lei (RON).{% if company.vat_payer %} Prețurile afișate sunt prețuri finale și includ taxa pe valoarea adăugată (TVA) în cota legală, precum și toate celelalte taxe aplicabile.{% else %} Vânzătorul nu este înregistrat în scopuri de TVA; prețurile afișate sunt prețuri finale și nu conțin TVA, iar facturile se emit fără TVA.{% endif %}
 
+{% if business.sells_goods %}
 Costurile de livrare nu sunt incluse în prețul Produsului, cu excepția cazului în care se indică altfel, și sunt afișate separat, în mod clar, în coșul de cumpărături și pe pagina de finalizare a comenzii, înainte de plasarea Comenzii. Costuri de livrare aplicabile: {{ delivery.costs }}.
-
+{% endif %}
 Prețul total de plată, cu toate taxele și costurile incluse, vă este afișat în mod clar și foarte vizibil imediat înainte de plasarea Comenzii. Nu veți suporta costuri suplimentare despre care nu ați fost informat înainte de plasarea Comenzii (art. 6 alin. (6) din OUG nr. 34/2014).
 
 Nu vă solicităm nicio plată suplimentară față de prețul Produselor fără consimțământul dumneavoastră expres. Opțiunile cu plată suplimentară (de exemplu, livrarea expresă, ambalarea cadou sau serviciile auxiliare) nu sunt niciodată preselectate (art. 22 din OUG nr. 34/2014).
@@ -156,7 +157,7 @@ Contractul se consideră încheiat în momentul în care vă transmitem, pe un s
 
 ## Anularea Comenzii
 
-**Anularea de către Cumpărător.** Puteți anula Comanda, fără costuri, până la predarea coletului către transportator, contactându-ne la {{ contact.email }} sau la {{ contact.phone }}{% if signals.accounts %} ori din secțiunea „Comenzile mele” a contului dumneavoastră{% endif %}. După predarea către transportator, Consumatorii se pot retrage din Contract potrivit secțiunii „Dreptul de retragere”.
+**Anularea de către Cumpărător.** Puteți anula Comanda, fără costuri, până la predarea coletului către transportator, contactându-ne la {{ contact.email }} sau la {{ contact.phone }}{% if signals.accounts %} ori din secțiunea „Comenzile mele” a contului dumneavoastră{% endif %}.{% if business.b2c %} După predarea către transportator, Consumatorii se pot retrage din Contract potrivit secțiunii „Dreptul de retragere”.{% endif %}
 
 **Indisponibilitatea Produsului după acceptarea Comenzii.** Dacă, după încheierea Contractului, un Produs nu mai poate fi livrat, vă informăm de îndată și vă propunem, după caz, un termen suplimentar de livrare sau un Produs echivalent, pe care îl puteți accepta ori refuza. Dacă refuzați sau dacă nu este posibilă nicio alternativă, Contractul încetează pentru Produsul respectiv și vă rambursăm sumele plătite pentru acesta fără întârzieri nejustificate și în cel mult 7 zile.
 
