@@ -172,9 +172,22 @@ Use only these names; if a template needs a field that is not here, add it to th
 | `consent.proof_retention` | How long the proof-of-consent log is kept (e.g. „36 de luni”; default: the 3-year limitation period) |
 | `security.backup_retention` | Maximum time deleted data persist in backups (e.g. „30 de zile”) |
 
+## Run-time templates (project cache)
+
+When an applicable document has no bundled template, the agent adapts one found on the web (SKILL.md, "Documents without a template") and caches it in the target project:
+
+```
+legal/.lexora/templates/
+  <doc-slug>.md             # same front matter and rules as templates/ro/*.md
+  sources/<doc-slug>.md     # research notes, same shape as templates/sources/*.md
+  fields.yaml               # optional: placeholders it needs beyond this vocabulary (catalog/fields.yaml format; adds only)
+```
+
+A cached template overrides a bundled one with the same slug and is reused on every later run. `scripts/template_check.py <path>` checks a template (cached or bundled) against these conventions; `generate.py` refuses to use the cache while a template in it fails, and flags every document generated from it NEEDS_LEGAL_REVIEW.
+
 ## Syntax
 
 - Values: `{{ company.legal_name }}`
 - Conditional sections: `{% if business.b2c %} … {% endif %}`
 - Lists: `{% for p in processors %}| {{ p.name }} | {{ p.purpose }} | {{ p.country }} |{% endfor %}`
-- Keep logic shallow: conditionals and loops only, no macros or filters beyond `default`.
+- Keep logic shallow: conditionals and loops only, no macros or filters beyond `default` (tests: `defined`, `undefined`, `none`). No function or method calls, includes, imports or `_`-prefixed attributes: `template_check.py` rejects them.
