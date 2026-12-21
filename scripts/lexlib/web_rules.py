@@ -216,9 +216,14 @@ FORM_KINDS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 
+# hidden textareas that CAPTCHA widgets add to the form they protect (reCAPTCHA, hCaptcha, Turnstile)
+CAPTCHA_FIELD = re.compile(r"^(g-recaptcha|h-captcha|cf-turnstile)-response$")
+
+
 def classify_form(form: dict[str, Any], page_url: str) -> tuple[str, bool]:
     """Return (kind, collects_personal_data) for a form record captured by the crawler."""
-    fields = [f for f in form.get("fields", []) if f.get("type") not in ("hidden", "submit", "button", "reset", "image")]
+    fields = [f for f in form.get("fields", []) if f.get("type") not in ("hidden", "submit", "button", "reset", "image")
+              and not CAPTCHA_FIELD.match(f.get("name") or "")]
     types = [f.get("type") or f.get("tag") for f in fields]
     blob = norm(" ".join([form.get("id", ""), form.get("name", ""), form.get("class", ""), form.get("action", ""),
                           " ".join(form.get("submit_texts", [])), form.get("text", "")[:300]]

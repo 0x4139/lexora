@@ -60,6 +60,12 @@ def fetch(cui: int, on: date | None = None, timeout: float = 20) -> dict[str, An
         raise AnafError(f"Serviciul ANAF nu a răspuns corect: {e}") from e
 
 
+def _postal_code(raw: Any) -> str:
+    """Romanian postal codes have 6 digits; ANAF drops the leading zero of Bucharest's (060787 → 60787)."""
+    code = str(raw).strip()
+    return code.zfill(6) if code.isdigit() and len(code) == 5 else code
+
+
 def _address(a: dict[str, Any], p: str) -> str:
     """Compose an address from ANAF's prefixed fields (p='s' registered office, 'd' fiscal)."""
     parts = [
@@ -72,7 +78,7 @@ def _address(a: dict[str, Any], p: str) -> str:
     if judet and "BUCUREȘTI" not in comma_below(judet).upper():
         parts.append(f"jud. {judet.title()}")
     if a.get(f"{p}cod_Postal"):
-        parts.append(f"cod poștal {a[f'{p}cod_Postal']}")
+        parts.append(f"cod poștal {_postal_code(a[f'{p}cod_Postal'])}")
     return comma_below(", ".join(x.strip() for x in parts if x and x.strip()))
 
 

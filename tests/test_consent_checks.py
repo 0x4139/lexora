@@ -46,6 +46,15 @@ def test_prominence(reject, outcome, needle):
         assert any(needle in r for r in reasons)
 
 
+def test_prominence_equal_low_contrast_is_not_a_prominence_doubt():
+    # both buttons white on the same mid blue (3.94:1): equally prominent; contrast itself is CK-20's business
+    same = dict(color="rgb(255, 255, 255)", bg="rgb(0, 130, 230)", banner_bg="rgb(20, 20, 20)")
+    assert cc.prominence(btn(**same), btn("Refuză toate", **same))[0] == "pass"
+    got, reasons, _ = cc.prominence(btn(color="rgb(255, 255, 255)", bg="rgb(0, 0, 0)", banner_bg="rgb(20, 20, 20)"),
+                                    btn("Refuză toate", **same))
+    assert got == "inconclusive" and any("below 4.5:1" in r for r in reasons)
+
+
 def test_prominence_without_accept_is_inconclusive():
     assert cc.prominence(None, btn("Refuz toate"))[0] == "inconclusive"
 

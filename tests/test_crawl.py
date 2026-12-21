@@ -245,3 +245,28 @@ def test_website_only_run_produces_pdf(chromium, site, tmp_path):
     assert render.main(["--out", str(out.root)]) == 0
     pdf = out.root / "informatii-despre-companie.pdf"
     assert pdf.exists() and pdf.stat().st_size > 1000
+
+
+def test_waits_for_a_consent_banner_that_renders_late(monkeypatch, tmp_path):
+    """Real CMPs often inject the banner a second or two after `load`: the start page waits for it."""
+    from lexlib import consent as consent_mod
+
+    banner = {"banner": {"visible": True}, "controls": {"accept": {"text": "Accept toate"}}}
+    calls = {"n": 0}
+
+    def late(page, mode="first"):
+        calls["n"] += 1
+        return banner if calls["n"] >= 3 else {"banner": None, "controls": {}}
+
+    monkeypatch.setattr(consent_mod, "detect", late)
+    monkeypatch.setattr(crawl.time, "sleep", lambda s: None)
+    c = crawl.Crawler(None, "https://s.ro/", 1, tmp_path)
+    assert consent_mod.banner_found(c._detect_banner(object())) and calls["n"] == 3
+    # once the site has shown a banner, later pages wait too; a site without one only pays on the start page
+    c.pages.append({"url": "https://s.ro/"})
+    calls["n"] = 0
+    assert consent_mod.banner_found(c._detect_banner(object()))
+    c2 = crawl.Crawler(None, "https://s.ro/", 1, tmp_path)
+    c2.pages.append({"url": "https://s.ro/"})
+    calls["n"] = 0
+    assert not consent_mod.banner_found(c2._detect_banner(object())) and calls["n"] == 1

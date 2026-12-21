@@ -159,8 +159,8 @@ def prominence(accept: dict[str, Any] | None, reject: dict[str, Any] | None) -> 
         doubts.append("text contrast not measurable (background image or unknown colour)")
     elif c_rej < 3 <= c_acc:
         fails.append(f"reject-all text has low contrast ({c_rej}:1, accept-all {c_acc}:1)")
-    elif c_rej < 4.5:
-        doubts.append(f"reject-all text contrast {c_rej}:1 is below 4.5:1")
+    elif c_rej < 4.5 and c_rej < c_acc:  # equally low on both buttons is a WCAG matter (CK-20), not prominence
+        doubts.append(f"reject-all text contrast {c_rej}:1 is below 4.5:1 (accept-all {c_acc}:1)")
     if f_acc is not None and f_rej is not None and f_acc >= 1.5 and f_rej < 1.15:
         doubts.append("accept-all is a highlighted button, reject-all is not (EDPB: assessed case by case)")
     if weight_gap >= 300:

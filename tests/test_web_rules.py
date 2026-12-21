@@ -137,6 +137,14 @@ def test_subdomains_are_first_party_for_requests():
     assert not web_rules.first_party("localhost", "127.0.0.1")
 
 
+def test_newsletter_form_with_captcha_textarea():
+    # reCAPTCHA adds a hidden <textarea name="g-recaptcha-response">: still a newsletter form, not a contact form
+    form = _form([("text", "name", "Nume și prenume"), ("email", "email", "Email"),
+                  ("textarea", "g-recaptcha-response", "")], submit_texts=["Mă abonez!"],
+                 action="https://s.ro/newsletter-subscribe-widget")
+    assert web_rules.classify_form(form, "https://s.ro/") == ("newsletter", True)
+
+
 def test_newsletter_form_with_honeypots():
     form = _form([("text", "nameivys", "Nume"), ("email", "emailivys", ""), ("hidden", "list_id", ""),
                   ("text", "name", ""), ("email", "email", "")], submit_texts=["Mă abonez"])

@@ -1,6 +1,6 @@
 ---
 name: lexora
-description: Generate the Romanian / EU legal documents a website needs (legal notice / informații despre companie, and — as the MVP grows — privacy and cookie policies, terms and conditions, ANPC/withdrawal information, DPA, ROPA…) from what its codebase or live site actually does, as PDFs in Romanian. Use when the user asks for legal documents, GDPR / cookie compliance, termeni și condiții, politica de confidențialitate, ANPC, or "run Lexora" for a Romanian or EU site, codebase or URL, usually with a company CUI.
+description: Generate the Romanian / EU legal documents a website needs (privacy and cookie policies, terms and conditions, terms of sale, ANPC / withdrawal information, legal notice, DPA, ROPA…) from what its codebase or live site actually does, as PDFs in Romanian (English on request), and check a live site's cookie consent and consumer-law compliance. Use when the user asks for legal documents, GDPR / cookie compliance, termeni și condiții, politica de confidențialitate, ANPC, or "run Lexora" for a Romanian or EU site, codebase or URL, usually with a company CUI.
 ---
 
 # Lexora
@@ -50,7 +50,8 @@ with `uv run` from the **target project's root**, so outputs land in `./legal/`:
 uv run "$LEXORA/scripts/<script>.py" ...
 ```
 
-Each script prints JSON describing what it did. Requirements: `uv`, and Pango for PDFs
+Each script prints JSON describing what it did on stdout (uv's own messages, such as
+"Installed 3 packages", go to stderr: don't merge the two when you parse the JSON). Requirements: `uv`, and Pango for PDFs
 (if `render.py` fails on a missing pango/gobject library, tell the user the install
 command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 libpangoft2-1.0-0`,
 `sudo pacman -S pango`).
@@ -176,6 +177,14 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    - Store answers: `uv run "$LEXORA/scripts/profile_set.py" business.b2c=true returns.period_days=14 contact.email=office@exemplu.ro`
      (values are YAML: lists as `'payments.methods=[card online, ramburs]'`, lists of objects
      as `'processors=[{name: Stripe, purpose: procesarea plăților, country: IE/US}]'`).
+     Provenance is `user-provided` (default) or `--provenance assumption`. Never edit
+     `legal/profile.yaml` by hand to set values or provenance: what the scan detected comes back as a
+     question's `default` (e.g. `business.ai_features`, `newsletter.provider`) for the user to confirm.
+   - **If the user can't answer now** (they asked you to proceed without them): store only the
+     proposed `default`s, with `--provenance assumption`; `--skip` every question without a
+     `default`, even when the code suggests an answer; never write your own wording for a free-text
+     field. At the end list both groups: the assumptions to confirm (point out defaults that state a
+     fact about the company, such as how accessibility was assessed) and the skipped questions.
    - If the user doesn't know or it doesn't apply, record that instead of guessing:
      `uv run "$LEXORA/scripts/intake.py" --skip company.euid,returns.bulky_cost_estimate`.
      The field stays unset (the document shows `[DE COMPLETAT]` or the template's fallback)

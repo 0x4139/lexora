@@ -81,14 +81,18 @@ def third_party_transfers(inp: CheckInput) -> CheckResult:
     policies = [p for p in inp.pages if {"privacy_policy", "cookie_policy"} & set(page_types(p))]
     mention = next(((p, m.group(0)) for p in policies for m in [TRANSFER_TEXT.search(norm(page_text(p)))] if m), None)
     vendors = sorted({f"{h.get('vendor') or h['host']} ({h.get('country')})" for h, _ in transfers})
-    if transfers and policies and not mention:
+    # the transfer disclosure belongs in the privacy notice (GDPR art. 13(1)(f)): a cookie policy that is silent
+    # proves nothing while the privacy policy was not crawled
+    privacy_seen = any("privacy_policy" in page_types(p) for p in policies)
+    if transfers and privacy_seen and not mention:
         return result("CK-09", "fail", f"data goes outside the EEA ({', '.join(vendors)}) but the privacy/cookie policy "
                                        "does not mention transfers to third countries (GDPR art. 13(1)(f), 44-49)",
                       (ev + [Evidence("url", p["url"], {"policy": page_types(p), "mentions_transfers": False})
                              for p in policies[:3]])[:MAX_EV])
     if transfers:
         why = (f"the privacy policy mentions transfers („{mention[1][:60]}” on {mention[0]['url']}): check it names these "
-               "vendors and the safeguard" if mention else "no privacy policy page was crawled to check the disclosure")
+               "vendors and the safeguard" if mention else "no privacy policy page was crawled to check the disclosure"
+               + (" (the crawled cookie policy does not mention transfers)" if policies else ""))
         return result("CK-09", "inconclusive", f"transfers outside the EEA: {', '.join(vendors)}; {why}", ev[:MAX_EV])
     if unknown:
         return result("CK-09", "inconclusive", f"{len(unknown)} third-party host(s) with unknown vendor/country: "

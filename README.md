@@ -19,7 +19,7 @@
 </p>
 
 > [!NOTE]
-> **Status: MVP in development.** This README describes the target behaviour from the [spec](spec/spec-design-lexora-mvp.md). The 25 Romanian templates are done ([`templates/`](templates/)); the scanner, crawler and generator are being built — follow the [MVP epic](https://github.com/0x4139/lexora/issues/1).
+> **Status: MVP.** Scan, crawl, ANAF lookup, assessment, intake, generation (Romanian, English on request) and PDFs work as described here — see [Agent support](#agent-support) for what has been verified in which agent, and [Known limitations](#known-limitations). Follow the [MVP epic](https://github.com/0x4139/lexora/issues/1).
 
 > [!WARNING]
 > Lexora produces **drafts for review by a qualified lawyer**, not legal advice. Every uncertain conclusion is flagged `NEEDS_LEGAL_REVIEW` and every unknown value is left as a visible `[DE COMPLETAT: …]` marker — nothing is invented.
@@ -68,13 +68,13 @@ The repository **is** the skill (`SKILL.md` at the root), so installing means cl
 git clone https://github.com/0x4139/lexora ~/.claude/skills/lexora
 ```
 
-**Codex CLI**
+**Codex CLI** (`~/.agents/skills/` is the documented user folder; Codex also still reads `~/.codex/skills/`)
 
 ```bash
-git clone https://github.com/0x4139/lexora ~/.codex/skills/lexora
+git clone https://github.com/0x4139/lexora ~/.agents/skills/lexora
 ```
 
-**Antigravity**
+**Antigravity** (documented global folder; not verified end to end, see [Agent support](#agent-support))
 
 ```bash
 git clone https://github.com/0x4139/lexora ~/.gemini/config/skills/lexora
@@ -84,8 +84,9 @@ git clone https://github.com/0x4139/lexora ~/.gemini/config/skills/lexora
 
 ```bash
 git clone https://github.com/0x4139/lexora ~/.local/share/lexora
+mkdir -p ~/.claude/skills ~/.agents/skills ~/.gemini/config/skills
 ln -s ~/.local/share/lexora ~/.claude/skills/lexora
-ln -s ~/.local/share/lexora ~/.codex/skills/lexora
+ln -s ~/.local/share/lexora ~/.agents/skills/lexora
 ln -s ~/.local/share/lexora ~/.gemini/config/skills/lexora
 ```
 
@@ -93,6 +94,7 @@ ln -s ~/.local/share/lexora ~/.gemini/config/skills/lexora
 
 ```bash
 git clone https://github.com/0x4139/lexora .agents/skills/lexora
+mkdir -p .claude/skills
 ln -s ../../.agents/skills/lexora .claude/skills/lexora
 ```
 
@@ -113,7 +115,7 @@ export MORROW_API_KEY=change-me
 export MORROW_PROXY=http://user:pass@ro.proxy.example:8000   # optional: Romanian/EU exit IP
 ```
 
-Lexora creates a fresh profile per crawl (`lexora-<domain>-<timestamp>`, locale `ro-RO`, timezone `Europe/Bucharest`) and deletes it afterwards, so remembered consent never skews results. If `MORROW_URL` is set but unreachable, Lexora tells you instead of starting containers itself.
+Lexora creates a fresh profile per crawl (`lexora-<domain>-<timestamp>`, locale `ro-RO`, timezone `Europe/Bucharest`) and deletes it afterwards, so remembered consent never skews results. If `MORROW_URL` is set but unreachable, Lexora tells you instead of starting containers itself. Morrow is worth it for shops behind bot protection: in testing, a large Romanian retailer answered local headless Chromium with HTTP 410 and served the same pages normally through Morrow.
 
 ## Usage
 
@@ -161,13 +163,15 @@ Re-runs reuse `legal/profile.yaml`, so you're only asked about what changed.
 
 ### Running the steps by hand
 
-Every stage is a standalone script you can run with `uv` (the agent uses the same ones). `$LEXORA` is where you cloned the repo.
+Every stage is a standalone script you can run with `uv` (the agent uses the same ones). `$LEXORA` is where you cloned the repo. Each prints JSON on stdout; `12345678` stands for your CUI (the check digit is verified before ANAF is called).
 
 ```bash
 uv run $LEXORA/scripts/anaf.py 12345678                      # company identity → legal/profile.yaml
 uv run $LEXORA/scripts/scan_code.py .                        # → legal/.lexora/signals.code.json
-uv run $LEXORA/scripts/crawl.py https://magazin-exemplu.ro   # → legal/.lexora/signals.web.json
+uv run $LEXORA/scripts/crawl.py https://magazin-exemplu.ro   # → legal/.lexora/signals.web.json + checks.json
 uv run $LEXORA/scripts/assess.py                             # → legal/.lexora/assessment.json
+uv run $LEXORA/scripts/intake.py                             # → the questions still open, grouped
+uv run $LEXORA/scripts/profile_set.py business.b2c=true contact.email=office@magazin-exemplu.ro
 uv run $LEXORA/scripts/generate.py --lang ro                 # → legal/md/*.md (--only privacy-policy,… for a subset)
 uv run $LEXORA/scripts/render.py                             # → legal/*.pdf + legal/all-documents.pdf
 uv run $LEXORA/scripts/report.py                             # → legal/compliance-report.pdf
@@ -188,7 +192,13 @@ notice that the Romanian version prevails (for consumers in Romania), cites a Ro
 official Romanian name and an English gloss on first use (`Legea nr. 365/2002 (Law no. 365/2002 on
 electronic commerce)`), changes the headings or tables, or leaves passages in Romanian.
 
-Useful crawl flags: `--max-pages 30`, `--keep-profile`, `--browser morrow|chromium`, `--checks-only`.
+Useful crawl flags: `--max-pages 30`, `--keep-profile`, `--browser morrow|chromium`, `--checks-only`, `--no-axe`, `--recheck` (re-run the checks on the saved crawl without visiting the site, e.g. after `anaf.py`), `--delay 0.5`, `--consent-pages 10`.
+
+Run-time templates (documents with no bundled template that the agent adapted from online sources, cached in `legal/.lexora/templates/`) are validated with:
+
+```bash
+uv run $LEXORA/scripts/template_check.py                     # the project's cache; --bundled adds templates/ro/
+```
 
 ## What you get
 
@@ -204,12 +214,13 @@ legal/
 ├── formular-standard-de-retragere.pdf
 ├── …                            # one PDF per generated document
 ├── privacy-policy.pdf, …        # English versions, named in English (only if requested)
+├── security.txt                 # with the vulnerability disclosure policy: publish at /.well-known/security.txt
 ├── md/                          # Markdown sources — publish them as web pages (md/en/: English)
 ├── profile.yaml                 # your answers + ANAF data; commit it
-└── .lexora/                     # signals, assessment, screenshots, template cache
+└── .lexora/                     # signals, checks, assessment, screenshots, run-time template cache
 ```
 
-Every fact in the report is labelled **observed** (scan/crawl), **user-provided** or **assumption**. Example report lines:
+Every fact in the report is labelled **observed** (scan/crawl), **user-provided** or **assumption**. Example report lines (simplified):
 
 ```text
 REQUIRED          068 Standard Withdrawal Form
@@ -261,7 +272,7 @@ Generated when applicable. Each template lists its sources, a mandatory-element 
 |---|---|
 | Informații de identificare (legal notice) · Termeni și condiții · Termeni de vânzare · Informații privind dreptul de retragere · Formular de retragere · Retur și rambursare · Livrare · Garanția legală de conformitate · Soluționarea reclamațiilor (ANPC/SAL) · Politica de confidențialitate · Politica de cookie-uri · Notă newsletter · Termeni SaaS · Utilizare acceptabilă · Termeni abonament · Declarație de accesibilitate · Transparență AI · Divulgarea vulnerabilităților + `security.txt` | Registrul activităților de prelucrare (ROPA) · Procedura incidente de securitate + registru · Procedura cereri persoane vizate (DSAR) · Politica și calendarul de retenție · Acord de prelucrare a datelor (DPA, clauzele UE 2021/915) |
 
-The other ~190 inventory entries get a status in the report; for applicable ones without a bundled template, the agent finds one online during the run and caches it.
+Also bundled: a review & moderation policy and platform (P2B) business terms. The other ~190 inventory entries get a status in the report; for applicable ones without a bundled template, the agent can find one online during the run, adapt it and cache it in `legal/.lexora/templates/` (flagged for legal review, checked with `template_check.py`).
 
 ## Configuration
 
@@ -271,24 +282,46 @@ The other ~190 inventory entries get a status in the report; for applicable ones
 | `MORROW_API_KEY` | Morrow API key. |
 | `MORROW_PROXY` | Optional proxy for the crawl profile; use a Romanian/EU exit. The report warns if the exit IP is outside the EU. |
 | `LEXORA_GEOIP_URL` | Where the crawl looks up its exit-IP country, through the crawl browser (default `https://api.country.is/`, then `https://ipapi.co/json/`; comma-separated list). `off` disables the lookup. With `MORROW_PROXY`, Morrow's proxy check supplies the country instead. |
+| `LEXORA_CHROMIUM` | Path to a system Chromium/Chrome for the local crawler, instead of Playwright's build. |
 
 ## Repository layout
 
 ```text
 SKILL.md            # the workflow the agent follows
-scripts/            # anaf, scan_code, crawl, assess, generate, render (uv, PEP 723)
-catalog/            # 222-entry machine-readable inventory
+scripts/            # anaf, scan_code, crawl, assess, intake, profile_set, generate, translate,
+                    # render, report, template_check (uv, PEP 723)
+catalog/            # 222-entry inventory, applicability rules, field registry, EN glossary
 templates/ro/       # Romanian Jinja2 templates
 templates/sources/  # sources + legal checklists per template
 templates/CONVENTIONS.md
 docs/inventory.md   # the RO/EU document inventory
 spec/               # MVP spec
+fixtures/, tests/   # fixture codebases and sites; `uv run pytest`
 assets/             # logo
 ```
+
+Tests: `uv run pytest` (headless Chromium tests skip without a browser). Opt-in: `LEXORA_LIVE=1 uv run pytest -m live` calls the real ANAF API; `MORROW_URL=… MORROW_API_KEY=… uv run pytest -m morrow` crawls through a Morrow started on the host network (see `tests/test_crawl_morrow.py`).
 
 ## Contributing templates
 
 Read [`templates/CONVENTIONS.md`](templates/CONVENTIONS.md): Romanian with comma-below diacritics (ș ț), Jinja2 placeholders from the shared vocabulary only, front matter with `inventory_ids`, `legal_basis` and `sources`, and a matching `templates/sources/<slug>.md` with the mandatory-element checklist.
+
+## Agent support
+
+| Agent | Status |
+|---|---|
+| Claude Code | **Verified end to end** (2.1.x, headless `claude -p`, skill in `.claude/skills/` as a symlink to `.agents/skills/lexora`): scan → ANAF → assess → intake → generate → PDFs → compliance report on the fixture shop. |
+| Codex CLI | **Skill discovery verified** (0.177: lists `lexora` from the project's `.agents/skills/`, also through a symlink; also reads `~/.agents/skills/` and `~/.codex/skills/`). A full headless run (`codex exec`) has not been done yet. |
+| Antigravity | **Not verified end to end** (not installed on the test machine). Its [docs](https://antigravity.google/docs/skills) list `<workspace>/.agents/skills/` and the global `~/.gemini/config/skills/` (the App and CLI also read `~/.agents/skills/`). |
+
+## Known limitations
+
+Found when crawling real Romanian shops:
+
+- **Bot protection.** Some shops refuse local headless Chromium outright (the crawl then says `no page could be crawled`); use [Morrow](#optional-morrow-for-crawling).
+- **A crawl is a sample.** With `--max-pages 10` the privacy policy, a product page or the guarantee page may not be among the pages visited; checks that depend on them say `inconclusive` rather than guess, so prefer the default 30 pages.
+- **CK-14** fails a struck-through price when no „cel mai mic preț din ultimele 30 de zile” wording is found next to it; it cannot see whether the struck price *is* that lowest price.
+- **Partial answers, partial bundle.** While a question such as `business.b2c` is open, documents that depend on it are not generated, and a generated document may still refer to one of them (e.g. returns → legal guarantee).
 
 ## Not yet covered
 

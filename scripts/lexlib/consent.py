@@ -415,6 +415,7 @@ class ConsentPasses:
     """
 
     BANNER_WAIT_S = 4.0
+    RETRY_CLICK_S = 1.0
 
     def __init__(self, crawler: Any, cookie_record: Callable[[dict[str, Any]], dict[str, Any]]):
         self.c = crawler
@@ -512,6 +513,15 @@ class ConsentPasses:
                 phase["now"] = "after"
                 self._settle(page)
                 after = self._detect(page)
+                if (choice["method"] == "first_layer" and banner_found(after)
+                        and ((after or {}).get("controls") or {}).get(kind)):
+                    # banners injected by script can be clickable before their handlers are bound: a click that
+                    # changed nothing is tried once more, as a visitor would
+                    time.sleep(self.RETRY_CLICK_S)
+                    if not self._click(page, kind):
+                        choice["retried"] = True
+                        self._settle(page)
+                        after = self._detect(page)
                 rec["banner_after_click"] = bool(after and after.get("banner"))
                 try:
                     page.reload(wait_until="load", timeout=self.c.goto_timeout_ms)
