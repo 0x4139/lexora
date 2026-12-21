@@ -138,8 +138,11 @@ facts:
     label: provides SaaS / an online service under contract
     profile: business.saas
   marketplace:
-    label: marketplace with third-party sellers
+    label: platform where third-party businesses present their offers (marketplace, directory, listings)
     profile: business.marketplace
+  marketplace_transactions:
+    label: users conclude distance contracts with the platform's partners through the site (online marketplace)
+    profile: marketplace.transactions
   online_sales:
     label: concludes contracts online (sales of goods, digital content or services)
     signals: [payments, forms.checkout]
@@ -399,6 +402,8 @@ legal_pages:
   subscription-terms: ["075", "093"]
   ai-transparency: ["155"]
   dpa: ["028"]
+  review-moderation-policy: ["131", "139"]
+  platform-business-terms: ["127"]
 
 legal_page_aliases:
   imprint: legal-notice

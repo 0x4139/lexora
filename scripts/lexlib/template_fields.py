@@ -210,6 +210,12 @@ def extract(source: str) -> TemplateFields:
     return TemplateFields(w.refs)
 
 
+def condition(text: str) -> Expr:
+    """Parse a Jinja test expression (``business.marketplace and not company.small_enterprise``)."""
+    test = _ENV.parse("{% if " + text + " %}{% endif %}").body[0].test
+    return _Walker().expr(test, {})
+
+
 def extract_file(path: Path) -> TemplateFields:
     from .templating import read_template
 

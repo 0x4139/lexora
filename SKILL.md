@@ -119,7 +119,9 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    - If the user doesn't know or it doesn't apply, record that instead of guessing:
      `uv run "$LEXORA/scripts/intake.py" --skip company.euid,returns.bulky_cost_estimate`.
      The field stays unset (the document shows `[DE COMPLETAT]` or the template's fallback)
-     and is not asked again. **Never invent a value.**
+     and is not asked again. **Never invent a value.** A few text fields (the `p2b.*` partner
+     disclosures) tell "none" from "unknown": when the user says there is none, store an empty
+     string (`'p2b.parity_clauses=""'`) so the document states it; skipping leaves a gap.
    - Run `intake.py` again: questions that depended on the answers (`pending`, e.g. returns
      questions once `business.b2c` is true) come up now. Repeat until `questions` is empty.
    - If `company.cui` is asked (`not_asked.needs_anaf`), run `anaf.py` (step 3) rather than
