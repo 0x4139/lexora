@@ -251,6 +251,8 @@ When a URL is given, Lexora loads each priority page three times in fresh browse
 | CK-22 | Legal pages in Romanian | Legea 500/2004 |
 | CK-23 | Legal pages linked from every footer | Legea 365/2002 art. 5 |
 
+The crawler never logs in, submits a form or goes through checkout, so anything only reachable there (e.g. a withdrawal button inside the account area) comes back `inconclusive`. CK-13 compares the site with the ANAF data in `legal/profile.yaml`: look the company up first, or re-run the checks on the saved crawl with `crawl.py --recheck`. CK-20 runs the bundled [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0) in each page (`--no-axe` skips it); automated rules catch only part of WCAG. The compliance report lists the checks grouped by result, with evidence, legal basis and screenshots.
+
 ## Documents
 
 Generated when applicable. Each template lists its sources, a mandatory-element checklist and open legal points in [`templates/sources/`](templates/sources/).

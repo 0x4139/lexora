@@ -8,11 +8,21 @@
 <main id="main" style="min-height:600px;padding:16px">
 <h1>Contact</h1>
 <p>Scrieți-ne la office@magazin-test.ro.</p>
+<form id="contact" action="/contact-submit" method="post">
+  <p><label for="name">Nume</label> <input id="name" name="name" type="text"></p>
+  <p><label for="email">E-mail</label> <input id="email" name="email" type="email"></p>
+  <p><label for="message">Mesaj</label> <textarea id="message" name="message"></textarea></p>
+  <p><label><input type="checkbox" name="newsletter" checked> Vreau să primesc oferte și noutăți</label></p>
+  <p><label><input type="checkbox" name="terms" required> Accept termenii și condițiile și sunt de acord să primesc newsletterul</label></p>
+  <button type="submit">Trimite</button>
+</form>
 </main>
 <footer>
   <a href="/politica-de-confidentialitate.html">Politica de confidențialitate</a>
   <a href="/politica-cookies.html">Politica de cookie-uri</a>
   <a href="/contact.html">Contact</a>
+  <a href="https://ec.europa.eu/consumers/odr">Platforma SOL</a>
+  <p>Magazin Test · CUI RO99999990 · J40/999/2010</p>
 </footer>
 <script src="/banner.js" data-tp="__THIRD_PARTY__"></script>
 </body>

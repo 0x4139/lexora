@@ -7,13 +7,18 @@
 Usage:
     uv run scripts/crawl.py https://site.ro [--max-pages 30] [--out legal] [--browser morrow|chromium]
                                             [--keep-profile] [--checks-only] [--delay 0.5] [--consent-pages 10]
+                                            [--no-axe]
+    uv run scripts/crawl.py --recheck [--out legal]
 
 Visits up to --max-pages same-site pages (www. and the apex count as one site),
 legal/footer links first, then contact, signup/account, cart and checkout. Honours
 robots.txt (RFC 9309), never submits forms, never follows add-to-cart/logout links.
 Each page is loaded in a fresh browser context and left untouched (pre-consent pass):
 cookies, local/session storage keys, third-party requests, forms and a screenshot are
-recorded with the page URL, plus what the consent banner looks like (lexlib.consent).
+recorded with the page URL, plus what the consent banner looks like (lexlib.consent), the
+page text (whole for legal/contact pages), footer text, buttons, struck-through prices,
+SAL / guarantee images, chat widgets and an axe-core accessibility scan (lexlib.a11y), for
+the website checks (lexlib.checks).
 
 If a consent banner is found, each priority page (start, legal, contact, signup, cart,
 checkout; at most --consent-pages) is loaded again in a fresh context after clicking
@@ -30,7 +35,9 @@ Writes:
   legal/profile.yaml               cookies[] and consent.manager, when observed
 
 --checks-only writes checks.json and screenshots but leaves signals.web.json (and so
-document generation) untouched.
+document generation) untouched. --recheck re-evaluates the checks on the saved crawl
+(signals.web.json) and the current profile.yaml, e.g. once anaf.py has stored the company,
+so CK-13 can compare the site's identification with ANAF.
 
 Browser: Morrow when MORROW_URL and MORROW_API_KEY are set (a throwaway ro-RO profile per
 crawl, deleted afterwards unless --keep-profile; MORROW_PROXY optional), else local headless
@@ -43,6 +50,7 @@ from __future__ import annotations
 import argparse
 import heapq
 import json
+import re
 import shutil
 import sys
 import time
@@ -57,7 +65,7 @@ from urllib.robotparser import RobotFileParser
 from lexlib import checks as checks_mod
 from lexlib import consent as consent_mod
 from lexlib import cookies as cookies_mod
-from lexlib import egress, legal_pages, web_rules
+from lexlib import a11y, egress, legal_pages, web_rules
 from lexlib import profile as prof
 from lexlib.browser import BACKENDS, BrowserSession, BrowserUnavailable, open_browser
 from lexlib.morrow import select_backend
@@ -93,18 +101,96 @@ PAGE_JS = r"""() => {
       label: labelOf(e).slice(0, 300) }));
     const submits = Array.from(f.querySelectorAll('button, input[type=submit], input[type=image]'))
       .map(b => (txt(b) || b.value || b.getAttribute('aria-label') || '').slice(0, 80)).filter(Boolean);
+    // the form's surroundings (CK-16): the smallest ancestor, up to 3 levels, still under 1500 characters
+    let near = f;
+    for (let k = 0; k < 3 && near.parentElement && near.parentElement !== document.body; k++) {
+      if (txt(near.parentElement).length > 1500) break;
+      near = near.parentElement;
+    }
+    const nearLinks = Array.from(near.querySelectorAll('a[href]')).slice(0, 30)
+      .map(a => ({ href: a.href, text: (txt(a) || a.getAttribute('aria-label') || '').slice(0, 120) }));
     return { index: i, id: f.id || '', name: f.getAttribute('name') || '', class: f.getAttribute('class') || '',
-             action, method: (f.getAttribute('method') || 'get').toLowerCase(), fields, submit_texts: submits,
-             text: txt(f).slice(0, 500), in_footer: inFooter(f) };
+             action, action_attr: f.hasAttribute('action'), method: (f.getAttribute('method') || 'get').toLowerCase(),
+             fields, submit_texts: submits, text: txt(f).slice(0, 500), in_footer: inFooter(f),
+             near_links: nearLinks, near_text: txt(near).slice(0, 800) };
   });
   const insecure = location.protocol === 'https:' ? Array.from(document.querySelectorAll(
       'script[src], img[src], iframe[src], audio[src], video[src], source[src], link[rel=stylesheet][href], form[action]'))
     .map(e => e.getAttribute('src') || e.getAttribute('href') || e.getAttribute('action') || '')
     .filter(u => u.startsWith('http://')) : [];
   const h1 = document.querySelector('h1');
+  const visible = el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const footerEls = Array.from(document.querySelectorAll('footer, [role=contentinfo]'));
+  const footerAlt = footerEls.length ? [] : [document.querySelector('#footer, .footer, [class*="footer"], [id*="footer"]')]
+    .filter(Boolean);
+  const footerText = footerEls.concat(footerAlt).map(txt).join(' | ').slice(0, 3000);
+  // buttons and button-like links (add-to-cart, „retrageți-vă din contract aici”, …)
+  const buttons = Array.from(document.querySelectorAll(
+      'button, [role=button], input[type=submit], input[type=button], a[class*="button" i], a[class*="btn" i], a[class*="cart" i]'))
+    .map(b => ({ text: (txt(b) || b.value || b.getAttribute('aria-label') || '').slice(0, 120), tag: b.tagName.toLowerCase(),
+                 href: b.tagName === 'A' ? b.href : null, in_footer: inFooter(b) }))
+    .filter(b => b.text).slice(0, 150);
+  // struck-through / "old" prices (CK-14), with the text around them
+  const struck = [];
+  const seenStruck = new Set();
+  document.querySelectorAll('del, s, strike, [class*="old-price" i], [class*="oldprice" i], [class*="regular-price" i], ' +
+      '[class*="price-old" i], [class*="was-price" i], [class*="compare" i], [class*="line-through" i], ' +
+      '[style*="line-through"], [class*="price" i]').forEach(el => {
+    if (struck.length >= 20 || !visible(el)) return;
+    const t = txt(el);
+    if (!t || t.length > 40 || !/\d/.test(t)) return;
+    const tag = el.tagName.toLowerCase();
+    const crossed = ['del', 's', 'strike'].includes(tag) || getComputedStyle(el).textDecorationLine.includes('line-through');
+    if (!crossed) return;
+    for (const s of seenStruck) if (s.contains(el)) return;
+    seenStruck.add(el);
+    let ctx = el;
+    for (let k = 0; k < 5 && ctx.parentElement && ctx.parentElement !== document.body; k++) {
+      ctx = ctx.parentElement;
+      if (txt(ctx).length >= 60) break;
+    }
+    struck.push({ text: t, tag, class: (el.getAttribute('class') || '').slice(0, 80), context: txt(ctx).slice(0, 600) });
+  });
+  // images that may be the SAL / SOL pictograms or the legal-guarantee notice (CK-10, CK-15)
+  const notable = /\bsal\b|\bsol\b|anpc|litigi|odr|garan|guarantee|warrant|conformit/i;
+  const images = Array.from(document.querySelectorAll('img')).filter(im =>
+      notable.test(`${im.alt || ''} ${im.title || ''} ${im.getAttribute('src') || ''}`)).slice(0, 20).map(im => {
+    const a = im.closest('a[href]'); const r = im.getBoundingClientRect();
+    return { src: im.src, alt: (im.alt || '').slice(0, 300), title: (im.title || '').slice(0, 200), href: a ? a.href : null,
+             in_footer: inFooter(im), w: Math.round(r.width), h: Math.round(r.height) };
+  });
+  // chat / assistant widgets (CK-21): outermost element whose id, class, title, aria-label or src names one
+  const chatToken = /^(chat\w*|\w*chat|bot|chatbot|chatbox|assistant|asistent|intercom|tidio|crisp|tawk|drift|zendesk|zopim|botpress|voiceflow|chatbase|landbot|freshchat|livechat|webchat)$/;
+  const chats = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (chats.length >= 10) break;
+    if (['SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT', 'TEMPLATE'].includes(el.tagName)) continue;
+    const words = `${el.id || ''} ${el.getAttribute('class') || ''} ${el.getAttribute('title') || ''} ` +
+                  `${el.getAttribute('aria-label') || ''} ${el.tagName === 'IFRAME' ? el.getAttribute('src') || '' : ''}`;
+    const tokens = words.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    if (!tokens.some(t => chatToken.test(t))) continue;
+    if (chats.some(c => c.el.contains(el))) continue;
+    const r = el.getBoundingClientRect();
+    chats.push({ el, rec: { tag: el.tagName.toLowerCase(), id: el.id || '', class: (el.getAttribute('class') || '').slice(0, 120),
+      title: el.getAttribute('title') || '', aria_label: el.getAttribute('aria-label') || '',
+      src: el.tagName === 'IFRAME' ? el.src : null, visible: visible(el), w: Math.round(r.width), h: Math.round(r.height),
+      text: txt(el).slice(0, 600) } });
+  }
   return { title: document.title || '', lang: document.documentElement.getAttribute('lang') || '',
-           h1: h1 ? txt(h1).slice(0, 200) : '', links, forms, insecure_refs: insecure.slice(0, 20) };
+           h1: h1 ? txt(h1).slice(0, 200) : '', links, forms, insecure_refs: insecure.slice(0, 20),
+           text: document.body ? txt(document.body).slice(0, 40000) : '', footer_text: footerText,
+           buttons, struck_prices: struck, images, chat_widgets: chats.map(c => c.rec) };
 }"""
+
+# Text of chat widgets in (cross-origin) iframes; Playwright can read any frame.
+FRAME_TEXT_JS = "() => (document.body ? (document.body.innerText || '') : '').replace(/\\s+/g, ' ').trim().slice(0, 600)"
+CHAT_FRAME = re.compile(r"chat|bot|assistant|asistent|intercom|tidio|crisp|tawk|drift|zendesk|zopim|botpress|"
+                        r"voiceflow|chatbase|landbot|freshchat|livechat", re.I)
+TEXT_CAP_LEGAL = 40000  # legal, contact and start pages: whole policies, for CK-09/13/22
+TEXT_CAP_OTHER = 8000
+# external links kept beyond MAX_EXTERNAL_LINKS: consumer-dispute bodies (CK-10, CK-11)
+CONSUMER_LINK = re.compile(r"anpc\.ro|ec\.europa\.eu/(consumers/)?odr|webgate\.ec\.europa\.eu/odr", re.I)
 
 STORAGE_JS = r"""() => {
   const keys = s => { try { return Object.keys(s); } catch (e) { return null; } };
@@ -168,7 +254,7 @@ def link_rank(text: str, url: str, in_footer: bool) -> tuple[int, str]:
 class Crawler:
     def __init__(self, session: BrowserSession, start_url: str, max_pages: int, shots_dir: Path,
                  shots_rel: str = ".lexora/shots", goto_timeout_ms: int = 20000, settle_ms: int = 2500,
-                 delay_s: float = 0.5, consent_pages: int = 10):
+                 delay_s: float = 0.5, consent_pages: int = 10, accessibility: bool = True):
         self.session = session
         self.start_url = normalize_url(start_url)
         self.site = urlsplit(self.start_url).hostname or ""
@@ -179,6 +265,7 @@ class Crawler:
         self.settle_ms = settle_ms
         self.delay_s = delay_s
         self.consent_pages = consent_pages
+        self.accessibility = accessibility
         self.pages: list[dict[str, Any]] = []
         self.skipped: list[dict[str, Any]] = []
         self.blocked: list[dict[str, Any]] = []
@@ -294,13 +381,30 @@ class Crawler:
             except PlaywrightError:
                 banner = None
             shot = self._screenshot(page, final)
+            info["chat_widgets"] += self._chat_frames(page)
+            axe = a11y.scan(page) if self.accessibility else None
             cookies = ctx.cookies()
             visited_at = now_iso()
         finally:
             ctx.close()
         rec = self._record(url, final, resp, rank, reason, info, storage, cookies, requests, shot)
-        rec.update(consent=banner, visited_at=visited_at)
+        rec.update(consent=banner, visited_at=visited_at, accessibility=axe)
         return rec
+
+    @staticmethod
+    def _chat_frames(page: Any) -> list[dict[str, Any]]:
+        """Chat widgets living in iframes (often cross-origin): their visible text, read through Playwright."""
+        out = []
+        for frame in page.frames[1:]:
+            if len(out) >= 5 or not CHAT_FRAME.search(f"{frame.url} {frame.name}"):
+                continue
+            try:
+                text = frame.evaluate(FRAME_TEXT_JS)
+            except Exception:
+                text = None
+            out.append({"tag": "iframe-document", "id": "", "class": "", "title": frame.name or "", "aria_label": "",
+                        "src": frame.url[:300], "visible": None, "w": None, "h": None, "text": text})
+        return out
 
     def _screenshot(self, page: Any, url: str) -> str | None:
         name = f"pre-{len(self.pages) + 1:02d}-{slugify(urlsplit(url).path)[:60] or 'home'}.png"
@@ -359,10 +463,19 @@ class Crawler:
                 seen_legal.add((target, tuple(types)))
                 legal_links.append({"href": target, "text": link["text"], "types": types,
                                     "in_footer": link["in_footer"]})
+            elif types and link["in_footer"]:  # also linked from the footer, after an in-page link (CK-08, CK-23)
+                for known in legal_links:
+                    if known["href"] == target and known["types"] == types:
+                        known["in_footer"] = True
             if not web_rules.NON_HTML_EXT.search(u.path):
                 self.enqueue(target, *link_rank(link["text"], target, link["in_footer"]))
 
         hsts = resp.headers.get("strict-transport-security") if resp else None
+        own_types = legal_pages.classify(unquote(urlsplit(final).path), *([info["h1"] or info["title"]]
+                                                                       if reason.startswith("legal") else []))
+        cap = TEXT_CAP_LEGAL if (own_types or rank < web_rules.RANK_FOOTER or reason == "contact") else TEXT_CAP_OTHER
+        consumer_links = [{"href": link["href"][:300], "text": link["text"], "in_footer": link["in_footer"],
+                           "img_src": link["img_src"]} for link in info["links"] if CONSUMER_LINK.search(link["href"])]
         return {
             "url": final,
             **({"requested_url": url} if page_key(url) != page_key(final) else {}),
@@ -384,6 +497,13 @@ class Crawler:
             "legal_links": legal_links,
             "external_links": external,
             "footer_link_count": sum(1 for link in info["links"] if link["in_footer"]),
+            "consumer_links": consumer_links[:20],
+            "text": info["text"][:cap],
+            "footer_text": info["footer_text"],
+            "buttons": info["buttons"],
+            "struck_prices": info["struck_prices"],
+            "images": info["images"],
+            "chat_widgets": info["chat_widgets"],
         }
 
     # --- probes -----------------------------------------------------------------------------------
@@ -602,23 +722,44 @@ def build_signals(meta: dict[str, Any]) -> tuple[list[Signal], dict[str, Any]]:
     return list(found.values()), aggregates
 
 
+# --- checks ---------------------------------------------------------------------------------------
+
+def run_checks(out: OutputDir, web_meta: dict[str, Any], signals: list[dict[str, Any]]) -> dict[str, Any]:
+    """Evaluate CK-01…CK-23 and write legal/.lexora/checks.json. CK-13 compares with the ANAF data
+    already in legal/profile.yaml (company.*), when there is any."""
+    results = checks_mod.run_all(checks_mod.CheckInput(web_meta, signals, profile=prof.load(out.profile)))
+    return checks_mod.write(out.work / "checks.json", results, web_meta["start_url"], web_meta.get("browser"))
+
+
+def recheck(out: OutputDir) -> dict[str, Any]:
+    """Re-run the checks on the last crawl (signals.web.json) without crawling again, e.g. after anaf.py."""
+    path = out.signals("web")
+    if not path.exists():
+        return {"error": f"no saved crawl at {path}: run the crawl first (without --checks-only)"}
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    checks_doc = run_checks(out, doc["web_meta"], doc["signals"])
+    return {"rechecked": str(path), "checks_written_to": str(out.work / "checks.json"),
+            "checks": {c["id"]: c["result"] for c in checks_doc["checks"]},
+            "check_summaries": {c["id"]: c["summary"] for c in checks_doc["checks"] if c["result"] != "pass"}}
+
+
 # --- CLI --------------------------------------------------------------------------------------------
 
 def crawl(url: str, out: OutputDir, max_pages: int, browser: str = "chromium",
           checks_only: bool = False, delay_s: float = 0.5, keep_profile: bool = False,
-          consent_pages: int = 10) -> dict[str, Any]:
+          consent_pages: int = 10, accessibility: bool = True) -> dict[str, Any]:
     shots = out.work / "shots"
     if shots.exists():
         shutil.rmtree(shots)  # screenshots from a previous crawl would be stale evidence
     options = {"keep_profile": keep_profile} if browser == "morrow" else {}
     with open_browser(browser, target=url, **options) as session:
         exit_info = egress.lookup(session)
-        meta = Crawler(session, url, max_pages, shots, delay_s=delay_s, consent_pages=consent_pages).run()
+        meta = Crawler(session, url, max_pages, shots, delay_s=delay_s, consent_pages=consent_pages,
+                       accessibility=accessibility).run()
     egress.merge(meta, exit_info)
     signals, aggregates = build_signals(meta)
     web_meta = {**meta, **aggregates}
-    results = checks_mod.run_all(checks_mod.CheckInput(web_meta, [asdict(s) for s in signals]))
-    checks_doc = checks_mod.write(out.work / "checks.json", results, meta["start_url"], meta["browser"])
+    checks_doc = run_checks(out, web_meta, [asdict(s) for s in signals])
     summary: dict[str, Any] = {
         "browser": meta["browser"],
         "browser_version": meta.get("browser_version"),
@@ -667,7 +808,7 @@ def crawl(url: str, out: OutputDir, max_pages: int, browser: str = "chromium",
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("url")
+    ap.add_argument("url", nargs="?", help="site to crawl (not needed with --recheck)")
     ap.add_argument("--max-pages", type=int, default=30)
     ap.add_argument("--out", help="output folder (default: ./legal)")
     ap.add_argument("--browser", default=None, choices=sorted(BACKENDS),
@@ -680,7 +821,17 @@ def main(argv: list[str] | None = None) -> int:
                     help="seconds between page loads (robots.txt Crawl-delay wins, max 10)")
     ap.add_argument("--consent-pages", type=int, default=10,
                     help="priority pages loaded again in the reject and accept passes (default 10)")
+    ap.add_argument("--no-axe", action="store_true", help="skip the axe-core accessibility scan (CK-20 inconclusive)")
+    ap.add_argument("--recheck", action="store_true",
+                    help="re-run the website checks on the last crawl (legal/.lexora/signals.web.json) without "
+                         "crawling, e.g. after anaf.py; the URL is not visited")
     args = ap.parse_args(argv)
+    if args.recheck:
+        summary = recheck(OutputDir.at(args.out).ensure())
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 1 if "error" in summary else 0
+    if not args.url:
+        ap.error("the URL to crawl is required (unless --recheck)")
     url = args.url if "://" in args.url else "https://" + args.url
     if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).hostname:
         print(f"Not a website URL: {args.url}", file=sys.stderr)
@@ -700,7 +851,8 @@ def main(argv: list[str] | None = None) -> int:
     out = OutputDir.at(args.out).ensure()
     try:
         summary = crawl(url, out, args.max_pages, browser, args.checks_only, max(args.delay, 0.0),
-                        keep_profile=args.keep_profile, consent_pages=max(args.consent_pages, 1))
+                        keep_profile=args.keep_profile, consent_pages=max(args.consent_pages, 1),
+                        **({"accessibility": False} if args.no_axe else {}))
     except BrowserUnavailable as e:
         print(str(e), file=sys.stderr)
         return 2

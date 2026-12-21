@@ -10,8 +10,11 @@ a pipeline of small scripts; every stage writes a file under the target project'
 folder, so any stage can be re-run on its own.
 
 **Status (MVP in progress).** Available now: code scan, website crawl (pre-consent, reject and
-accept passes) with website checks CK-01–CK-08 (cookies, trackers and
-the consent banner), CK-18 (HTTPS) and CK-19 (security.txt), the observed cookie inventory,
+accept passes) with all 23 website checks CK-01–CK-23 (cookies, trackers
+and the consent banner; third-party transfers; SAL / ODR links; the withdrawal function; company
+identification against ANAF; reduced prices; legal-guarantee notice; forms; HTTPS; security.txt;
+axe-core accessibility scan; AI chatbot disclosure; language and footer links of legal pages)
+with a Website checks section in the compliance report, the observed cookie inventory,
 ANAF company lookup, assessment of all 222 document types with the compliance report, the
 intake interview for every template field (`intake.py`), profile answers, and generation of
 **every applicable document that has a bundled template** (`templates/ro/`: legal notice,
@@ -24,7 +27,6 @@ compliance report; for applicable documents with no bundled template, you find a
 run time into the project's template cache (see "Documents without a template"), and
 **English versions on request** (you translate the Romanian output; scripts prepare and check the
 translation and render the PDFs). Crawls run on Morrow when configured, else local Chromium.
-Coming next (see issues on github.com/0x4139/lexora): the other website checks (CK-09–CK-23).
 If the user asks for
 something not yet available, say so plainly and do what is available.
 
@@ -90,12 +92,28 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    toate” buttons), each priority page is loaded again in a fresh browser context after clicking
    reject-all, and in another after clicking accept-all; the settings layer is opened once to
    read its category toggles. If no banner is found the passes are skipped — say so, quoting
-   `consent_passes.note`. Present CK-01–CK-08 as a short table (check, result, one-line
-   summary); for each `fail` give the evidence from `legal/.lexora/checks.json` (cookie or host,
-   page URL, button text, screenshot path) and its legal basis (Legea 506/2004 art. 4 alin. (5)
-   as amended by Legea 219/2026: „Refuz toate” as prominent as „Accept toate” on the first
-   layer, no pre-ticked boxes, withdrawal as easy as consent). Explain `inconclusive` as "could
-   not be decided automatically, check by hand", never as a pass.
+   `consent_passes.note`.
+   **Website checks.** Present CK-01–CK-23 as a short table (check, result, one-line summary),
+   failures first (`checks` and `check_summaries` in the output). For each `fail` give the
+   evidence from `legal/.lexora/checks.json` (cookie or host, page URL, element or button text,
+   form, screenshot path) and its `legal_basis` — e.g. Legea 506/2004 art. 4 alin. (5) as amended
+   by Legea 219/2026 for the consent checks („Refuz toate” as prominent as „Accept toate” on the
+   first layer, no pre-ticked boxes, withdrawal as easy as consent). Explain `inconclusive` as
+   "could not be decided automatically, check by hand", never as a pass; the crawler never logs in,
+   submits forms or checks out, so whatever lives only there (account-area withdrawal button,
+   checkout page) is `inconclusive`. Notes per check:
+   - CK-09 lists each third-party host with vendor and country; non-EEA vendors are transfers to
+     confirm. Offer to add vendors missing from `processors[]` (with the user's confirmation; set
+     provenance `user-provided` once confirmed).
+   - CK-13 compares the site's CUI, Reg. Com. number, registered office and name with the ANAF
+     data in `legal/profile.yaml`, listing each mismatch. If ANAF was not looked up before the
+     crawl it says `inconclusive`: after step 3 run `uv run "$LEXORA/scripts/crawl.py" --recheck`
+     (re-evaluates the checks on the saved crawl, no browsing).
+   - CK-20 gives axe-core (WCAG 2.1 A/AA) violation counts by impact per page; say that automated
+     rules find only part of the problems and that micro-enterprises providing services are exempt
+     from Legea 232/2022. `--no-axe` skips the scan (CK-20 then `inconclusive`).
+   - CK-12 („retrageți-vă din contract aici”, since 19.06.2026) and CK-15 (harmonised
+     legal-guarantee notice, since 27.09.2026) apply to shops; CK-21 to AI chat widgets.
    **Cookie inventory.** `cookie_inventory` (cookies seen before consent and after accepting)
    pre-fills `cookies[]` in `legal/profile.yaml` (provenance `observed:web`; entries the user
    gave are never overwritten) and `consent.manager` for a known CMP. Cookies listed under
@@ -123,6 +141,8 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    ask the user to confirm. Relay any `warnings` (inactive / deregistered company). If the
    user corrects something, store the correction with `profile_set.py` (step 5) — it is
    never overwritten by later ANAF lookups. On an `error`, show it and ask for the CUI again.
+   If the site was crawled before this step, run `uv run "$LEXORA/scripts/crawl.py" --recheck`
+   so CK-13 compares the site's identification with ANAF.
 4. **Assess all 222 document types:** `uv run "$LEXORA/scripts/assess.py"`
    It writes `legal/.lexora/assessment.json` (one status per entry: REQUIRED, CONDITIONAL,
    NOT_APPLICABLE, NEEDS_VERIFICATION, ALREADY_EXISTS, NEEDS_LEGAL_REVIEW, each with reason,
@@ -198,7 +218,8 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    Only documents whose Markdown changed are re-rendered (`--force` re-renders all); the bundle is
    always rebuilt.
 8. **Compliance report:** `uv run "$LEXORA/scripts/report.py"` → `legal/compliance-report.pdf`
-   (all 222 entries grouped by status with reason, evidence, provenance and legal basis, then every
+   (all 222 entries grouped by status with reason, evidence, provenance and legal basis, then the
+   website checks grouped by result with evidence and screenshots when the site was crawled, then every
    unresolved `[DE COMPLETAT]` value per generated document with the question that resolves it,
    applicable documents without a template, entries awaiting verification, and, under each generated
    document, the points its template's research flagged for legal review).

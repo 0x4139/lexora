@@ -7,6 +7,9 @@
 Usage:
     uv run scripts/report.py [--out legal]
 
+The "Website checks" section lists the crawl's checks (legal/.lexora/checks.json, written by
+crawl.py) grouped by result, with evidence, legal basis, screenshots and the crawl metadata.
+
 Lists all catalog entries grouped by status, each with reason, evidence, provenance and legal
 basis, then every unresolved [DE COMPLETAT] value per generated document (legal/.lexora/generated.json)
 and the in-scope documents not generated (no template yet, or awaiting answers). The Markdown source
@@ -62,6 +65,13 @@ h3.NEEDS_LEGAL_REVIEW { background: #9f1239; } h3.REQUIRED { background: #13245A
 h3.ALREADY_EXISTS { background: #166534; } h3.CONDITIONAL { background: #1d4ed8; }
 h3.NEEDS_VERIFICATION { background: #a16207; } h3.NOT_APPLICABLE { background: #6b7280; }
 .hook { border: 0.5pt dashed #9ca3af; padding: 2mm 3mm; color: #4b5563; }
+h3.ck { padding: 1.2mm 2.5mm; border-radius: 1mm; color: #fff; text-transform: uppercase; }
+h3.ck.fail { background: #9f1239; } h3.ck.inconclusive { background: #a16207; }
+h3.ck.pass { background: #166534; } h3.ck.not_applicable { background: #6b7280; }
+div.check { font-size: 8.5pt; border-left: 1mm solid #e5e7eb; padding: 0 0 0 3mm; margin: 0 0 4mm 0; }
+div.check p { margin: 0.8mm 0; } p.ck-basis { color: #4b5563; }
+ul.ck-ev { font-size: 7.5pt; margin: 1mm 0; padding-left: 4mm; overflow-wrap: anywhere; }
+p.ck-shot img { width: 110mm; border: 0.4pt solid #9ca3af; } p.ck-shot span { font-size: 7pt; color: #6b7280; }
 """
 
 
@@ -116,10 +126,95 @@ def entries_table(entries: list[dict[str, Any]]) -> str:
             "<th>Legal basis</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>")
 
 
+CHECK_ORDER = ("fail", "inconclusive", "pass", "not_applicable")
+CHECK_MEANING = {
+    "fail": "The site does not meet the requirement, on the evidence below.",
+    "inconclusive": "Could not be decided automatically: check by hand (never counted as a pass).",
+    "pass": "Requirement met on the crawled pages.",
+    "not_applicable": "Does not apply to this site, on the evidence below.",
+}
+MAX_CHECK_EVIDENCE = 8
+
+
+def _short(value: Any, limit: int = 140) -> str:
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def format_check_evidence(ev: dict[str, Any]) -> str:
+    detail = {k: v for k, v in (ev.get("detail") or {}).items() if v not in (None, "", [], {}) and k != "path"}
+    parts = "; ".join(f"{k}: {_short(v)}" for k, v in list(detail.items())[:8])
+    return f"{ev.get('type')} · {ev.get('location')}" + (f" — {parts}" if parts else "")
+
+
+def _crawl_meta(out: OutputDir) -> dict[str, Any]:
+    path = out.signals("web")
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("web_meta") or {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
 def website_checks_section(out: OutputDir) -> str:
-    """HOOK (issue #8): website compliance checks CK-01..CK-23 and crawl metadata go here."""
-    return ("## Website checks\n\n<div class=\"hook\">Website compliance checks (CK-01 to CK-23) were not run: "
-            "they are not available in this version.</div>\n")
+    """Website compliance checks CK-01..CK-23 (legal/.lexora/checks.json), grouped by result, with evidence,
+    legal basis and a screenshot per failing / inconclusive check, plus the crawl metadata."""
+    path = out.work / "checks.json"
+    md = ["## Website checks", ""]
+    if not path.exists():
+        return "\n".join(md + ['<div class="hook">No website crawl in this run: run <code>crawl.py</code> with the '
+                                "site's URL to get the website checks CK-01 to CK-23.</div>", ""])
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    checks = doc.get("checks") or []
+    meta = _crawl_meta(out)
+    generated = doc.get("generated_at", "")
+    try:
+        generated = datetime.fromisoformat(generated).strftime("%d.%m.%Y %H:%M UTC")
+    except ValueError:
+        pass
+    trackers = sorted({h.get("vendor") or h["host"] for p in meta.get("pages") or []
+                       for h in p.get("third_party_requests") or [] if h.get("category") in ("analytics", "advertising")})
+    consent = meta.get("consent") or {}
+    rows = [("Site", doc.get("target")), ("Checked", generated),
+            ("Browser", " ".join(x for x in (doc.get("browser"), meta.get("browser_version")) if x)),
+            ("Exit IP country", meta.get("exit_ip_country") or "unknown"),
+            ("Pages crawled", meta.get("pages_crawled")),
+            ("Consent manager", (consent.get("manager") or {}).get("label") if consent.get("passes_run") else
+             "none detected (reject / accept passes skipped)" if meta else None),
+            ("Trackers before consent", ", ".join(trackers) if meta else None)]
+    md += ["Behaviour of the live site, checked by a read-only crawl (no form is submitted, nothing is bought). "
+           "A failed check is a finding of its own: it does not change the status of any document above.", "",
+           "| | |", "|---|---|"] + [f"| {k} | {_cell(v)} |" for k, v in rows if v not in (None, "")]
+    counts = {r: [c for c in checks if c["result"] == r] for r in CHECK_ORDER}
+    md += ["", "| Result | Count | Checks | Meaning |", "|---|---|---|---|"]
+    md += [f"| {r} | {len(cs)} | {', '.join(c['id'] for c in cs) or '—'} | {CHECK_MEANING[r]} |" for r, cs in counts.items()]
+    if doc.get("not_run"):
+        md += ["", f"Not run: {', '.join(doc['not_run'])}."]
+    for r in CHECK_ORDER:
+        if not counts[r]:
+            continue
+        md += ["", f'<h3 class="ck {r}">{r.replace("_", " ")} — {len(counts[r])}</h3>', ""]
+        for c in counts[r]:
+            evidence = [e for e in c.get("evidence") or [] if e.get("type") != "screenshot"]
+            shots = [e for e in c.get("evidence") or [] if e.get("type") == "screenshot" and (e.get("detail") or {}).get("path")]
+            items = "".join(f"<li>{_e(format_check_evidence(e))}</li>" for e in evidence[:MAX_CHECK_EVIDENCE])
+            if len(evidence) > MAX_CHECK_EVIDENCE:
+                items += f"<li>… {len(evidence) - MAX_CHECK_EVIDENCE} more in legal/.lexora/checks.json</li>"
+            block = [f'<div class="check"><p class="ck-head"><strong>{_e(c["id"])} · {_e(c["title"])}</strong></p>',
+                     f"<p>{_e(c['summary'])}</p>",
+                     f'<p class="ck-basis">Legal basis: {_e("; ".join(c.get("legal_basis") or []))} · inventory '
+                     f'{_e(", ".join(c.get("inventory_ids") or []))}</p>']
+            if items:
+                block.append(f'<ul class="ck-ev">{items}</ul>')
+            if r in ("fail", "inconclusive") and shots:
+                shot = out.root / shots[0]["detail"]["path"]
+                if shot.exists():
+                    block.append(f'<p class="ck-shot"><img src="{shot.resolve().as_uri()}" alt="screenshot"><br>'
+                                 f'<span>{_e(shots[0]["detail"].get("shows") or "screenshot")}: '
+                                 f'{_e(shots[0]["location"])} ({_e(shots[0]["detail"]["path"])})</span></p>')
+            md += ["".join(block) + "</div>", ""]
+    return "\n".join(md) + "\n"
 
 
 def _gap_field(name: str, registry: reg.Registry) -> tuple[str | None, dict[str, Any]]:

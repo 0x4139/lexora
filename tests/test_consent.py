@@ -141,7 +141,8 @@ def test_passes_run_on_priority_pages_only(compliant):
     c = compliant["meta"]["consent"]
     assert c["passes_run"] and compliant["meta"]["passes"] == ["pre-consent", "reject", "accept"]
     paths = [u.split("/", 3)[3] for u in c["priority_pages"]]
-    assert paths == ["", "politica-de-confidentialitate.html", "politica-cookies.html", "contact.html"]
+    assert paths == ["", "termeni-si-conditii.html", "politica-de-confidentialitate.html", "politica-cookies.html",
+                     "declaratie-accesibilitate.html", "retragere-din-contract.html", "contact.html"]
     assert "produs.html" not in paths  # an ordinary link: pre-consent pass only
     assert [r["url"] for r in c["reject_pass"]] == [r["url"] for r in c["accept_pass"]] == c["priority_pages"]
 
