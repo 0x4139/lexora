@@ -35,7 +35,7 @@ last_legal_check: 2026-12-21
 
 ## Placeholder vocabulary
 
-Use only these names; if a template needs a field that is not here, add it to this list in the same change.
+Use only these names; if a template needs a field that is not here, add it to this list in the same change, and to `catalog/fields.yaml` (question, type, default — the intake interview asks from it; `tests/test_intake.py` fails on a placeholder without an entry).
 
 | Placeholder | Meaning |
 |---|---|
@@ -72,7 +72,7 @@ Use only these names; if a template needs a field that is not here, add it to th
 | `business.children_users` | bool — service directed at, or knowingly used by, children under 16 |
 | `business.processes_cnp` | bool — the CNP (personal numeric code) is processed (Legea 190/2018 art. 4) |
 | `consent.manager`, `consent.withdraw_method`, `consent.validity` | Cookie consent: CMP name; how users reopen cookie settings, as a Romanian phrase (e.g. „linkul «Setări cookie-uri» din subsolul paginii”); how long a choice is kept before asking again (e.g. „6 luni”) |
-| `consent.has_preferences`, `consent.has_statistics`, `consent.has_marketing` | bool — set by the generator: `cookies[]` has at least one cookie of category `preferințe` / `statistici` / `marketing` |
+| `consent.has_preferences`, `consent.has_statistics`, `consent.has_marketing` | bool — derived by `scripts/intake.py`: `cookies[]` has at least one cookie of category `preferințe` / `statistici` / `marketing` |
 | `newsletter.provider`, `newsletter.content`, `newsletter.frequency`, `newsletter.proof_retention` | E-mail service provider name; topics as a noun phrase (e.g. „noutăți, oferte și promoții privind produsele noastre”); frequency (e.g. „un mesaj pe săptămână”); how long proof of consent is kept after unsubscribing (e.g. „3 ani”) |
 | `newsletter.double_opt_in`, `newsletter.tracking`, `newsletter.soft_opt_in`, `newsletter.sms` | bool — double opt-in; open/click tracking pixels; customers' e-mail addresses used under Legea 506/2004 art. 12(2); SMS marketing |
 | `links.privacy_policy`, `links.cookie_policy`, `links.newsletter_notice` | Published URLs of the generated documents, used for cross-links |
