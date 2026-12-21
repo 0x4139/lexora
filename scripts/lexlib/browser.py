@@ -8,9 +8,13 @@ the browser is obtained:
 - ``chromium`` (this module): local headless Chromium. Uses the Playwright-managed
   build; if it is not installed, falls back to a system Chromium/Chrome; otherwise
   raises ``BrowserUnavailable`` with the install command.
-- ``morrow`` (issue #9): register another backend in ``BACKENDS`` that creates a
-  Morrow profile and attaches with ``playwright.firefox.connect(ws_url)``. Nothing
-  in crawl.py changes.
+- ``morrow`` (``lexlib.morrow``): a throwaway Morrow profile (ro-RO, Europe/Bucharest),
+  attached with ``playwright.firefox.connect(ws_url)``; ``new_context()`` there is a fresh
+  isolated Camoufox context, never the profile's persistent one. Deleted on stop.
+
+``open_browser(kind, target, **options)`` passes ``options`` (e.g. ``keep_profile``) to the
+backend's constructor. ``session.exit_hint`` is the exit country a backend already knows
+(Morrow's proxy check), used by ``lexlib.egress``.
 
 Requires ``playwright==1.60.*`` (pinned to match Morrow's playwright-core 1.60.0).
 """
@@ -57,6 +61,7 @@ class BrowserSession:
     version: str = ""
     detail: dict[str, Any] = field(default_factory=dict)  # e.g. executable, profile name
     context_options: dict[str, Any] = field(default_factory=lambda: dict(CONTEXT_DEFAULTS))
+    exit_hint: dict[str, Any] | None = None  # {"country": "RO", "source": "..."} when the backend knows it
 
     def new_context(self, **overrides: Any) -> Any:
         return self.browser.new_context(**{**self.context_options, **overrides})
@@ -112,20 +117,59 @@ class ChromiumLocal:
         session.browser.close()
 
 
-BACKENDS: dict[str, Callable[[], Backend]] = {"chromium": ChromiumLocal}
+def _morrow(**options: Any) -> Backend:
+    from lexlib.morrow import MorrowBackend
+
+    return MorrowBackend(**options)
+
+
+BACKENDS: dict[str, Callable[..., Backend]] = {"chromium": ChromiumLocal, "morrow": _morrow}
 
 
 @contextmanager
-def open_browser(kind: str = "chromium", target: str = "") -> Iterator[BrowserSession]:
-    """Start a browser session of the given backend kind; always stopped on exit."""
+def _interrupt_in_main_greenlet() -> Iterator[None]:
+    """Deliver Ctrl-C to the main greenlet while Playwright runs.
+
+    Playwright's sync API runs its event loop in a dispatcher greenlet. If SIGINT's
+    KeyboardInterrupt is raised there (it usually is: that is where the process waits), the
+    dispatcher dies and every later Playwright call - ``ctx.close()`` in a ``finally``, the
+    backend's ``stop`` - busy-spins forever, so the Morrow profile is never deleted. Throwing
+    the interrupt into the main greenlet instead leaves the loop alive and lets cleanup run.
+    """
+    import signal
+    import threading
+
+    if (threading.current_thread() is not threading.main_thread()
+            or signal.getsignal(signal.SIGINT) is not signal.default_int_handler):
+        yield
+        return
+    import greenlet
+
+    main = greenlet.getcurrent()
+
+    def on_sigint(signum: int, frame: Any) -> None:
+        if greenlet.getcurrent() is main:
+            raise KeyboardInterrupt
+        main.throw(KeyboardInterrupt)
+
+    previous = signal.signal(signal.SIGINT, on_sigint)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
+@contextmanager
+def open_browser(kind: str = "chromium", target: str = "", **options: Any) -> Iterator[BrowserSession]:
+    """Start a browser session of the given backend kind; always stopped on exit (also on Ctrl-C)."""
     try:
         from playwright.sync_api import sync_playwright
     except ImportError as e:  # pragma: no cover - only outside `uv run`
         raise BrowserUnavailable("Python Playwright is not installed; run the crawler with `uv run`.") from e
     if kind not in BACKENDS:
         raise BrowserUnavailable(f"Unknown browser backend '{kind}'. Available: {', '.join(BACKENDS)}")
-    with sync_playwright() as pw:
-        backend = BACKENDS[kind]()
+    with _interrupt_in_main_greenlet(), sync_playwright() as pw:
+        backend = BACKENDS[kind](**options)
         session = backend.start(pw, target)
         try:
             yield session
