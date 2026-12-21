@@ -251,6 +251,7 @@ The other ~190 inventory entries get a status in the report; for applicable ones
 | `MORROW_URL` | Morrow base URL, e.g. `http://localhost:3000`. Unset → local headless Chromium. |
 | `MORROW_API_KEY` | Morrow API key. |
 | `MORROW_PROXY` | Optional proxy for the crawl profile; use a Romanian/EU exit. The report warns if the exit IP is outside the EU. |
+| `LEXORA_GEOIP_URL` | Where the crawl looks up its exit-IP country, through the crawl browser (default `https://api.country.is/`, then `https://ipapi.co/json/`; comma-separated list). `off` disables the lookup. With `MORROW_PROXY`, Morrow's proxy check supplies the country instead. |
 
 ## Repository layout
 
