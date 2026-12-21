@@ -13,6 +13,11 @@ legal/<Romanian file name>.pdf (only those whose Markdown changed since their PD
 ``--force``) and rebuilds legal/all-documents.pdf: a cover page (company identity, date, list of
 documents), a table of contents, then every document, public ones first and internal ones after
 (labelled "Document intern"). ``[DE COMPLETAT: …]`` gaps are highlighted so they can't be missed.
+
+English versions checked by ``translate.py check`` (``en`` in generated.json) are rendered too, to
+legal/<slug>.pdf (e.g. privacy-policy.pdf), with legal/all-documents-en.pdf as their bundle. An English
+version whose Romanian text changed since it was checked is stale: it is skipped (and listed) until it
+is re-translated.
 """
 
 from __future__ import annotations
@@ -31,12 +36,39 @@ import markdown
 from weasyprint import CSS, HTML
 
 from lexlib import ASSETS_DIR
+from lexlib import i18n
 from lexlib import profile as prof
 from lexlib.paths import OutputDir
 
 GAP_RE = re.compile(r"\[DE COMPLETAT: ([^\]]+)\]")
 BUNDLE = "all-documents.pdf"
 INTERNAL_LABEL = "Document intern"
+# Cover page / table of contents wording per language (the documents themselves are already translated).
+STRINGS = {
+    "ro": {
+        "kicker": "Documente juridice", "date": "Data generării", "included": "Documente incluse",
+        "internal": INTERNAL_LABEL, "review": "necesită revizuire juridică", "entries": "Intrări din inventar",
+        "gaps": "valori de completat", "toc": "Cuprins", "toc_note": "Numerele de pagină se referă la acest fișier PDF.",
+        "public": "Documente publice", "internal_group": "Documente interne",
+        "identity": ["CUI", "Nr. Registrul Comerțului", "EUID", "Sediul social", "Website", "E-mail"],
+        "disclaimer": "Proiecte generate automat din informațiile disponibile despre site și despre societate. "
+                      "Valorile necunoscute sunt marcate „[DE COMPLETAT: …]”. Documentele trebuie verificate de un "
+                      "jurist calificat înainte de publicare sau utilizare; nu constituie consultanță juridică.",
+    },
+    "en": {
+        "kicker": "Legal documents (English version)", "date": "Generated on", "included": "Documents included",
+        "internal": i18n.INTERNAL_LABEL, "review": "needs legal review", "entries": "Inventory entries",
+        "gaps": "values to complete", "toc": "Contents", "toc_note": "Page numbers refer to this PDF file.",
+        "public": "Public documents", "internal_group": "Internal documents",
+        "identity": ["CUI (tax ID)", "Trade Register no.", "EUID", "Registered office", "Website", "E-mail"],
+        "disclaimer": "English translations of drafts generated automatically from the information available about "
+                      "the site and the company. " + i18n.NOTICE + " Unknown values are marked "
+                      "“[DE COMPLETAT: …]” (to be completed). The documents must be reviewed by a qualified "
+                      "lawyer before publication or use; they are not legal advice.",
+    },
+}
+# document.css numbers pages in Romanian; other languages override it.
+PAGE_CSS = {"en": '@page { @bottom-right { content: "Page " counter(page) " of " counter(pages); } }'}
 FRONT_CSS = """
 @page { @top-left { content: none; } @top-right { content: none; } @bottom-right { content: none; } }
 .cover { break-after: page; }
@@ -55,12 +87,12 @@ table.toc-list td.page { width: 14mm; text-align: right; white-space: nowrap; }
 """
 
 
-def to_html(md_text: str, title: str, company: str, label: str | None = None) -> str:
+def to_html(md_text: str, title: str, company: str, label: str | None = None, lang: str = "ro") -> str:
     body = markdown.markdown(md_text, extensions=["tables", "sane_lists", "attr_list"], output_format="html5")
     body = GAP_RE.sub(lambda m: f'<mark class="gap">[DE COMPLETAT: {m.group(1)}]</mark>', body)
     header = " · ".join(x for x in (company, label) if x)
     banner = f'<p class="doc-label">{html.escape(label)}</p>' if label else ""
-    return f"""<!doctype html><html lang="ro"><head><meta charset="utf-8">
+    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <title>{html.escape(title)}</title><meta name="author" content="{html.escape(company)}">
 <style>@page {{ @top-left {{ content: "{_css_string(header)}"; }} }}</style></head>
 <body>{banner}{body}</body></html>"""
@@ -75,11 +107,12 @@ def first_heading(md_text: str, fallback: str) -> str:
     return m.group(1).strip() if m else fallback
 
 
-def render_file(md_path: Path, pdf_path: Path, company: str, label: str | None = None) -> dict:
+def render_file(md_path: Path, pdf_path: Path, company: str, label: str | None = None, lang: str = "ro") -> dict:
     text = md_path.read_text(encoding="utf-8")
     title = first_heading(text, md_path.stem)
-    HTML(string=to_html(text, title, company, label), base_url=str(md_path.parent)).write_pdf(
-        pdf_path, stylesheets=[CSS(filename=str(ASSETS_DIR / "document.css"))])
+    sheets = [CSS(filename=str(ASSETS_DIR / "document.css"))] + ([CSS(string=PAGE_CSS[lang])] if lang in PAGE_CSS else [])
+    HTML(string=to_html(text, title, company, label, lang), base_url=str(md_path.parent)).write_pdf(
+        pdf_path, stylesheets=sheets)
     return {"pdf": str(pdf_path), "title": title, "gaps": len(GAP_RE.findall(text))}
 
 
@@ -94,35 +127,36 @@ def bundle_order(manifest: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     return sorted(manifest.items(), key=key)
 
 
-def _identity_rows(profile: dict[str, Any]) -> list[tuple[str, str]]:
+def _identity_rows(profile: dict[str, Any], lang: str = "ro") -> list[tuple[str, str]]:
     g = lambda p: prof.get_field(profile, p)  # noqa: E731
-    rows = [("CUI", g("company.cui")), ("Nr. Registrul Comerțului", g("company.reg_com")), ("EUID", g("company.euid")),
-            ("Sediul social", g("company.address")), ("Website", g("site.url")), ("E-mail", g("contact.email"))]
+    fields = ("company.cui", "company.reg_com", "company.euid", "company.address", "site.url", "contact.email")
+    rows = [(label, g(f)) for label, f in zip(STRINGS[lang]["identity"], fields)]
     return [(k, str(v)) for k, v in rows if v not in (None, "")]
 
 
 def front_html(profile: dict[str, Any], docs: list[tuple[str, dict[str, Any]]], pages: dict[str, int],
-               on: date) -> str:
+               on: date, lang: str = "ro") -> str:
     """Cover page (identity, date, document list) and table of contents (``pages``: slug -> first page)."""
+    t = STRINGS[lang]
     company = prof.get_field(profile, "company.legal_name") or "[DE COMPLETAT: company.legal_name]"
     e = html.escape
-    ident = "".join(f"<tr><td>{e(k)}</td><td>{e(v)}</td></tr>" for k, v in _identity_rows(profile))
-    ident += f"<tr><td>Data generării</td><td>{on.strftime('%d.%m.%Y')}</td></tr>"
+    ident = "".join(f"<tr><td>{e(k)}</td><td>{e(v)}</td></tr>" for k, v in _identity_rows(profile, lang))
+    ident += f"<tr><td>{t['date']}</td><td>{on.strftime('%d.%m.%Y')}</td></tr>"
 
     def tags(d: dict[str, Any]) -> str:
         out = []
         if d.get("document_type") == "internal":
-            out.append(f'<span class="tag">{INTERNAL_LABEL}</span>')
+            out.append(f'<span class="tag">{t["internal"]}</span>')
         if d.get("needs_legal_review"):
-            out.append('<span class="tag review">necesită revizuire juridică</span>')
+            out.append(f'<span class="tag review">{t["review"]}</span>')
         return " ".join(out)
 
     items = "".join(f"<li>{e(d['title'])} {tags(d)}</li>" for _, d in docs)
 
     def meta(d: dict[str, Any]) -> str:
         gaps = len(d.get("gaps") or [])
-        return (f"<br><span class=\"meta\">Intrări din inventar: {e(', '.join(d.get('inventory_ids') or []) or '—')}"
-                f"{f' · {gaps} valori de completat' if gaps else ''}</span>")
+        return (f"<br><span class=\"meta\">{t['entries']}: {e(', '.join(d.get('inventory_ids') or []) or '—')}"
+                f"{f' · {gaps} ' + t['gaps'] if gaps else ''}</span>")
 
     def toc_group(title: str, group: list[tuple[str, dict[str, Any]]]) -> str:
         if not group:
@@ -133,36 +167,37 @@ def front_html(profile: dict[str, Any], docs: list[tuple[str, dict[str, Any]]], 
 
     public = [x for x in docs if x[1].get("document_type") != "internal"]
     internal = [x for x in docs if x[1].get("document_type") == "internal"]
-    return f"""<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>Documente juridice — {e(company)}</title>
+    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>{t['kicker']} — {e(company)}</title>
 </head><body>
 <section class="cover">
-<p class="kicker">Documente juridice</p>
+<p class="kicker">{t['kicker']}</p>
 <div class="cover-title">{e(company)}</div>
 <table class="identity"><tbody>{ident}</tbody></table>
-<h2>Documente incluse ({len(docs)})</h2>
+<h2>{t['included']} ({len(docs)})</h2>
 <ol>{items}</ol>
-<p class="disclaimer">Proiecte generate automat din informațiile disponibile despre site și despre societate.
-Valorile necunoscute sunt marcate „[DE COMPLETAT: …]”. Documentele trebuie verificate de un jurist calificat
-înainte de publicare sau utilizare; nu constituie consultanță juridică.</p>
+<p class="disclaimer">{e(t['disclaimer'])}</p>
 </section>
 <section class="toc">
-<h2>Cuprins</h2>
-<p class="meta">Numerele de pagină se referă la acest fișier PDF.</p>
-{toc_group("Documente publice", public)}
-{toc_group("Documente interne (" + INTERNAL_LABEL + ")", internal)}
+<h2>{t['toc']}</h2>
+<p class="meta">{t['toc_note']}</p>
+{toc_group(t['public'], public)}
+{toc_group(t['internal_group'] + " (" + t['internal'] + ")", internal)}
 </section>
 </body></html>"""
 
 
-def _render_front(profile, docs, pages, on) -> bytes:
-    return HTML(string=front_html(profile, docs, pages, on)).write_pdf(
+def _render_front(profile, docs, pages, on, lang="ro") -> bytes:
+    return HTML(string=front_html(profile, docs, pages, on, lang)).write_pdf(
         stylesheets=[CSS(filename=str(ASSETS_DIR / "document.css")), CSS(string=FRONT_CSS)])
 
 
-def build_bundle(out: OutputDir, manifest: dict[str, Any], profile: dict[str, Any], on: date | None = None) -> dict:
-    """legal/all-documents.pdf: cover + table of contents + every document's PDF, with bookmarks."""
+def build_bundle(out: OutputDir, manifest: dict[str, Any], profile: dict[str, Any], on: date | None = None,
+                 lang: str = "ro") -> dict:
+    """legal/all-documents.pdf: cover + table of contents + every document's PDF, with bookmarks.
+    ``lang="en"``: legal/all-documents-en.pdf, from ``i18n.bundle_view`` (English titles and PDFs)."""
     from pypdf import PdfReader, PdfWriter
 
+    t = STRINGS[lang]
     on = on or date.today()
     docs = [(s, d) for s, d in bundle_order(manifest) if (out.root / d["pdf"]).exists()]
     counts = {s: len(PdfReader(out.root / d["pdf"]).pages) for s, d in docs}
@@ -172,19 +207,19 @@ def build_bundle(out: OutputDir, manifest: dict[str, Any], profile: dict[str, An
         for s, _d in docs:
             pages[s] = page
             page += counts[s]
-        front = _render_front(profile, docs, pages, on)
+        front = _render_front(profile, docs, pages, on, lang)
         n = len(PdfReader(io.BytesIO(front)).pages)
         if n == n_front:
             break
         n_front = n
     writer = PdfWriter()
-    writer.append(io.BytesIO(front), outline_item="Cuprins")
+    writer.append(io.BytesIO(front), outline_item=t["toc"])
     for s, d in docs:
-        label = f"{d['title']} ({INTERNAL_LABEL})" if d.get("document_type") == "internal" else d["title"]
+        label = f"{d['title']} ({t['internal']})" if d.get("document_type") == "internal" else d["title"]
         writer.append(str(out.root / d["pdf"]), outline_item=label)
     company = prof.get_field(profile, "company.legal_name") or ""
-    writer.add_metadata({"/Title": f"Documente juridice — {company}".strip(" —"), "/Author": company})
-    path = out.root / BUNDLE
+    writer.add_metadata({"/Title": f"{t['kicker']} — {company}".strip(" —"), "/Author": company})
+    path = out.root / (i18n.BUNDLE if lang == "en" else BUNDLE)
     with path.open("wb") as f:
         writer.write(f)
     return {"pdf": str(path), "documents": [s for s, _ in docs], "pages": n_front + sum(counts.values()),
@@ -193,6 +228,39 @@ def build_bundle(out: OutputDir, manifest: dict[str, Any], profile: dict[str, An
 
 def _stale(md: Path, pdf: Path) -> bool:
     return not pdf.exists() or pdf.stat().st_mtime < md.stat().st_mtime
+
+
+def render_english(out: OutputDir, manifest: dict[str, Any], profile: dict[str, Any], company: str,
+                   force: bool = False) -> dict[str, Any]:
+    """The English versions recorded by translate.py check, and all-documents-en.pdf."""
+    state = i18n.versions(out, manifest)
+    if all(v["state"] == "none" for v in state.values()):
+        (out.root / i18n.BUNDLE).unlink(missing_ok=True)
+        return {}
+    rendered, unchanged = [], []
+    for slug, d in bundle_order(manifest):
+        if state[slug]["state"] != "current":
+            continue
+        en = d[i18n.LANG]
+        md, pdf = out.root / en["file"], out.root / en["pdf"]
+        if force or _stale(md, pdf):
+            label = i18n.INTERNAL_LABEL if d.get("document_type") == "internal" else None
+            rendered.append({"document": slug, **render_file(md, pdf, company, label, lang=i18n.LANG)})
+        else:
+            unchanged.append(slug)
+    result: dict[str, Any] = {"rendered": rendered, "unchanged": unchanged}
+    skipped = {s: v["state"] for s, v in state.items() if v["state"] in ("stale", "missing")}
+    if skipped:
+        result["skipped"] = skipped
+        result["note"] = ("English versions not rendered: the Romanian text changed since they were checked (stale) "
+                          "or their Markdown is gone (missing). Run generate.py --lang en (or translate.py prepare) "
+                          "to re-translate them.")
+    view = i18n.bundle_view(out, manifest)
+    if view:
+        result["bundle"] = build_bundle(out, view, profile, lang=i18n.LANG)
+    else:
+        (out.root / i18n.BUNDLE).unlink(missing_ok=True)
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -229,6 +297,9 @@ def main(argv: list[str] | None = None) -> int:
     result: dict[str, Any] = {"rendered": rendered, "unchanged": unchanged}
     if manifest:
         result["bundle"] = build_bundle(out, manifest, profile)
+    english = render_english(out, manifest, profile, company, args.force)
+    if english:
+        result["english"] = english
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

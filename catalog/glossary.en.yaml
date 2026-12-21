@@ -1,0 +1,139 @@
+# English glossary for translating the generated Romanian documents (issue #13).
+#
+# acts: legal acts cited by the templates, keyed as scripts/lexlib/i18n.py normalises citations
+#   ("Legea 365/2002", "OUG 34/2014", "Codul civil", "EU 2016/679").
+#   - Romanian acts keep their official Romanian name in the English text, followed on first use by
+#     an English gloss in parentheses: "Legea nr. 365/2002 (Law no. 365/2002 on electronic commerce)".
+#   - EU acts have official English versions: cite them by their English name ("english"), adding
+#     the short name ("gloss") on first use where it helps.
+#   An act missing here still gets a job entry, with gloss: null — the translator writes the gloss.
+# terms: preferred English renderings of recurring Romanian legal terms, for consistency.
+
+acts:
+  # --- Romanian codes -------------------------------------------------------------------------
+  Codul civil: {romanian: Codul civil, gloss: Romanian Civil Code}
+  Codul de procedură civilă: {romanian: Codul de procedură civilă, gloss: Romanian Code of Civil Procedure}
+  Codul de procedură fiscală: {romanian: Codul de procedură fiscală, gloss: Romanian Fiscal Procedure Code}
+  Codul fiscal: {romanian: Codul fiscal, gloss: Romanian Fiscal Code}
+  Codul muncii: {romanian: Codul muncii, gloss: Romanian Labour Code}
+  Codul penal: {romanian: Codul penal, gloss: Romanian Criminal Code}
+  # --- Romanian laws ----------------------------------------------------------------------------
+  Legea 8/1996: {romanian: Legea nr. 8/1996, gloss: Law no. 8/1996 on copyright and related rights}
+  Legea 16/1996: {romanian: Legea Arhivelor Naționale nr. 16/1996, gloss: National Archives Law no. 16/1996}
+  Legea 53/2003: {romanian: Legea nr. 53/2003, gloss: Law no. 53/2003 – the Labour Code}
+  Legea 72/2013:
+    romanian: Legea nr. 72/2013
+    gloss: Law no. 72/2013 on measures to combat late payment of monetary obligations arising from contracts
+  Legea 82/1991: {romanian: Legea contabilității nr. 82/1991, gloss: Accounting Law no. 82/1991}
+  Legea 84/1998: {romanian: Legea nr. 84/1998, gloss: Law no. 84/1998 on trademarks and geographical indications}
+  Legea 190/2018:
+    romanian: Legea nr. 190/2018
+    gloss: Law no. 190/2018 on measures implementing the General Data Protection Regulation
+  Legea 193/2000:
+    romanian: Legea nr. 193/2000
+    gloss: Law no. 193/2000 on unfair terms in contracts between professionals and consumers
+  Legea 207/2015: {romanian: Legea nr. 207/2015, gloss: Law no. 207/2015 on the Fiscal Procedure Code}
+  Legea 227/2015: {romanian: Legea nr. 227/2015, gloss: Law no. 227/2015 on the Fiscal Code}
+  Legea 232/2022:
+    romanian: Legea nr. 232/2022
+    gloss: Law no. 232/2022 on the accessibility requirements for products and services
+  Legea 287/2009: {romanian: Legea nr. 287/2009, gloss: Law no. 287/2009 on the Civil Code}
+  Legea 333/2003:
+    romanian: Legea nr. 333/2003
+    gloss: Law no. 333/2003 on the guarding of premises, goods and valuables and the protection of persons
+  Legea 363/2007:
+    romanian: Legea nr. 363/2007
+    gloss: Law no. 363/2007 on combating unfair commercial practices of traders towards consumers
+  Legea 365/2002: {romanian: Legea nr. 365/2002, gloss: Law no. 365/2002 on electronic commerce}
+  Legea 449/2003:
+    romanian: Legea nr. 449/2003
+    gloss: Law no. 449/2003 on the sale of products and the associated guarantees (repealed)
+  Legea 50/2024:
+    romanian: Legea nr. 50/2024
+    gloss: Law no. 50/2024 on measures for applying the Digital Services Act, Regulation (EU) 2022/2065
+  Legea 506/2004:
+    romanian: Legea nr. 506/2004
+    gloss: Law no. 506/2004 on the processing of personal data and the protection of privacy in the electronic communications sector
+  # --- Government emergency ordinances, ordinances, decisions -----------------------------------
+  OUG 34/2014:
+    romanian: Ordonanța de urgență a Guvernului nr. 34/2014
+    gloss: Government Emergency Ordinance no. 34/2014 on consumer rights in contracts concluded with professionals
+  OUG 140/2021:
+    romanian: Ordonanța de urgență a Guvernului nr. 140/2021
+    gloss: Government Emergency Ordinance no. 140/2021 on certain aspects of contracts for the sale of goods
+  OUG 141/2021:
+    romanian: Ordonanța de urgență a Guvernului nr. 141/2021
+    gloss: Government Emergency Ordinance no. 141/2021 on certain aspects of contracts for the supply of digital content and digital services
+  OUG 155/2024:
+    romanian: Ordonanța de urgență a Guvernului nr. 155/2024
+    gloss: Government Emergency Ordinance no. 155/2024 establishing a framework for the cybersecurity of networks and information systems
+  OG 13/2011:
+    romanian: Ordonanța Guvernului nr. 13/2011
+    gloss: Government Ordinance no. 13/2011 on statutory interest for monetary obligations
+  OG 21/1992: {romanian: Ordonanța Guvernului nr. 21/1992, gloss: Government Ordinance no. 21/1992 on consumer protection}
+  OG 38/2015:
+    romanian: Ordonanța Guvernului nr. 38/2015
+    gloss: Government Ordinance no. 38/2015 on alternative dispute resolution between consumers and traders
+  HG 295/2025:
+    romanian: Hotărârea Guvernului nr. 295/2025
+    gloss: Government Decision no. 295/2025 on the general register of employees (REGES-ONLINE)
+  HG 301/2012:
+    romanian: Hotărârea Guvernului nr. 301/2012
+    gloss: Government Decision no. 301/2012 approving the implementing rules of Law no. 333/2003
+  HG 947/2000:
+    romanian: Hotărârea Guvernului nr. 947/2000
+    gloss: Government Decision no. 947/2000 on how prices of products and services offered to consumers are indicated
+  Ordinul 449/2022:
+    romanian: Ordinul ANPC nr. 449/2022
+    gloss: Order of the ANPC President no. 449/2022 on informing consumers about alternative dispute resolution
+  Decizia 128/2018:
+    romanian: Decizia ANSPDCP nr. 128/2018
+    gloss: ANSPDCP Decision no. 128/2018 approving the standard personal data breach notification form
+  # --- EU acts (cited by their official English name) -------------------------------------------
+  EU 95/46: {english: Directive 95/46/EC, gloss: the former Data Protection Directive}
+  EU 524/2013: {english: Regulation (EU) No 524/2013, gloss: Regulation on online dispute resolution for consumer disputes}
+  EU 593/2008: {english: Regulation (EC) No 593/2008, gloss: Rome I Regulation on the law applicable to contractual obligations}
+  EU 611/2013: {english: Commission Regulation (EU) No 611/2013, gloss: on the notification of personal data breaches}
+  EU 861/2007: {english: Regulation (EC) No 861/2007, gloss: European Small Claims Procedure}
+  EU 2011/93: {english: Directive 2011/93/EU, gloss: on combating the sexual abuse and sexual exploitation of children}
+  EU 2016/679: {english: Regulation (EU) 2016/679, gloss: General Data Protection Regulation (GDPR)}
+  EU 2018/1725: {english: Regulation (EU) 2018/1725, gloss: data protection by the Union institutions, bodies, offices and agencies}
+  EU 2018/302: {english: Regulation (EU) 2018/302, gloss: Geo-blocking Regulation}
+  EU 2019/1150: {english: Regulation (EU) 2019/1150, gloss: Platform-to-Business (P2B) Regulation}
+  EU 2019/882: {english: Directive (EU) 2019/882, gloss: European Accessibility Act}
+  EU 2021/784: {english: Regulation (EU) 2021/784, gloss: on addressing the dissemination of terrorist content online}
+  EU 2021/914: {english: Commission Implementing Decision (EU) 2021/914, gloss: standard contractual clauses for transfers to third countries}
+  EU 2021/915: {english: Commission Implementing Decision (EU) 2021/915, gloss: standard contractual clauses between controllers and processors}
+  EU 2022/2065: {english: Regulation (EU) 2022/2065, gloss: Digital Services Act (DSA)}
+  EU 2022/2555: {english: Directive (EU) 2022/2555, gloss: NIS 2 Directive}
+  EU 2023/2854: {english: Regulation (EU) 2023/2854, gloss: Data Act}
+  EU 2023/988: {english: Regulation (EU) 2023/988, gloss: General Product Safety Regulation (GPSR)}
+  EU 2024/1689: {english: Regulation (EU) 2024/1689, gloss: Artificial Intelligence Act (AI Act)}
+  EU 2024/3228: {english: Regulation (EU) 2024/3228, gloss: repealing the ODR Regulation (EU) No 524/2013}
+  EU 2025/1960: {english: Commission Implementing Regulation (EU) 2025/1960, gloss: harmonised notice and label on the legal guarantee}
+
+terms:
+  operator (de date): controller
+  persoană împuternicită: processor
+  persoană vizată: data subject
+  date cu caracter personal: personal data
+  încălcarea securității datelor cu caracter personal: personal data breach
+  temei juridic: legal basis
+  interes legitim: legitimate interest
+  consimțământ: consent
+  Responsabil cu protecția datelor: Data Protection Officer (DPO)
+  consumator: consumer
+  profesionist / comerciant: trader
+  dreptul de retragere: right of withdrawal
+  garanția legală de conformitate: legal guarantee of conformity
+  garanția comercială: commercial guarantee
+  ANPC: ANPC (Romanian National Authority for Consumer Protection) — keep the acronym, gloss it on first use
+  ANSPDCP: ANSPDCP (Romanian National Supervisory Authority for Personal Data Processing) — keep the acronym, gloss it on first use
+  SAL (soluționarea alternativă a litigiilor): ADR (alternative dispute resolution)
+  CUI (cod unic de înregistrare): CUI (Romanian tax identification number)
+  Registrul Comerțului: Trade Register
+  sediul social: registered office
+  capital social: share capital
+  Site-ul / Vânzătorul / Utilizatorul (defined terms): the Site / the Seller / the User (keep them capitalised)
+  "art. 5 alin. (1) lit. b)": Article 5(1)(b)
+  lei (RON): lei (RON) — amounts and currency stay as they are

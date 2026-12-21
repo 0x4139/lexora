@@ -21,9 +21,11 @@ acceptable use, review & moderation policy, platform business terms, accessibili
 transparency, vulnerability disclosure, ROPA, breach / DSAR procedures, retention policy,
 DPA…) as Markdown, one PDF each, `all-documents.pdf` and the `[DE COMPLETAT]` gap list in the
 compliance report; for applicable documents with no bundled template, you find and adapt one at
-run time into the project's template cache (see "Documents without a template"). Crawls run
-on Morrow when configured, else local Chromium. Coming next (see issues on
-github.com/0x4139/lexora): the other website checks (CK-09–CK-23), English output. If the user asks for
+run time into the project's template cache (see "Documents without a template"), and
+**English versions on request** (you translate the Romanian output; scripts prepare and check the
+translation and render the PDFs). Crawls run on Morrow when configured, else local Chromium.
+Coming next (see issues on github.com/0x4139/lexora): the other website checks (CK-09–CK-23).
+If the user asks for
 something not yet available, say so plainly and do what is available.
 
 ## Ground rules
@@ -34,7 +36,8 @@ something not yet available, say so plainly and do what is available.
   the user `user-provided`, computed by `intake.py` `derived`, anything you infer
   `assumption` (only when the user agrees).
 - **Drafts, not advice.** Tell the user the documents need review by a qualified lawyer.
-- **Romanian by default**, with comma-below diacritics (ș ț).
+- **Romanian by default**, with comma-below diacritics (ș ț). English only when the user asks
+  (step 8b): always translated from the generated Romanian text, and the Romanian version prevails.
 
 ## Running the scripts
 
@@ -195,8 +198,43 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    (all 222 entries grouped by status with reason, evidence, provenance and legal basis, then every
    unresolved `[DE COMPLETAT]` value per generated document with the question that resolves it,
    applicable documents without a template, and entries awaiting verification).
+8b. **English versions (only when the user asks for English).** After steps 6–7 (the Romanian
+   documents must exist):
+   1. **Prepare:** `uv run "$LEXORA/scripts/generate.py" --lang en` (same as
+      `translate.py prepare`; `--only privacy-policy,…` for some documents). It generates nothing
+      in Romanian; it writes `legal/.lexora/translate.en.json` and prints it: `notice`, `rules`,
+      `terms` (glossary) and one job per document whose English version is missing or out of date
+      (`translate.py prepare --all` for every document). Each job has `source` and `target`
+      (paths under `legal/`, target `md/en/<slug>.md`), `gaps` (markers + counts), `citations`
+      (each act with `gloss`; `keep_romanian_name`), `headings` and `table_rows`.
+   2. **Translate each job yourself**, one file at a time: read `source`, write `target`. Follow
+      `rules` — in short:
+      - faithful legal translation: same obligations, conditions, deadlines and amounts; nothing
+        added, dropped, summarised or "improved"; formal register, "you" for the reader;
+      - every `[DE COMPLETAT: …]` marker copied **verbatim**, as many times as in `gaps` — never
+        fill, translate or drop one, even if you think you know the value;
+      - the `notice` word for word as its own paragraph right under the `# Title`;
+      - Romanian acts (`keep_romanian_name: true`) keep their official Romanian name with the
+        English `gloss` in parentheses **on first use** — `Legea nr. 365/2002 (Law no. 365/2002
+        on electronic commerce)` — and the Romanian name alone afterwards; write a gloss when it is
+        `null`. EU acts by their official English name (`Regulation (EU) 2016/679`);
+      - same headings at the same levels, same tables and rows, lists, links (translate the link
+        text, keep the URL); company name, addresses, identifiers, e-mails, URLs, dates and
+        amounts unchanged; use `terms` for recurring legal vocabulary (operator → controller…).
+   3. **Check:** `uv run "$LEXORA/scripts/translate.py" check`. It validates every target against its
+      Romanian source (markers, notice, act names + gloss, headings, tables, untranslated Romanian)
+      and records the valid ones under `en` in `legal/.lexora/generated.json`. For each document
+      under `invalid`, fix what its `errors` say and run `check` again; `missing` = not written yet.
+   4. **Render:** `uv run "$LEXORA/scripts/render.py"` → the English PDFs next to the Romanian ones,
+      named by template slug (`legal/privacy-policy.pdf`, `legal/legal-notice.pdf`; `-en` is added
+      only if the name is already taken), and `legal/all-documents-en.pdf` (English cover, contents,
+      every English document). Then `report.py`: the compliance report lists the English versions.
+   When the Romanian text of a document changes later (new answers, `generate.py --only …`), its
+   English version becomes **stale**: `generate.py` lists it under `english_outdated`, `render.py`
+   skips it (`english.skipped`) and leaves it out of `all-documents-en.pdf`. Re-run
+   `generate.py --lang en` — it prepares just those — translate, `check`, `render.py`.
 9. **Report.** List the PDFs written (full paths: each document, `all-documents.pdf`, the
-   compliance report), the documents flagged for legal review, the remaining `[DE COMPLETAT]` gaps
+   compliance report, and the English PDFs if made), the documents flagged for legal review, the remaining `[DE COMPLETAT]` gaps
    per document (offer to ask the questions now, then `generate.py --only <those documents>` +
    `render.py`), and remind the user the documents are drafts for legal review.
    `legal/profile.yaml` holds their answers — suggest committing it so the next run doesn't ask again.
