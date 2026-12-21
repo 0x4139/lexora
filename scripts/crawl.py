@@ -275,6 +275,22 @@ class Crawler:
         self._queue: list[tuple[int, int, str, str]] = []
         self._order = count()
         self._probe_ctx: Any = None
+        self._banner_seen = False
+
+    # A consent banner often renders a moment after `load` (the CMP script loads async). Wait for one on
+    # the start page and, once the site has shown one, on every page; a site without a banner pays once.
+    BANNER_WAIT_S = 4.0
+
+    def _detect_banner(self, page: Any) -> dict[str, Any] | None:
+        wait = self.BANNER_WAIT_S if (self._banner_seen or not self.pages) else 0.0
+        deadline = time.monotonic() + wait
+        while True:
+            det = consent_mod.detect(page)
+            if consent_mod.banner_found(det) or time.monotonic() >= deadline:
+                break
+            time.sleep(0.4)
+        self._banner_seen = self._banner_seen or consent_mod.banner_found(det)
+        return det
 
     # --- robots.txt (RFC 9309) ---------------------------------------------------------------
     def _robots_for(self, url: str) -> RobotFileParser:
@@ -377,7 +393,7 @@ class Crawler:
                 self._skip(url, "page changed while reading", error=str(e).splitlines()[0][:200])
                 return None
             try:
-                banner = consent_mod.summarise(consent_mod.detect(page))
+                banner = consent_mod.summarise(self._detect_banner(page))
             except PlaywrightError:
                 banner = None
             shot = self._screenshot(page, final)

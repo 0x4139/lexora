@@ -357,3 +357,16 @@ def test_cmp_loaded_without_banner_is_identified_but_not_actionable(page):
     page.set_content('<html><body><div id="onetrust-consent-sdk"></div><p>Magazin</p></body></html>')
     det = consent.detect(page)
     assert det["cmp"] == "onetrust" and det["banner"] is None and not consent.banner_found(det)
+
+
+def test_late_banner_with_late_handlers(chromium, tracker_host, tmp_path):
+    """A banner injected after `load` is still found, and a first click that lands before its handlers
+    are bound is retried, so the reject / accept choices stick (seen on a large Romanian shop)."""
+    r = run_site("site-late-banner", tmp_path / "legal", "--max-pages", "2", "--no-axe")
+    consent = r["meta"]["consent"]
+    assert consent["passes_run"], consent["note"]
+    assert r["checks"]["CK-03"]["result"] == "pass"
+    for rec in consent["reject_pass"] + consent["accept_pass"]:
+        assert rec["choice"]["method"] == "first_layer", rec
+        assert not rec["banner_after_reload"], rec
+    assert any(rec["choice"].get("retried") for rec in consent["reject_pass"] + consent["accept_pass"])
