@@ -10,9 +10,9 @@ a pipeline of small scripts; every stage writes a file under the target project'
 folder, so any stage can be re-run on its own.
 
 **Status (MVP in progress).** Available now: code scan, ANAF company lookup, profile answers,
-generation and PDF rendering of the **Legal Notice** (`legal-notice`). Coming next (see
-issues on github.com/0x4139/lexora): assessment of all 222 document types, intake
-questions, website crawl, the other 22 templates. If the user asks for something not yet
+assessment of all 222 document types with the compliance report, generation and PDF
+rendering of the **Legal Notice** (`legal-notice`). Coming next (see issues on
+github.com/0x4139/lexora): intake questions, website crawl, the other 22 templates. If the user asks for something not yet
 available, say so plainly and do what is available.
 
 ## Ground rules
@@ -59,15 +59,33 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    `uv run "$LEXORA/scripts/profile_set.py" site.url=https://exemplu.ro contact.email=office@exemplu.ro company.share_capital="200 lei"`
    Field names are the placeholders in `$LEXORA/templates/CONVENTIONS.md`. If the user
    doesn't know a value, leave it — the marker stays in the document.
-5. **Generate:** `uv run "$LEXORA/scripts/generate.py"` (all available documents) or
+5. **Assess all 222 document types:** `uv run "$LEXORA/scripts/assess.py"`
+   It writes `legal/.lexora/assessment.json` (one status per entry: REQUIRED, CONDITIONAL,
+   NOT_APPLICABLE, NEEDS_VERIFICATION, ALREADY_EXISTS, NEEDS_LEGAL_REVIEW, each with reason,
+   evidence, provenance and legal basis) and prints a summary. Then:
+   - `needs_verification_fields` lists the profile fields whose answers decide the
+     NEEDS_VERIFICATION entries. Ask the user for them in one grouped message (yes/no questions
+     mostly; the wording is in `$LEXORA/catalog/rules.yaml` under each fact's `question`), store
+     answers with `profile_set.py` and re-run `assess.py`. Unknown stays unknown.
+   - Read the REQUIRED and NEEDS_LEGAL_REVIEW entries. Statuses come from the deterministic rules
+     in `$LEXORA/catalog/` — don't change them by hand. If your review finds a conclusion
+     uncertain or high-impact, escalate it with a reason (only to NEEDS_LEGAL_REVIEW or
+     NEEDS_VERIFICATION); it is stored in `legal/profile.yaml` and kept on re-runs:
+     `uv run "$LEXORA/scripts/assess.py" --escalate 040=NEEDS_LEGAL_REVIEW:"Large-scale health data"`
+     (`--clear-escalation 040` removes it; add `--provenance user-provided` when the user asked for it).
+   - Summarise for the user: counts per status, the REQUIRED documents, anything for legal review.
+6. **Generate:** `uv run "$LEXORA/scripts/generate.py"` (all available documents) or
    `--only legal-notice`.
-6. **Render PDFs:** `uv run "$LEXORA/scripts/render.py"`.
-7. **Report.** List the PDFs written (full paths), the remaining `[DE COMPLETAT]` gaps per
-   document, and remind the user the documents are drafts for legal review. `legal/profile.yaml`
-   holds their answers — suggest committing it so the next run doesn't ask again.
+7. **Render PDFs:** `uv run "$LEXORA/scripts/render.py"`.
+8. **Compliance report:** `uv run "$LEXORA/scripts/report.py"` → `legal/compliance-report.pdf`
+   (all 222 entries grouped by status with reason, evidence, provenance and legal basis).
+9. **Report.** List the PDFs written (full paths, including the compliance report), the remaining
+   `[DE COMPLETAT]` gaps per document, and remind the user the documents are drafts for legal
+   review. `legal/profile.yaml` holds their answers — suggest committing it so the next run
+   doesn't ask again.
 
 ## Re-runs
 
-`legal/profile.yaml` persists answers and ANAF data. On a re-run, re-scan, skip questions
-already answered, regenerate and re-render. To regenerate a single document use
+`legal/profile.yaml` persists answers, ANAF data and escalations. On a re-run, re-scan, skip
+questions already answered, re-assess, regenerate, re-render and rebuild the report. To regenerate a single document use
 `generate.py --only <slug>`.
