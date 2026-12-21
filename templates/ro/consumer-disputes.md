@@ -78,7 +78,7 @@ Informațiile de mai sus ne ajută să analizăm reclamația, dar lipsa unora di
 3. **Răspuns.** Vă transmitem un răspuns motivat, în scris, **în cel mult {{ complaints.response_days | default(30) }} de zile calendaristice** de la primirea reclamației. Dacă un termen mai scurt este prevăzut de lege (de exemplu, termenul de cel mult 15 zile calendaristice pentru repararea sau înlocuirea produselor neconforme, potrivit art. 12 alin. (1) lit. b) din Ordonanța de urgență a Guvernului nr. 140/2021), respectăm termenul legal. Dacă reclamația este complexă, vă informăm, la cerere, cu privire la stadiul soluționării.
 4. **Escaladare internă.** Dacă nu sunteți de acord cu răspunsul primit, ne puteți solicita reanalizarea reclamației, la aceeași adresă, cu mențiunea „Reanalizare”. Cererea de reanalizare este examinată de o persoană care nu a participat la soluționarea inițială.
 
-Dacă reclamația nu a putut fi soluționată, vă comunicăm, pe hârtie sau pe un alt suport durabil, informațiile privind entitatea de soluționare alternativă a litigiilor competentă, potrivit art. 25 alin. (3) din Ordonanța Guvernului nr. 38/2015 privind soluționarea alternativă a litigiilor dintre consumatori și comercianți (denumită în continuare „OG nr. 38/2015”).
+{% if business.b2c %}Dacă reclamația nu a putut fi soluționată, vă comunicăm, pe hârtie sau pe un alt suport durabil, informațiile privind entitatea de soluționare alternativă a litigiilor competentă, potrivit art. 25 alin. (3) din Ordonanța Guvernului nr. 38/2015 privind soluționarea alternativă a litigiilor dintre consumatori și comercianți (denumită în continuare „OG nr. 38/2015”).{% endif %}
 
 Depunerea unei reclamații la noi nu vă afectează dreptul de a vă adresa autorităților sau instanțelor judecătorești.
 
@@ -122,7 +122,7 @@ Dacă considerați că v-au fost încălcate drepturile de consumator, puteți d
 
 ## Instanțele judecătorești
 
-Orice litigiu care nu poate fi soluționat pe cale amiabilă sau prin procedura SAL poate fi soluționat de instanțele judecătorești competente din România.
+Orice litigiu care nu poate fi soluționat pe cale amiabilă{% if business.b2c %} sau prin procedura SAL{% endif %} poate fi soluționat de instanțele judecătorești competente din România.
 
 {% if business.b2c %}
 Dacă sunteți consumator, puteți introduce cererea de chemare în judecată și la instanța de la domiciliul dumneavoastră (art. 113 alin. (1) pct. 8 din Codul de procedură civilă), iar cererile formulate împotriva dumneavoastră de noi pot fi introduse numai la instanța de la domiciliul dumneavoastră (art. 121 din Codul de procedură civilă). Pentru litigiile transfrontaliere cu o valoare de până la 5.000 de euro puteți folosi procedura europeană cu privire la cererile cu valoare redusă, reglementată de Regulamentul (CE) nr. 861/2007.
@@ -131,7 +131,7 @@ Nicio prevedere a acestui document sau a Termenilor și condițiilor nu vă priv
 {% endif %}
 
 {% if business.b2b %}
-Pentru clienții profesioniști, litigiile se soluționează de instanțele competente de la sediul nostru, cu excepția cazului în care s-a convenit altfel în scris. Procedura SAL prevăzută de OG nr. 38/2015 nu se aplică litigiilor dintre profesioniști.
+Pentru clienții profesioniști, litigiile se soluționează de instanțele competente de la sediul nostru, cu excepția cazului în care s-a convenit altfel în scris. Procedura SAL prevăzută de Ordonanța Guvernului nr. 38/2015 nu se aplică litigiilor dintre profesioniști.
 {% endif %}
 
 ## Contact

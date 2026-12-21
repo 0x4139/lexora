@@ -479,3 +479,12 @@ def test_unknown_lists_show_a_gap_instead_of_an_empty_table(shop, tmp_path):
     assert "| [DE COMPLETAT: subscription.plans[].name] | [DE COMPLETAT: subscription.plans[].price] |" in text
     assert "prin [DE COMPLETAT: payments.methods[]]." in text
     assert "payments.methods[]" in find_gaps(text)
+
+
+def test_b2b_complaints_have_no_consumer_adr(saas, shop):
+    """A B2B-only business is not pointed to the consumer ADR procedure (OG 38/2015 / ANPC)."""
+    b2b = md(saas, "consumer-disputes")
+    assert "art. 25 alin. (3)" not in b2b and "sau prin procedura SAL" not in b2b and "## Soluționarea alternativă" not in b2b
+    assert "nu se aplică litigiilor dintre profesioniști" in b2b
+    b2c = md(shop, "consumer-disputes")
+    assert "art. 25 alin. (3)" in b2c and "sau prin procedura SAL" in b2c
