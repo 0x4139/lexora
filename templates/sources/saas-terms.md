@@ -42,7 +42,7 @@ Inventory: 091 SaaS Terms of Service, 093 Software License Terms, 099 Service Le
 - **Data Act** has applied since **12.09.2025**. Switching fees become fully prohibited on **12.01.2027** (art. 29). The template says fees are not charged; adjust if the provider still charges reduced fees before that date.
 - **EU ODR platform closed on 20.07.2025** (Reg. (EU) 2024/3228). The template no longer links it and refers to ANPC SAL instead.
 
-## Uncertain points / needs legal review
+## Open points for legal review
 
 1. **Clickwrap and art. 1203.** The template asks B2B customers to tick a separate box for the annex of unusual clauses. I did not verify how Romanian courts treat an electronic checkbox as "acceptare expresă în scris"; treat it as unsettled. An advanced or qualified electronic signature (Legea 214/2024, from memory) is the safer option for high-value B2B contracts.
 2. **ANPC SAL platform.** I saw `reclamatiisal.anpc.ro` and an ANPC order (reported as Ordin 270/2026) in secondary sources. I could not open the order text, so verify the number and the URL.

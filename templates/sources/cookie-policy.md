@@ -49,7 +49,7 @@ Template: `templates/ro/cookie-policy.md`. Inventory entries covered: 051 Cookie
 - **Legislative history:** the Senate rejected L256/2026 in June 2026, and the Chamber, as decision-making chamber, adopted PL-x 455/2026 (per the cdep.ro legislative tracker). This affects nothing in the template.
 - **EU Digital Omnibus (Commission proposal, November 2025):** the proposal to move cookie rules into GDPR art. 88a/88b, adding exemptions for aggregate audience measurement and security, is **not adopted**. Secondary sources report the Council's 21.10.2026 general approach dropped art. 88a/88b in favour of amending ePrivacy art. 5(3), and that the Parliament has no position yet. I did not verify this against Council or EP primary documents. Nothing in the template depends on it.
 
-## Uncertain points for legal review
+## Open points for legal review
 
 1. **Computing the 120-day deadline:** 22.11.2026 + 120 calendar days = 22.03.2027. Confirm the computation method; the start date comes from the legislatie.just.ro consolidation.
 2. **Art. 4(5^1)** ("acordul … poate fi dat și prin utilizarea setărilor aplicației de navigare") is still in force next to the new rules. Under the GDPR consent standard, browser defaults are generally not valid consent (CJEU C-673/17 Planet49; EDPB 05/2020). The template does not rely on browser settings as consent and mentions them only for deletion and blocking.
@@ -74,7 +74,7 @@ Two private lawyer-drafted cookie policies (October–November 2026) were compar
 
 Not adopted: site-specific cookie names, durations and a 365-day consent validity (ours keeps `consent.validity`, typically 6 months).
 
-## Further open points (from the comparison)
+## Further open points for legal review (from the comparison)
 
 10. **Retention of the consent log.** Legea 506/2004 art. 4 alin. (5^6) requires proof of consent but sets no period; 3 years (limitation period) or the 36 months seen in the reference drafts are both defensible. Confirm per client.
 11. **"Cookieless" tools.** Anti-bot challenges and fingerprint-like hashing may still fall within art. 5(3) ePrivacy under EDPB Guidelines 2/2023 if they make the browser compute or send information for tracking. Only list tools in `cookieless_tools[]` after a technical check.

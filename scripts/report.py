@@ -10,7 +10,8 @@ Usage:
 Lists all catalog entries grouped by status, each with reason, evidence, provenance and legal
 basis, then every unresolved [DE COMPLETAT] value per generated document (legal/.lexora/generated.json)
 and the in-scope documents not generated (no template yet, or awaiting answers). The Markdown source
-is kept at legal/.lexora/compliance-report.md.
+is kept at legal/.lexora/compliance-report.md. Then, under each generated document, the points its
+template's sources file flags for legal review (templates/sources/<slug>.md, lexlib/sources.py).
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from lexlib import ASSETS_DIR
 from lexlib import fields as reg
 from lexlib import profile as prof
 from lexlib import scope
+from lexlib import sources as src
 from lexlib.assessment import STATUSES, load_signal_docs
 from lexlib.paths import OutputDir
 from lexlib.templating import find_gaps
@@ -121,11 +123,16 @@ def website_checks_section(out: OutputDir) -> str:
 def _gap_field(name: str, registry: reg.Registry) -> tuple[str | None, dict[str, Any]]:
     """The registry field a gap marker names: ``contact.email``, or the first word of a template's
     literal marker such as ``security.scope - aplicații, API-uri …``."""
+    found: tuple[str | None, dict[str, Any]] = (None, {})
     for candidate in (name, name.split(" ", 1)[0]):
         entry = registry.entry(candidate)
         if entry is not None:
-            return candidate, entry
-    return None, {}
+            found = (candidate, entry)
+            break
+    if found[0] and "[]" in found[0] and not found[1].get("question"):  # an unknown list's item: ask for the list
+        base = found[0].split("[]", 1)[0]
+        return base, registry.entry(base) or {}
+    return found
 
 
 def gaps_section(out: OutputDir) -> str:
@@ -142,6 +149,10 @@ def gaps_section(out: OutputDir) -> str:
         for slug, d in render.bundle_order(manifest):
             path = out.root / d["file"]
             gaps = find_gaps(path.read_text(encoding="utf-8")) if path.exists() else list(d.get("gaps") or [])
+            for c in d.get("companions") or []:  # e.g. security.txt, generated with its document
+                cpath = out.root / c["file"]
+                cgaps = find_gaps(cpath.read_text(encoding="utf-8")) if cpath.exists() else list(c.get("gaps") or [])
+                gaps += [(g, c["file"]) for g in cgaps]
             per_doc.append((slug, d, gaps))
         total = sum(len(g) for _, _, g in per_doc)
         md += [f"{total} unresolved `[DE COMPLETAT]` values in {sum(1 for *_, g in per_doc if g)} of the "
@@ -163,10 +174,13 @@ def gaps_section(out: OutputDir) -> str:
                 continue
             md += ["", f"### {_e(d['title'])}", "", "| Placeholder | What to provide |", "|---|---|"]
             for g in gaps:
+                g, where = g if isinstance(g, tuple) else (g, None)
                 field_name, entry = _gap_field(g, registry)
                 what = entry.get("question") or ("Described in the placeholder itself." if field_name is None else "—")
                 if entry.get("source") == "per_contract":
                     what += " *(per contract)*"
+                if where:
+                    what += f" *(in {where})*"
                 md.append(f"| `{_cell(g)}` | {_cell(what)} |")
     assessment = scope.load_assessment(out.work)
     if assessment is not None:
@@ -184,6 +198,30 @@ def gaps_section(out: OutputDir) -> str:
             md += [f"| {w['id']} | {_cell(w['name'])} | {w['template'] or 'none yet'} | "
                    f"{_cell(', '.join(w['missing_fields'])) or '—'} |" for w in sel.waiting]
     return "\n".join(md) + "\n"
+
+
+def legal_review_section(out: OutputDir) -> str:
+    """The open legal points recorded in each generated template's sources file, by document."""
+    md = ["## Points for legal review, by document", ""]
+    manifest_path = out.work / "generated.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    if not manifest:
+        return "\n".join(md + ["No documents have been generated yet.", ""])
+    md += ["The research behind each template recorded points a lawyer must check before the document is used "
+           "(uncertain interpretations, unverified sources, pending legislation, choices made for the client). "
+           "They apply to every document generated from the template, whatever the answers.", ""]
+    for slug, d in render.bundle_order(manifest):
+        path, points = src.review_points_for(slug, d.get("template"))
+        md += [f"### {_e(d['title'])}", ""]
+        if d.get("needs_legal_review"):
+            md += [f"Flagged NEEDS_LEGAL_REVIEW in the assessment: {', '.join(d['needs_legal_review'])}.", ""]
+        if not points:
+            md += ["No open points are recorded for this template." if path else
+                   "No sources file was found for this template: have its legal basis checked.", ""]
+            continue
+        md += [f"{len(points)} points, from `{path.parent.name}/{path.name}`:", ""]
+        md += [f"- {p}" for p in points] + [""]
+    return "\n".join(md)
 
 
 def build_markdown(assessment: dict[str, Any], profile: dict[str, Any], out: OutputDir) -> str:
@@ -234,7 +272,7 @@ def build_markdown(assessment: dict[str, Any], profile: dict[str, Any], out: Out
             continue
         md += [f'<h3 class="status {status}">{status} — {len(group)}</h3>', "",
                STATUS_MEANING[status], "", entries_table(group), ""]
-    md += ["", website_checks_section(out), "", gaps_section(out)]
+    md += ["", website_checks_section(out), "", gaps_section(out), "", legal_review_section(out)]
     return "\n".join(md) + "\n"
 
 

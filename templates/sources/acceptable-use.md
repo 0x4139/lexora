@@ -37,7 +37,7 @@ Inventory: 009 Acceptable Use Policy, 095 Content Moderation Policy, 096 Notice 
 - **Reg. (EU) 2026/1744** (OJ L 24.7.2026, in force 27.7.2026) adds AI Act art. 5(1)(ba)–(bb), applicable **2.12.2026**.
 - **Legea 219/2026** amended Legea 506/2004 (cookies, art. 4). It does not affect the spam rule used here (seen in another agent's research; I did not read the full text myself).
 
-## Uncertain points / needs legal review
+## Open points for legal review
 
 1. **DSA micro and small enterprise exemption.** Under DSA art. 19, online platforms that are micro or small enterprises are exempt from Section 3 (incl. art. 20, 21, 23). The template still offers internal complaints and mentions out-of-court bodies, as good practice. This is harmless, but a reviewer may want to drop it for tiny B2B SaaS that are mere hosting services, not platforms. Art. 14, 16, 17 and 18 apply to all hosting providers.
 2. **Romanian Digital Services Coordinator.** The template names **ANCOM** as DSC under Legea 50/2024. I did not re-verify this for the task, nor whether any amendment changed it.

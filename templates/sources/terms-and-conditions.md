@@ -81,7 +81,7 @@ Two private lawyer-drafted general terms (October–November 2026) were compared
 
 Kept from our template because the drafts were weaker or silent: consumer forum (CPC art. 113), the B2B forum clause with art. 1203 acceptance, governing-law protection for consumers resident in other member states, the copyright notice, and the ODR removal (no SOL link).
 
-## Further open points (from the comparison)
+## Further open points for legal review (from the comparison)
 
 6. **Withdrawal from a free account.** OUG 34/2014 art. 3 alin. (1^1) extends the ordinance to digital services supplied against personal data, **except** where the data are processed only to supply the service or to meet legal obligations. A free account whose data are used only to run the account may therefore be outside the withdrawal regime; an account whose data also feed marketing or analytics is inside it. The section renders only when `accounts.consumer_withdrawal` is true; decide per client. Whether art. 11^1 (withdrawal button) applies to such free contracts is not settled.
 7. **Marketplace vs directory.** `marketplace.transactions` selects the art. 6^1 marketplace wording. A directory that only forwards quote requests is arguably not an "online marketplace" (no distance contract concluded through it) but still must disclose ranking parameters under Legea 363/2007 art. 7 alin. (4^1) if users search offers from several businesses.

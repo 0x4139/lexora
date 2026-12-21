@@ -36,7 +36,7 @@ Inventory: 065 Shipping and Delivery Policy, 077 Backorder Policy, 078 Product A
 - OUG 18/2026: eco-friendly delivery options must be disclosed where available (27.09.2026), and payment-method fees are now explicitly sanctioned (19.06.2026).
 - No change to art. 18 or art. 20 since OUG 34/2014 was adopted (art. 19 was repealed earlier).
 
-## Uncertain points / needs legal review
+## Open points for legal review
 
 1. **B2B risk clause.** It puts risk on the professional buyer from handover to the first carrier when we organise transport at the buyer's request. This relies on the suppletive nature of Civil Code art. 1274. Check it against the business's actual Incoterms or commercial practice.
 2. **Ownership clause** ("se transferă la momentul livrării, cu condiția achitării integrale a prețului"). This is contractual, a retention-of-title style clause. Under the Civil Code (art. 1674), ownership passes at contract conclusion unless agreed otherwise. The clause is common market practice (eMAG §14.1). For B2B, enforceability against third parties may need registration in the AEGRM (Arhiva Electronică de Garanții Reale Mobiliare). Not verified.

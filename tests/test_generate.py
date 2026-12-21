@@ -260,7 +260,7 @@ def test_compliance_report_lists_every_unresolved_placeholder_by_document(full):
     for slug, d in docs.items():
         gaps = find_gaps((out.root / d["file"]).read_text())
         assert gaps == d["gaps"], slug
-        total += len(gaps)
+        total += len(gaps) + sum(len(c["gaps"]) for c in d.get("companions", []))  # e.g. security.txt
         if not gaps:
             continue
         block = section.split(f"### {d['title']}\n", 1)[1].split("\n### ", 1)[0]

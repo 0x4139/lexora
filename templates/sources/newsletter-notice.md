@@ -39,7 +39,7 @@ Template: `templates/ro/newsletter-notice.md`. Inventory entries covered: 017 Pr
 - **CJEU C-654/23 Inteligo Media (13.11.2025).** A Romanian preliminary reference on avocatnet.ro's freemium newsletter, which ANSPDCP had fined. It widens the soft opt-in, since a free account linked to a paid offer can count as a "sale", and makes art. 12(2) a stand-alone basis. The template stays conservative: the soft opt-in is used only for customers who bought something, and consent remains the main basis. Widen it only after legal review.
 - **Legea 219/2026** amended Legea 506/2004 art. 4 and 13(1)(i) on cookies. It did **not** amend art. 12. Its rules on withdrawal "cel puțin la fel de simplă" and on proof of consent apply to terminal-access operations, which include e-mail tracking pixels (see §5).
 
-## Uncertain points for legal review
+## Open points for legal review
 
 1. **Legea 365/2002 art. 6(1) vs Legea 506/2004 art. 12(2).** Art. 6(1) of L. 365/2002 bans commercial e-mail without prior express consent and has **no** soft-opt-in exception. The exception exists only in L. 506/2004 art. 12(2), which opens with "Fără a aduce atingere prevederilor alin. (1)" and transposes Directive 2002/58 art. 13(2). The usual reading is that 506/2004 is the later, special law, consistent with C-654/23, but confirm before enabling `newsletter.soft_opt_in`.
 2. **C-654/23 reasoning** comes from secondary sources. Confirm the operative part on curia.europa.eu (the site blocked automated fetch).
