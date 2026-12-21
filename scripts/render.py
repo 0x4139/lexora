@@ -40,7 +40,7 @@ from lexlib import i18n
 from lexlib import profile as prof
 from lexlib.paths import OutputDir
 
-GAP_RE = re.compile(r"\[DE COMPLETAT: ([^\]]+)\]")
+GAP_RE = re.compile(r"\[DE COMPLETAT: ((?:[^\[\]]|\[\])+)\]")
 BUNDLE = "all-documents.pdf"
 INTERNAL_LABEL = "Document intern"
 # Cover page / table of contents wording per language (the documents themselves are already translated).

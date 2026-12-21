@@ -33,7 +33,7 @@ Inventory: 153 AI Transparency Notice, 155 Chatbot Disclosure, 156 AI-Generated 
 - **Reg. (EU) 2026/1744** (in force 27.7.2026): art. 50 kept at **2.8.2026**. Generative systems already on the market got a grace period until **2.12.2026** for art. 50(2). High-risk deadlines moved. New prohibitions (ba)–(bb) from 2.12.2026.
 - **Commission guidelines on art. 50** (20.7.2026, C/2026/6005) and the **Code of Practice** (10.6.2026) are soft law. The template follows them: C2PA-style metadata plus watermarks, visible "Generat cu IA" label, EU icon.
 
-## Uncertain points / needs legal review
+## Open points for legal review
 
 1. **Romanian market surveillance authority for the AI Act is not designated by law.** A Government memorandum of 12.03.2026 proposed ANCOM, as reported. I found no adopted act. The template therefore says "autoritatea de supraveghere a pieței competentă în România" without a name. Update it once the designation is published.
 2. **Provider vs deployer.** Most Lexora clients integrate third-party models (e.g. via API) under their own brand. If they place a system on the market under their own name, they may be a *provider* for art. 50(1)–(2), not only a deployer. The `ai_systems[].role` field must be set per system after review.

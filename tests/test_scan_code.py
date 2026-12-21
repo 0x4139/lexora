@@ -37,6 +37,10 @@ EXPECTED = {
         "embeds.mapbox", "embeds.youtube", "error_tracking.sentry", "hosting.aws", "payments.payu", "payments.stripe",
         "shipping.cargus", "uploads.go",
     },
+    "saas": {
+        "accounts.next_auth", "ai.openai", "ai.vercel_ai_sdk", "api.openapi", "email.postmark",
+        "error_tracking.sentry", "forms.login", "hosting.vercel", "payments.stripe", "subscriptions.stripe_billing",
+    },
 }
 
 # Every category the issue / spec asks the scanner to cover.
@@ -57,7 +61,7 @@ def test_fixture_shop_signals_exact():
     assert keys(FIXTURE) == EXPECTED["shop"]
 
 
-@pytest.mark.parametrize("name", ["wordpress", "django", "rails", "go"])
+@pytest.mark.parametrize("name", ["wordpress", "django", "rails", "go", "saas"])
 def test_multi_language_fixture_signals_exact(name):
     assert keys(FIXTURES / name) == EXPECTED[name]
 
@@ -265,15 +269,37 @@ def test_processors_from_shop_signals():
     entries = processors.from_signals(scan_code.scan(FIXTURE))
     assert [e["name"] for e in entries] == ["Google Analytics", "Mailchimp (Intuit)", "OpenAI", "Stripe"]
     stripe = entries[-1]
-    assert stripe == {"name": "Stripe", "purpose": "online card payments", "country": "IE/US",
+    assert stripe == {"name": "Stripe", "purpose": "procesarea plăților online cu cardul",
+                      "purpose_en": "online card payments", "country": "IE/US",
                       "provenance": "observed:code", "signals": ["payments.stripe"]}
     assert all(e["purpose"] and e["country"] for e in entries)
+
+
+def test_processor_purposes_and_countries_are_romanian():
+    """Pre-filled processors are printed in Romanian documents (privacy policy, ROPA, DPA)."""
+    english = re.compile(r"\b(and|or|the|of|for|via|with|loaded|from|optional|dependent|tracking|payments|hosting|"
+                         r"self-hosted|global edge|region)\b", re.I)
+    for key, rule in code_rules.RULES_BY_KEY.items():
+        if not rule.vendor:
+            continue
+        ro = code_rules.purpose_ro(rule)
+        assert ro, f"{key}: add a Romanian purpose for {rule.purpose!r} to code_rules.PURPOSES_RO"
+        assert not english.search(ro), (key, ro)
+        country = code_rules.country_ro(rule.country)
+        assert not english.search(re.sub(r"\([^)]*Cloud\)", "", country)), (key, country)
+        codes = lambda c: re.findall(r"\b[A-Z]{2}\b", re.sub(r"\([^)]*\)", "", c))  # noqa: E731
+        assert codes(rule.country) == codes(country), key  # ISO codes are kept
+    assert code_rules.country_ro("US (global edge)") == "US (rețea globală de servere)"
+    (entry,) = processors.from_signals([{"key": "error_tracking.sentry"}])
+    assert entry["purpose"] == "monitorizarea erorilor tehnice" and entry["purpose_en"] == "error tracking"
+    assert entry["country"] == "US (regiune UE disponibilă opțional)"
 
 
 def test_processors_merge_signals_of_one_vendor():
     (entry,) = processors.from_signals([{"key": "payments.stripe"}, {"key": "subscriptions.stripe_billing"},
                                         {"key": "accounts.next_auth"}, {"key": "forms.contact"}])
-    assert entry["purpose"] == "online card payments; subscription billing"
+    assert entry["purpose"] == "procesarea plăților online cu cardul; facturarea abonamentelor"
+    assert entry["purpose_en"] == "online card payments; subscription billing"
     assert entry["signals"] == ["payments.stripe", "subscriptions.stripe_billing"]
 
 

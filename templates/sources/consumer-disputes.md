@@ -45,7 +45,7 @@ Inventory: 012 Complaints and Feedback Policy, 083 Complaint Handling Policy, 08
 - **Directive (EU) 2025/2647** amends the ADR Directive after the ODR closure. Transposition deadline **20.03.2028**, application from **20.09.2028**. It requires SAL information "clear, prominent" on the website **and** in general T&Cs (new art. 13(2)), and traders must answer an ADR body's invitation within **20 working days** (extendable to 30) (new art. 5(9)). It is **not yet applicable in Romania**. The template's statement "Vom analiza cu bună-credință orice invitație…" anticipates it without committing to participate.
 - **OUG 18/2026 art. I** amends Legea 363/2007 (from 27.09.2026), giving consumers individual remedies for unfair commercial practices. It is not reflected in this document; consider mentioning it in the T&C.
 
-## Uncertain points / needs legal review
+## Open points for legal review
 
 1. **SAL contact details.** The e-mail dsal@anpc.ro and the Bd. Aviatorilor 72 address come from the EU ADR-body list and the ANPC website. eMAG's T&C gives a different DSAL address (Str. Călușei nr. 7, et. 3, sector 2). I could not resolve the conflict: reclamatiisal.anpc.ro failed the TLS check when fetched. The template uses the platform URL as the primary channel. Confirm the postal address before publishing.
 2. **Courts.** Civil Procedure Code art. 113(1) pct. 8 (consumer may sue at their domicile) and art. 121 (claims against a consumer only at the consumer's domicile) were confirmed via case-law summaries, not the official consolidated CPC text. The small-claims threshold of €5,000 (Reg. 861/2007 as amended by Reg. 2015/2421) is from memory and was not re-verified.

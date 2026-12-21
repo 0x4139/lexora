@@ -40,7 +40,7 @@ Inventory: 075 Subscription Cancellation Policy, 101 Subscription and Billing Te
 - **Digital Fairness Act**: Commission proposal of 11.11.2026, not adopted. Nothing in the template depends on it.
 - **EU ODR platform closed** on 20.07.2025.
 
-## Uncertain points / needs legal review
+## Open points for legal review
 
 1. **SaaS is a digital service, not digital content.** The template applies art. 8(8) + 16 lit. a) + 14(5) to the subscription. It uses art. 16 lit. m) only for separately sold digital content. A reviewer should confirm this classification for products that bundle downloads (templates, e-books).
 2. **Free trial converting to paid.** The template says one withdrawal right runs from the start of the trial, provided the consumer was clearly told at the start that the trial converts to paid. This follows **CJEU C-565/22 (Sofatutor, 2024)**, quoted from memory and not re-read. Verify it.

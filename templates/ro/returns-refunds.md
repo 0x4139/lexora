@@ -159,7 +159,7 @@ Dacă un produs face obiectul unei astfel de excepții, acest lucru este mențio
 
 ## Anularea comenzii înainte de livrare
 
-Puteți solicita anularea unei comenzi care nu a fost încă expediată, la {{ contact.complaints_email }}{% if contact.phone %} sau la {{ contact.phone }}{% endif %}. Dacă anularea este confirmată, rambursăm integral sumele plătite, în aceeași modalitate de plată, în cel mult 14 zile de la confirmare. Dacă produsul a fost deja expediat, solicitarea de anulare transmisă de un Consumator este tratată ca exercitare a dreptului de retragere, potrivit secțiunii „Dreptul de retragere pentru consumatori”.
+Puteți solicita anularea unei comenzi care nu a fost încă expediată, la {{ contact.complaints_email }}{% if contact.phone %} sau la {{ contact.phone }}{% endif %}. Dacă anularea este confirmată, rambursăm integral sumele plătite, în aceeași modalitate de plată, în cel mult 14 zile de la confirmare.{% if business.b2c %} Dacă produsul a fost deja expediat, solicitarea de anulare transmisă de un Consumator este tratată ca exercitare a dreptului de retragere, potrivit secțiunii „Dreptul de retragere pentru consumatori”.{% endif %}
 
 Dacă nu putem livra un produs (de exemplu, din cauza indisponibilității în stoc), vă informăm de îndată și vă rambursăm sumele plătite pentru produsul respectiv fără întârzieri nejustificate și în cel mult 7 zile, termen aplicabil potrivit art. 18 alin. (4) din OUG nr. 34/2014 în cazul rezoluțiunii contractului pentru nelivrare.
 

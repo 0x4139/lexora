@@ -85,13 +85,13 @@ Când folosiți funcționalitățile bazate pe inteligență artificială ale Se
 
 ## {% if business.ai_features %}6{% else %}5{% endif %}. Utilizare echitabilă și limite de utilizare
 
-Planurile Serviciului includ limitele de utilizare de mai jos, stabilite pentru a asigura o experiență bună tuturor utilizatorilor:
+{% if service.usage_limits %}Planurile Serviciului includ limitele de utilizare de mai jos, stabilite pentru a asigura o experiență bună tuturor utilizatorilor:
 
 | Resursă | Limită |
 |---|---|
 {% for l in service.usage_limits %}| {{ l.resource }} | {{ l.limit }} |
 {% endfor %}
-
+{% endif %}
 Dacă utilizarea dumneavoastră depășește în mod repetat limitele planului sau afectează în mod semnificativ performanța Serviciului pentru ceilalți utilizatori, vă contactăm mai întâi pentru a găsi o soluție, de exemplu trecerea la un plan potrivit. Putem limita temporar viteza sau volumul operațiunilor în exces numai în măsura necesară protejării Serviciului și vă informăm despre aceasta. Limitele nu se reduc pe durata perioadei de facturare plătite.
 
 ## {% if business.ai_features %}7{% else %}6{% endif %}. Raportarea conținutului ilegal și a abuzurilor

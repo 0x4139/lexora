@@ -19,6 +19,10 @@ Derived profile values (``signals.*``, ``consent.has_*``, ``transfers.outside_ee
 first, as intake.py does, so a re-scan without a new intake can't leave stale values; values from
 the user or ANAF are never overwritten.
 
+Companion files are generated with their document: a plain-text template whose header comment
+declares ``companion_of: <slug>`` (``security.txt.j2`` for vulnerability-disclosure) is rendered to
+legal/<file name without .j2> (``legal/security.txt``), listed under the document's ``companions``.
+
 Unknown values are never invented: they render as ``[DE COMPLETAT: <field>]`` and are listed per
 document in legal/.lexora/generated.json for the compliance report.
 
@@ -101,6 +105,21 @@ def file_stem(meta: dict[str, Any], title: str) -> str:
     return slugify(re.sub(r"\s*\([^)]*\)", "", title)) or slugify(title)
 
 
+_COMPANION_RE = re.compile(r"^\s*companion_of:\s*([\w.-]+)\s*$", re.M)
+
+
+def companions(index: dict[str, Path]) -> dict[str, list[Path]]:
+    """document slug -> plain-text templates generated with it (header ``companion_of: <slug>``)."""
+    out: dict[str, list[Path]] = {}
+    for p in sorted(set(index.values())):
+        if p.suffix != ".j2":
+            continue
+        m = _COMPANION_RE.search(p.read_text(encoding="utf-8").split("#}", 1)[0])
+        if m:
+            out.setdefault(m.group(1), []).append(p)
+    return out
+
+
 def refresh_derived(out: OutputDir) -> dict[str, Any]:
     """Recompute intake's derived values into the profile; returns the ones that changed."""
     import intake  # the derivation logic lives with the interview
@@ -164,8 +183,10 @@ def load_manifest(out: OutputDir) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = False) -> dict[str, Any]:
-    """Render ``docs`` to legal/md/ and record them in legal/.lexora/generated.json.
+def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = False,
+             index: dict[str, Path] | None = None) -> dict[str, Any]:
+    """Render ``docs`` to legal/md/ (and their companion files to legal/) and record them in
+    legal/.lexora/generated.json.
 
     ``replace_all``: the manifest becomes exactly ``docs``; documents no longer listed are removed
     (their Markdown and PDF too). Otherwise other documents are kept as they are.
@@ -173,6 +194,7 @@ def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = Fal
     profile = prof.load(out.profile)
     ctx = build_context(profile, sig.load_all(out.work))
     renderer = Renderer()
+    extra = companions(index if index is not None else scope.template_index(out.work))
     old = load_manifest(out)
     manifest = {} if replace_all else dict(old)
     used = {d["file"] for s, d in manifest.items() if s not in {x.slug for x in docs}}
@@ -206,13 +228,17 @@ def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = Fal
             "generated_on": today,
             "gaps": find_gaps(body),
         }
+        for path in extra.get(d.slug, []):
+            text = renderer.render(read_template(path), ctx)
+            name = path.name.removesuffix(".j2")
+            (out.root / name).write_text(text, encoding="utf-8")
+            manifest[d.slug].setdefault("companions", []).append({"file": name, "gaps": find_gaps(text)})
         if old.get(d.slug, {}).get("en"):  # the English version (translate.py); stale once the text changes
             manifest[d.slug]["en"] = old[d.slug]["en"]
     removed = []
     for slug, d in old.items():
         if slug in manifest:
-            if manifest[slug]["file"] != d["file"]:
-                _remove(out, d, keep=manifest[slug])
+            _remove(out, d, keep=manifest[slug])
             continue
         removed.append(slug)
         _remove(out, d, keep=None)
@@ -221,11 +247,12 @@ def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = Fal
 
 
 def _remove(out: OutputDir, entry: dict[str, Any], keep: dict[str, Any] | None) -> None:
-    rels = [entry.get("file"), entry.get("pdf")]
+    rels = [entry.get("file"), entry.get("pdf"), *(c["file"] for c in entry.get("companions", []))]
     if keep is None and entry.get("en"):  # the document is gone: so is its English version
         rels += [entry["en"].get("file"), entry["en"].get("pdf")]
+    kept = set() if keep is None else {keep.get("file"), keep.get("pdf"), *(c["file"] for c in keep.get("companions", []))}
     for rel in rels:
-        if rel and (keep is None or rel not in (keep.get("file"), keep.get("pdf"))):
+        if rel and rel not in kept:
             (out.root / rel).unlink(missing_ok=True)
 
 
@@ -235,6 +262,7 @@ def summary(result: dict[str, Any], info: dict[str, Any], derived: dict[str, Any
         "generated": {
             slug: {"title": d["title"], "file": d["file"], "pdf": d["pdf"], "document_type": d["document_type"],
                    "inventory_ids": d["inventory_ids"], "gaps": len(d["gaps"]),
+                   **({"companions": [c["file"] for c in d["companions"]]} if d.get("companions") else {}),
                    **({"needs_legal_review": d["needs_legal_review"]} if d["needs_legal_review"] else {}),
                    **({"runtime_template": d["template"]} if d.get("runtime_template") else {}),
                    **({"waiting": d["waiting"]} if d["waiting"] else {})}
@@ -299,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         docs, info = plan(out, only, index)
         derived = refresh_derived(out)
-        result = generate(out, docs, replace_all=only is None)
+        result = generate(out, docs, replace_all=only is None, index=index)
     except (NothingToGenerate, TemplateError) as e:
         print(str(e), file=sys.stderr)
         return 1

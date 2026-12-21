@@ -1,0 +1,238 @@
+# Fixture profile: B2C online shop (fictional company MAGAZIN EXEMPLU SRL).
+#
+# A complete answer set, as the agent collects it: the codebase is scanned (fixtures/shop),
+# the company is looked up at ANAF (anaf.json, a recorded response), then every answer below is
+# stored with profile_set.py (provenance user-provided). After that the assessment has no open
+# questions and intake.py asks nothing (tests/test_templates.py checks both).
+#
+# Physical goods to consumers only, card and cash-on-delivery payments, a newsletter (Mailchimp),
+# Google Analytics, a customer account, an AI product assistant (OpenAI); no advertising pixels,
+# no subscriptions, not a processor for anyone.
+
+codebase: fixtures/shop
+cui: 41234564
+
+# Fields the owner does not know or that do not apply (intake.py --skip): they stay unset.
+skip: [company.supervisory_authority, company.regulated_profession, adr.sector_entity_name,
+       adr.sector_entity_url, security.encryption_url, security.contact_url, security.acknowledgments_url,
+       security.bug_bounty_url, security.hiring_url, security.csaf_url, accessibility.help_url,
+       accessibility.burden_exceptions, returns.bulky_cost_estimate, service.report_url,
+       ai.human_response_time, "purposes[].legitimate_interest"]
+
+answers:
+  # --- identity, website, contact
+  company.share_capital: "200 lei"
+  company.representative: "Ana Popescu, administrator"
+  company.euid: "ROONRC.J2020001234408"
+  company.small_enterprise: true
+  site.url: "https://magazin-exemplu.ro"
+  site.name: "Magazin Exemplu"
+  contact.email: "contact@magazin-exemplu.ro"
+  contact.phone: "+40 21 000 0000"
+  contact.address: "Str. Ștefan cel Mare, nr. 10, bl. A, ap. 4, Sector 3, București, cod poștal 030001"
+  contact.privacy_email: "date@magazin-exemplu.ro"
+  contact.complaints_email: "retururi@magazin-exemplu.ro"
+  contact.abuse_email: "contact@magazin-exemplu.ro"
+
+  # --- business model
+  business.b2c: true
+  business.b2b: false
+  business.sells_goods: true
+  business.sells_used_goods: false
+  business.sells_digital: false
+  business.saas: false
+  business.subscriptions: false
+  business.marketplace: false
+  business.ai_features: true
+  business.children_users: false
+  business.processes_cnp: false
+  business.processor: false
+  business.processes_personal_data: true
+  business.personalised_ads: false
+  business.public_api: false
+  business.distributes_software: false
+  business.preorders: false
+  business.backorders: false
+  business.price_reductions: true
+  business.gift_cards: false
+  business.loyalty_programme: false
+  business.promotions: false
+  business.contests: false
+  business.referral_programme: false
+  business.affiliate_links: false
+  business.sponsored_content: false
+  business.influencer_campaigns: false
+  business.marketing_data_sharing: false
+  business.has_employees: true
+  business.recruitment: false
+  business.cctv: false
+  business.biometric: false
+  business.joint_controllers: false
+  business.legitimate_interest: true
+  business.high_risk_processing: false
+  business.age_restricted: false
+  business.dora_entity: false
+  business.telemedicine: false
+  business.investment_services: false
+  business.crypto: false
+  business.codes_of_conduct: []
+  accounts.social_login: ""
+  accounts.consumer_withdrawal: false
+  service.name: "Magazin Exemplu"
+  service.description: "magazin online de articole pentru casă și grădină, cu livrare în toată România"
+  service.min_age: 18
+  service.usage_limits: []
+  service.beta_features: false
+  service.automated_moderation: false
+
+  # --- orders, delivery, payment
+  payments.methods: ["card bancar online", "ramburs la livrare"]
+  delivery.zones: "în toată România"
+  delivery.carriers: "FAN Courier și Sameday (livrare la adresă sau la easybox)"
+  delivery.times: "1-3 zile lucrătoare de la confirmarea comenzii"
+  delivery.costs: "19,99 lei; gratuit pentru comenzile de peste 250 lei"
+  delivery.eco_options: ""
+
+  # --- withdrawal and returns
+  returns.period_days: 14
+  returns.cost_borne_by: "consumer"
+  returns.refund_method: "prin același mijloc de plată folosit pentru tranzacția inițială"
+  returns.seller_collects: false
+  returns.withdrawal_url: "https://magazin-exemplu.ro/cont/retragere"
+  returns.address: "Depozit Magazin Exemplu, Str. Industriilor nr. 5, Chiajna, jud. Ilfov, cod poștal 077040"
+
+  # --- guarantees, complaints
+  warranty.commercial: false
+  complaints.response_days: 30
+
+  # --- personal data
+  purposes:
+    - purpose: "preluarea, executarea și livrarea comenzilor"
+      legal_basis: "art. 6 alin. (1) lit. b) RGPD (executarea contractului)"
+      data_categories: "nume, adresă de livrare, telefon, e-mail, produse comandate"
+      data_subjects: "clienți"
+    - purpose: "emiterea facturilor și ținerea evidenței contabile"
+      legal_basis: "art. 6 alin. (1) lit. c) RGPD (obligație legală)"
+      data_categories: "nume, adresă de facturare, produse și sume facturate"
+      data_subjects: "clienți"
+    - purpose: "transmiterea newsletterului"
+      legal_basis: "art. 6 alin. (1) lit. a) RGPD (consimțământ)"
+      data_categories: "adresă de e-mail, preferințe de abonare"
+      data_subjects: "abonați la newsletter"
+    - purpose: "prevenirea fraudelor la plată și securitatea site-ului"
+      legal_basis: "art. 6 alin. (1) lit. f) RGPD (interes legitim)"
+      data_categories: "adresă IP, jurnale de acces, date despre tranzacție"
+      data_subjects: "vizitatori și clienți"
+      legitimate_interest: "protejarea clienților și a Societății împotriva plăților frauduloase și a atacurilor informatice"
+  retention:
+    - data_category: "date privind comenzile și facturile"
+      period: "5 ani de la 1 iulie a anului următor încheierii exercițiului financiar"
+      basis: "Legea contabilității nr. 82/1991, art. 25"
+    - data_category: "date din contul de client"
+      period: "până la închiderea contului"
+      basis: "executarea contractului"
+    - data_category: "date ale abonaților la newsletter"
+      period: "până la dezabonare"
+      basis: "consimțământul persoanei vizate"
+  indirect_sources: []
+  automated_decisions.exists: false
+  security.measures: ["criptarea conexiunilor (HTTPS/TLS)", "acces la date pe bază de roluri și autentificare cu doi factori",
+                      "copii de siguranță zilnice criptate", "instruirea anuală a personalului"]
+  security.backup_retention: "30 de zile"
+  processors[].transfer_mechanism: "clauze contractuale standard (Decizia (UE) 2021/914)"
+  processors[].address: "conform contractului încheiat cu furnizorul"
+  processors[].contact: "echipa de protecție a datelor a furnizorului"
+  dpo.appointed: false
+
+  # --- cookies and consent
+  cookies:
+    - name: "sesiune"
+      provider: "Magazin Exemplu"
+      purpose: "menținerea coșului de cumpărături și a autentificării"
+      category: "necesare"
+      duration: "sesiune"
+    - name: "_ga"
+      provider: "Google"
+      purpose: "distingerea vizitatorilor pentru statistici de trafic"
+      category: "statistici"
+      duration: "2 ani"
+  consent.manager: "CookieYes"
+  consent.withdraw_method: "linkul „Setări cookie-uri” din subsolul paginii"
+  consent.validity: "6 luni"
+  consent.proof_retention: "36 de luni"
+  cookieless_tools: []
+
+  # --- newsletter
+  newsletter.provider: "Mailchimp"
+  newsletter.content: "noutăți, oferte și promoții privind produsele noastre"
+  newsletter.frequency: "cel mult un mesaj pe săptămână"
+  newsletter.proof_retention: "3 ani"
+  newsletter.double_opt_in: true
+  newsletter.tracking: true
+  newsletter.soft_opt_in: false
+  newsletter.sms: false
+
+  # --- AI
+  ai_systems:
+    - name: "Asistentul de produse"
+      purpose: "răspunde la întrebările clienților despre produsele din catalog"
+      model_provider: "OpenAI (GPT-4.1 mini)"
+      role: "implementator"
+  ai.chatbot: true
+  ai.chatbot_topics: "produsele din catalog, comenzi și livrare"
+  ai.generative: false
+  ai.deepfakes: false
+  ai.public_interest_text: false
+  ai.emotion_or_biometric: false
+  ai.personal_data: true
+  ai.transfers_outside_eea: true
+  ai.trains_on_user_data: false
+  ai.high_risk: false
+  ai.retention: "30 de zile"
+  ai.human_oversight: "Echipa noastră verifică periodic răspunsurile asistentului și corectează informațiile greșite semnalate de clienți."
+
+  # --- security
+  security.incident_contact: "Mihai Ionescu, responsabil IT, securitate@magazin-exemplu.ro"
+  security.scope: ["magazin-exemplu.ro și subdomeniile sale"]
+  security.out_of_scope: ["serviciile furnizorilor terți (plăți, curierat)", "atacurile de tip refuz al serviciului (DoS)"]
+  security.contact_email: "securitate@magazin-exemplu.ro"
+  security.nis2_entity: false
+  security.ack_days: 3
+  security.triage_days: 10
+  security.disclosure_days: 90
+  security.report_retention: "3 ani de la închiderea cazului"
+  security.expires: "2027-12-01T00:00:00Z"
+  security.preferred_languages: "ro, en"
+  security.canonical_url: "https://magazin-exemplu.ro/.well-known/security.txt"
+
+  # --- accessibility
+  accessibility.in_scope: true
+  accessibility.microenterprise: false
+  accessibility.service_type: "comert_electronic"
+  accessibility.status: "parțial conform"
+  accessibility.standard: "EN 301 549 v3.2.1 / WCAG 2.1 nivelul AA"
+  accessibility.review_date: "01.12.2026"
+  accessibility.assessment_date: "15.11.2026"
+  accessibility.assessment_method: "autoevaluare"
+  accessibility.has_mobile_app: false
+  accessibility.main_functions: "căutarea și compararea produselor, plasarea comenzilor și urmărirea livrărilor"
+  accessibility.features: ["navigare completă cu tastatura", "texte alternative pentru imagini", "contrast suficient între text și fundal"]
+  accessibility.technologies: "HTML, WAI-ARIA, CSS și JavaScript"
+  accessibility.known_issues:
+    - issue: "galeria de imagini a produselor nu poate fi parcursă cu cititorul de ecran"
+      workaround: "descrierea textuală a produsului conține toate informațiile din imagini"
+      fix_date: "31.03.2027"
+  accessibility.contact_email: "contact@magazin-exemplu.ro"
+  accessibility.response_days: 15
+
+  # --- published URLs
+  links.privacy_policy: "https://magazin-exemplu.ro/politica-de-confidentialitate"
+  links.cookie_policy: "https://magazin-exemplu.ro/politica-de-cookie-uri"
+  links.newsletter_notice: "https://magazin-exemplu.ro/nota-de-informare-newsletter"
+  links.terms: "https://magazin-exemplu.ro/termeni-si-conditii"
+  links.acceptable_use: "https://magazin-exemplu.ro/politica-de-utilizare-acceptabila"
+  links.ai_transparency: "https://magazin-exemplu.ro/transparenta-ia"
+  links.vulnerability_disclosure: "https://magazin-exemplu.ro/politica-de-divulgare-a-vulnerabilitatilor"
+
+  doc.effective_date: "01.01.2027"
+  doc.version: "1.0"

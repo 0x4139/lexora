@@ -662,3 +662,106 @@ WP_PLUGINS.extend((rx, FORMS_CONTACT) for rx in [
     r"^contact-form-7$", r"^wpforms(-lite)?$", r"^ninja-forms$", r"^gravityforms$", r"^fluentform$", r"^formidable$",
     r"^forminator$", r"^everest-forms$",
 ])
+
+
+# ------------------------------------------------------------------- Romanian wording
+# ``purpose`` and ``country`` above are English (scan output, the agent's summary). Pre-filled
+# ``processors[]`` entries are printed in Romanian documents (privacy policy, ROPA, DPA), so they
+# use these translations instead (``purpose_ro`` / ``country_ro``). tests/test_scan_code.py fails
+# if a vendor's purpose has no translation.
+PURPOSES_RO: dict[str, str] = {
+    "AI model API (text / chat generation)": "funcționalități de inteligență artificială (generare de text și conversație)",
+    "AI model API (text generation / embeddings)": "funcționalități de inteligență artificială (generare și analiză de text)",
+    "CRM and marketing automation": "gestionarea relației cu clienții și automatizarea marketingului",
+    "advertising conversion tracking": "măsurarea conversiilor din campaniile publicitare",
+    "advertising conversion tracking and remarketing": "măsurarea conversiilor din campaniile publicitare și remarketing",
+    "affiliate marketing tracking": "urmărirea vânzărilor prin programe de afiliere",
+    "application hosting": "găzduirea aplicației",
+    "application performance monitoring": "monitorizarea performanței aplicației",
+    "backend platform and hosting": "platformă de servicii backend și găzduire",
+    "buy-now-pay-later payments": "plata în rate (cumpără acum, plătește mai târziu)",
+    "cloud hosting": "găzduire în cloud",
+    "cloud infrastructure": "infrastructură cloud (servere și stocare)",
+    "comment and form spam filtering": "filtrarea mesajelor nesolicitate (spam) din comentarii și formulare",
+    "cookie consent management": "gestionarea consimțământului pentru cookie-uri",
+    "customer data platform": "centralizarea datelor despre clienți (platformă de date despre clienți)",
+    "customer review collection and widgets": "colectarea și afișarea recenziilor clienților",
+    "customer reviews and trustmark": "colectarea recenziilor clienților și afișarea mărcii de încredere",
+    "customer support chat": "asistență pentru clienți prin chat",
+    "database and backend platform": "bază de date și servicii backend",
+    "display advertising": "afișarea de reclame",
+    "e-mail and SMS marketing": "transmiterea mesajelor de marketing prin e-mail și SMS",
+    "e-mail marketing and sending": "transmiterea mesajelor de marketing și a altor e-mailuri",
+    "e-mail marketing automation": "automatizarea campaniilor de marketing prin e-mail",
+    "embedded map tiles": "afișarea hărților încorporate",
+    "embedded maps": "afișarea hărților încorporate",
+    "embedded social media content": "afișarea conținutului încorporat din rețelele sociale",
+    "embedded videos": "afișarea videoclipurilor încorporate",
+    "error tracking": "monitorizarea erorilor tehnice",
+    "file storage": "stocarea fișierelor",
+    "file uploads and storage": "încărcarea și stocarea fișierelor",
+    "heatmaps and session recordings": "hărți termice și înregistrarea sesiunilor de navigare",
+    "hosted AI model inference": "rularea modelelor de inteligență artificială pe serverele furnizorului",
+    "hosted comments": "găzduirea comentariilor",
+    "hosting, CDN and DDoS protection": "găzduire, rețea de livrare a conținutului (CDN) și protecție împotriva atacurilor DDoS",
+    "image / file storage and delivery": "stocarea și livrarea imaginilor și fișierelor",
+    "invoicing": "emiterea facturilor",
+    "live chat": "asistență pentru clienți prin chat",
+    "live chat and chatbot": "asistență pentru clienți prin chat și asistent virtual",
+    "live chat and customer messaging": "asistență pentru clienți prin chat și mesaje",
+    "monitoring and real-user monitoring (RUM)": "monitorizarea funcționării și a performanței site-ului",
+    "multi-courier shipping platform": "gestionarea expedierilor prin mai multe firme de curierat",
+    "newsletter e-mail marketing": "transmiterea newsletterului",
+    "online card payments": "procesarea plăților online cu cardul",
+    "online payments": "procesarea plăților online",
+    "online shop platform": "platforma magazinului online",
+    "parcel and locker delivery": "livrarea coletelor la adresă și în lockere",
+    "parcel delivery": "livrarea coletelor",
+    "privacy-friendly web analytics": "statistici de trafic fără identificarea vizitatorilor",
+    "product analytics": "analiza utilizării produsului",
+    "retargeting advertising": "publicitate personalizată (retargeting)",
+    "servers / cloud hosting": "servere și găzduire în cloud",
+    "session replay and error tracking": "înregistrarea sesiunilor de navigare și monitorizarea erorilor",
+    "site statistics and WordPress services": "statistici de trafic și servicii pentru WordPress",
+    "spam protection (CAPTCHA)": "protecția împotriva spamului și a roboților (CAPTCHA)",
+    "subscription billing": "facturarea abonamentelor",
+    "subscription billing (merchant of record)": "facturarea și încasarea abonamentelor (comerciant înregistrat)",
+    "tag management": "gestionarea etichetelor (scripturilor) de pe site",
+    "third-party CDN for scripts and styles": "livrarea scripturilor și a stilurilor prin rețeaua de livrare a conținutului (CDN) a unui terț",
+    "transactional e-mail delivery": "transmiterea e-mailurilor tranzacționale (confirmări, notificări)",
+    "user authentication": "autentificarea utilizatorilor",
+    "web analytics": "statistici de trafic pe site",
+    "web analytics (self-hosted or Matomo Cloud)": "statistici de trafic pe site",
+    "web analytics and performance metrics": "statistici de trafic și măsurarea performanței site-ului",
+    "web fonts loaded from Adobe servers": "încărcarea fonturilor de pe serverele Adobe",
+    "web fonts loaded from Google servers": "încărcarea fonturilor de pe serverele Google",
+    "website hosting and CDN": "găzduirea site-ului și rețea de livrare a conținutului (CDN)",
+}
+
+# English qualifiers inside ``country`` values; ISO codes stay as they are (lexlib/fields.py reads
+# them to decide transfers outside the EEA).
+_COUNTRY_RO = [
+    ("self-hosted or DE (Matomo Cloud)", "pe serverele proprii sau DE (Matomo Cloud)"),
+    ("(EU region optional)", "(regiune UE disponibilă opțional)"),
+    ("(EU residency optional)", "(stocare în UE disponibilă opțional)"),
+    ("(EU tenant optional)", "(instanță în UE disponibilă opțional)"),
+    ("(region-dependent)", "(în funcție de regiunea aleasă)"),
+    ("(site-dependent)", "(în funcție de site)"),
+    ("(global edge)", "(rețea globală de servere)"),
+    ("global (multi-CDN)", "global (mai multe rețele CDN)"),
+    ("region-dependent", "în funcție de regiunea aleasă"),
+]
+
+
+def purpose_ro(rule: Rule) -> str | None:
+    """The rule's purpose in Romanian (None if it has none or no translation yet)."""
+    return PURPOSES_RO.get(rule.purpose or "")
+
+
+def country_ro(country: str | None) -> str | None:
+    """``country`` with its English qualifiers in Romanian (``US (global edge)`` -> ``US (rețea globală de servere)``)."""
+    if not country:
+        return country
+    for en, ro in _COUNTRY_RO:
+        country = country.replace(en, ro)
+    return country

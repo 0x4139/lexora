@@ -10,6 +10,14 @@ templates/
   sources/<doc-slug>.md     # research notes: sources, mandatory-element checklist, legal basis
 ```
 
+## Sources file (`sources/<doc-slug>.md`)
+
+Free-form research notes, with one fixed convention: the points a lawyer must check before the document is used go under one or more `##` headings containing **`legal review`** (English, e.g. `## Open points for legal review`, `## Further open points for legal review (from the comparison)`) or **`revizuire juridică`** (Romanian, e.g. `## Modificări recente și aspecte incerte (necesită revizuire juridică)`). Each top-level list item (`1.`, `-`) in those sections, with its continuation lines, is one point; the compliance report prints them under every document generated from the template (`scripts/lexlib/sources.py`). Keep other notes under other headings.
+
+## Companion files
+
+A plain-text file generated together with a document (e.g. `ro/security.txt.j2` with vulnerability-disclosure) keeps its metadata in a leading `{#- … -#}` comment, including `companion_of: <doc-slug>`; the generator writes it to `legal/<file name without .j2>` whenever that document is generated.
+
 ## Front matter (required in every `ro/*.md`)
 
 ```yaml
@@ -191,3 +199,5 @@ A cached template overrides a bundled one with the same slug and is reused on ev
 - Conditional sections: `{% if business.b2c %} … {% endif %}`
 - Lists: `{% for p in processors %}| {{ p.name }} | {{ p.purpose }} | {{ p.country }} |{% endfor %}`
 - Keep logic shallow: conditionals and loops only, no macros or filters beyond `default` (tests: `defined`, `undefined`, `none`). No function or method calls, includes, imports or `_`-prefixed attributes: `template_check.py` rejects them.
+- Unknown values (missing or null in the profile) print as `[DE COMPLETAT: <field>]`; a loop over an unknown list runs once over an unknown item (`[DE COMPLETAT: processors[].name]`), so tables never render silently empty. A list known to be empty (`[]`) renders nothing: guard a table's intro and header with `{% if list %}` when "none" is a valid answer.
+- Rows and sentences that only make sense for one profile (consumers, goods, …) must sit inside the same condition as the section they refer to, and a conditional table row keeps its newline inside the `{% if %}`, so the table is not split by a blank line.

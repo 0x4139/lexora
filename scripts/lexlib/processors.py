@@ -4,7 +4,9 @@ A separate step from the scan itself: ``scan_code.py`` calls :func:`prefill` aft
 the signals (skip it with ``--no-processors``). Any source of signals that uses the keys in
 ``code_rules`` (e.g. the web crawl) can call it too.
 
-Each pre-filled entry is ``{name, purpose, country, provenance: observed:code, signals: [...]}``.
+Each pre-filled entry is ``{name, purpose, purpose_en, country, provenance: observed:code, signals: [...]}``:
+``purpose`` and ``country`` in Romanian, as the documents print them (``code_rules.PURPOSES_RO``),
+``purpose_en`` the rule's English phrase.
 Rules, so a re-scan never destroys the user's work:
 
 - entries whose provenance is not ``observed:code`` (user-provided, assumption, observed:web,
@@ -40,12 +42,14 @@ def from_signals(signals: Iterable[Signal | dict[str, Any]]) -> list[dict[str, A
         rule = code_rules.RULES_BY_KEY.get(key)
         if rule is None or not rule.vendor:
             continue
-        v = by_vendor.setdefault(rule.vendor, {"purpose": [], "country": [], "signals": []})
-        v["purpose"].append(rule.purpose or "")
-        v["country"].append(rule.country or "")
+        v = by_vendor.setdefault(rule.vendor, {"purpose": [], "purpose_en": [], "country": [], "signals": []})
+        v["purpose"].append(code_rules.purpose_ro(rule) or rule.purpose or "")
+        v["purpose_en"].append(rule.purpose or "")
+        v["country"].append(code_rules.country_ro(rule.country) or "")
         v["signals"].append(key)
     return [
-        {"name": name, "purpose": _join(v["purpose"]), "country": _join(v["country"]) or None,
+        {"name": name, "purpose": _join(v["purpose"]), "purpose_en": _join(v["purpose_en"]),
+         "country": _join(v["country"]) or None,
          "provenance": OBSERVED, "signals": v["signals"]}
         for name, v in sorted(by_vendor.items(), key=lambda kv: kv[0].lower())
     ]

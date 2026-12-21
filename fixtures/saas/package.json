@@ -1,0 +1,17 @@
+{
+  "name": "exemplu-docs",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "dev": "next dev", "build": "next build" },
+  "dependencies": {
+    "next": "15.1.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "next-auth": "4.24.11",
+    "stripe": "17.4.0",
+    "ai": "4.1.0",
+    "@ai-sdk/openai": "1.1.0",
+    "@sentry/nextjs": "8.47.0",
+    "postmark": "4.0.5"
+  }
+}

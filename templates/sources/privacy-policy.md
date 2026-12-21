@@ -53,7 +53,7 @@ Template: `templates/ro/privacy-policy.md`. Inventory entries covered: 014 Priva
 - **CJEU C-654/23 Inteligo Media (13.11.2025)** concerns marketing e-mail and the soft opt-in. A Romanian reference: ANSPDCP v avocatnet.ro. See `sources/newsletter-notice.md`.
 - **EU-US DPF** is still valid. The General Court dismissed the Latombe challenge on 3.09.2025, and the appeal C-703/25 P is pending before the Court of Justice. If the Court of Justice annuls the DPF, §9 and every `processors[].transfer_mechanism = DPF` must be revisited.
 
-## Uncertain points for legal review
+## Open points for legal review
 
 1. **"Majoratul digital" bill** (Senate adoption reported October 2025; the CES opinion of 25.02.2026 analyses a proposal). I could not verify whether it passed the Chamber of Deputies or was published in the Monitorul Oficial. The template uses the GDPR art. 8 default of 16 years, and that age is the same in the bill. If the law is in force, §14 may need a verifiable-parental-consent mechanism and a ban on profiling-based ads to minors.
 2. **AI Act art. 50 timing.** Art. 50 obligations apply from 2.08.2026 under Regulation 2024/1689. I did not verify whether the Digital Omnibus on AI deferred or changed any art. 50 obligation. The AI section only discloses that the user is interacting with AI, which the GDPR's fairness principle supports anyway.
@@ -96,7 +96,7 @@ Two private lawyer-drafted privacy policies (October–November 2026) were compa
 
 Not adopted: site-specific vendors, retention figures, AI summarisation of prospects' social-media profiles (too specific; covered generically by `processors[]` and `ai_*` fields), and multi-site annexes.
 
-## Further open points (from the comparison)
+## Further open points for legal review (from the comparison)
 
 9. **Cookieless statistics on legitimate interest.** A first-party counter that hashes IP and user agent into a daily identifier stores nothing on the device, but EDPB Guidelines 2/2023 read art. 5(3) ePrivacy broadly (e.g. information the browser is instructed to send). The template only describes such tools when listed in `cookieless_tools[]` and lets the profile state the legal basis; confirm per tool.
 10. **Public-source profiles and prospecting.** The legitimate-interest assessments in these sections are generic; an actual LIA (inventory 041) should exist for each client using them.
