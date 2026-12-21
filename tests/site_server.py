@@ -3,12 +3,20 @@
 ``serve_fixture_site(name="site")`` starts two threads:
 - the site, ``fixtures/<name>`` on http://127.0.0.1:<port>;
 - a "third party", ``fixtures/thirdparty`` on http://localhost:<port2> (a different host).
+  In HTML, ``__THIRD_PARTY__`` becomes that origin and ``__THIRD_PARTY_PORT__`` its port, so a
+  page can also use another third-party host name: ``http://fonts.localhost:__THIRD_PARTY_PORT__/``
+  (Chromium resolves ``*.localhost`` to the loopback address).
+
+``https=True`` serves the site over TLS with the test-only self-signed certificate in
+``tests/data/fixture-tls.{crt,key}`` (127.0.0.1, localhost, *.localhost) and an HSTS header; the
+browser context must then ignore certificate errors (``lexlib.browser.CONTEXT_DEFAULTS``).
 
 Every request is logged as (method, path) so tests can assert what the crawler fetched.
 """
 
 from __future__ import annotations
 
+import ssl
 import threading
 from contextlib import contextmanager
 from functools import partial
@@ -17,6 +25,7 @@ from pathlib import Path
 from typing import Iterator
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+TLS = Path(__file__).resolve().parent / "data"
 
 
 class _Logged(SimpleHTTPRequestHandler):
@@ -36,6 +45,12 @@ class _Logged(SimpleHTTPRequestHandler):
 
 class _Site(_Logged):
     third_party: str = ""
+    https: bool = False
+
+    def end_headers(self) -> None:
+        if self.https:
+            self.send_header("Strict-Transport-Security", "max-age=31536000")
+        super().end_headers()
 
     def do_GET(self) -> None:
         self.log.append(("GET", self.path))
@@ -44,7 +59,8 @@ class _Site(_Logged):
             path = path / "index.html"
         if path.suffix != ".html" or not path.exists():
             return SimpleHTTPRequestHandler.do_GET(self)
-        body = path.read_text(encoding="utf-8").replace("__THIRD_PARTY__", self.third_party).encode()
+        body = (path.read_text(encoding="utf-8").replace("__THIRD_PARTY__", self.third_party)
+                .replace("__THIRD_PARTY_PORT__", self.third_party.rsplit(":", 1)[-1]).encode())
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
@@ -54,8 +70,12 @@ class _Site(_Logged):
 
 
 @contextmanager
-def _serve(handler, directory: Path) -> Iterator[ThreadingHTTPServer]:
+def _serve(handler, directory: Path, https: bool = False) -> Iterator[ThreadingHTTPServer]:
     srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(handler, directory=str(directory)))
+    if https:
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.load_cert_chain(TLS / "fixture-tls.crt", TLS / "fixture-tls.key")
+        srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
     t = threading.Thread(target=srv.serve_forever, daemon=True)
     t.start()
     try:
@@ -75,13 +95,14 @@ class FixtureSite:
 
 
 @contextmanager
-def serve_fixture_site(name: str = "site") -> Iterator[FixtureSite]:
+def serve_fixture_site(name: str = "site", https: bool = False) -> Iterator[FixtureSite]:
     """Serve ``fixtures/<name>`` (``site``, ``site-violations``, ``site-compliant``) plus the third party."""
     tp_log: list = []
     site_log: list = []
     tp_handler = type("TP", (_Logged,), {"log": tp_log})
     with _serve(tp_handler, FIXTURES / "thirdparty") as tp:
         tp_url = f"http://localhost:{tp.server_address[1]}"
-        site_handler = type("Site", (_Site,), {"log": site_log, "third_party": tp_url})
-        with _serve(site_handler, FIXTURES / name) as site:
-            yield FixtureSite(f"http://127.0.0.1:{site.server_address[1]}/", tp_url, site_log, tp_log)
+        site_handler = type("Site", (_Site,), {"log": site_log, "third_party": tp_url, "https": https})
+        with _serve(site_handler, FIXTURES / name, https=https) as site:
+            scheme = "https" if https else "http"
+            yield FixtureSite(f"{scheme}://127.0.0.1:{site.server_address[1]}/", tp_url, site_log, tp_log)
