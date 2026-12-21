@@ -8,6 +8,9 @@
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "stripe": "17.4.0",
-    "@stripe/stripe-js": "5.2.0"
+    "@stripe/stripe-js": "5.2.0",
+    "next-auth": "4.24.11",
+    "@mailchimp/mailchimp_marketing": "3.0.80",
+    "openai": "4.77.0"
   }
 }

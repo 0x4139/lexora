@@ -1,0 +1,13 @@
+[project]
+name = "magazin-django"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "django>=5.1",
+  "django-allauth[socialaccount]>=65.3",
+  "anthropic>=0.42",
+  "sentry-sdk[django]>=2.19",
+  "sendgrid>=6.11",
+  "boto3>=1.35",
+  "psycopg[binary]>=3.2",
+]
