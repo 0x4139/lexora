@@ -1,0 +1,17 @@
+# Project-local fields for run-time templates (legal/.lexora/templates/fields.yaml).
+# Same format as catalog/fields.yaml; entries here may only add fields, never redefine one.
+groups:
+  gift_cards: Gift cards
+
+fields:
+  gift_cards.values:
+    group: gift_cards
+    question: Which gift card values do you sell (e.g. „50, 100 și 200 de lei” or „orice sumă între 50 și 1.000 de lei”)?
+  gift_cards.validity_months:
+    group: gift_cards
+    type: int
+    question: For how many months is a gift card valid after purchase?
+  gift_cards.partial_use:
+    group: gift_cards
+    type: bool
+    question: Can a gift card be used across several orders until its value is used up?

@@ -1,0 +1,4 @@
+Contact: mailto:security@magazin-test.ro
+Expires: 2099-12-31T23:59:59Z
+Preferred-Languages: ro, en
+Canonical: https://magazin-test.ro/.well-known/security.txt

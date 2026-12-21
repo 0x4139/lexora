@@ -61,11 +61,11 @@ Prezenta politică explică în ce condiții puteți renunța la o comandă plas
 
 În calitate de Consumator, aveți dreptul de a vă retrage din contractul încheiat la distanță, **fără a preciza motivele, în termen de 14 zile**, potrivit art. 9 din OUG nr. 34/2014.
 
-{% if returns.period_days > 14 %}
+{% if returns.period_days | default(14) > 14 %}
 În plus față de termenul legal, vă acordăm voluntar un termen extins de retur de **{{ returns.period_days }} de zile**, calculat în același mod ca termenul legal. Pe durata termenului extins se aplică aceleași reguli ca pentru retragerea legală (modalitatea de exercitare, returnarea produselor, rambursarea). Termenul extins nu restrânge în niciun fel drepturile dumneavoastră legale.
 {% endif %}
 
-Perioada de retragere expiră după 14 zile{% if returns.period_days > 14 %} (respectiv după {{ returns.period_days }} de zile, pentru termenul extins){% endif %} începând de la ziua:
+Perioada de retragere expiră după 14 zile{% if returns.period_days | default(14) > 14 %} (respectiv după {{ returns.period_days }} de zile, pentru termenul extins){% endif %} începând de la ziua:
 
 {% if business.sells_digital or business.saas or business.subscriptions %}- **încheierii contractului** — în cazul contractelor de prestări de servicii și al contractelor de furnizare de conținut digital care nu este livrat pe un suport material;
 {% endif %}- în care intrați dumneavoastră sau o parte terță, alta decât transportatorul, indicată de dumneavoastră, în posesia fizică a produselor — în cazul unui contract de vânzare;
@@ -159,7 +159,7 @@ Dacă un produs face obiectul unei astfel de excepții, acest lucru este mențio
 
 ## Anularea comenzii înainte de livrare
 
-Puteți solicita anularea unei comenzi care nu a fost încă expediată, la {{ contact.complaints_email }}{% if contact.phone %} sau la {{ contact.phone }}{% endif %}. Dacă anularea este confirmată, rambursăm integral sumele plătite, în aceeași modalitate de plată, în cel mult 14 zile de la confirmare. Dacă produsul a fost deja expediat, solicitarea de anulare transmisă de un Consumator este tratată ca exercitare a dreptului de retragere, potrivit secțiunii „Dreptul de retragere pentru consumatori”.
+Puteți solicita anularea unei comenzi care nu a fost încă expediată, la {{ contact.complaints_email }}{% if contact.phone %} sau la {{ contact.phone }}{% endif %}. Dacă anularea este confirmată, rambursăm integral sumele plătite, în aceeași modalitate de plată, în cel mult 14 zile de la confirmare.{% if business.b2c %} Dacă produsul a fost deja expediat, solicitarea de anulare transmisă de un Consumator este tratată ca exercitare a dreptului de retragere, potrivit secțiunii „Dreptul de retragere pentru consumatori”.{% endif %}
 
 Dacă nu putem livra un produs (de exemplu, din cauza indisponibilității în stoc), vă informăm de îndată și vă rambursăm sumele plătite pentru produsul respectiv fără întârzieri nejustificate și în cel mult 7 zile, termen aplicabil potrivit art. 18 alin. (4) din OUG nr. 34/2014 în cazul rezoluțiunii contractului pentru nelivrare.
 

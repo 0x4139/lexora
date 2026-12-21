@@ -32,6 +32,8 @@ sources:
   - url: https://www.pluxee.ro/sites/g/files/jclxxe416/files/2026-02/Politica%20de%20cookies%20publicata%20pe%2005.07.2024.pdf
     retrieved: 2026-12-21
     used_for: model românesc de structură pe categorii și descrierea pixelilor și SDK-urilor
+  - reference: "Private lawyer-drafted reference documents supplied by the project owner (October–November 2026)"
+    used_for: "instrumentele care nu folosesc cookie-uri, închiderea bannerului echivalentă cu refuzul, durata păstrării dovezii consimțământului, alegerea separată pe fiecare browser și dispozitiv, stocarea locală, cookie-urile pe site-urile clienților (servicii de tip platformă) și legăturile către site-urile Partenerilor"
 last_legal_check: 2026-12-21
 ---
 
@@ -40,7 +42,11 @@ last_legal_check: 2026-12-21
 **Versiunea:** {{ doc.version }}
 **Data intrării în vigoare:** {{ doc.effective_date }}
 
-Prezenta Politică de cookie-uri („Politica”) explică modul în care **{{ company.legal_name }}** („noi”) utilizează module cookie și tehnologii similare pe site-ul **{{ site.url }}** („Site-ul”), în ce scopuri, cine are acces la informațiile colectate și cum vă puteți exprima, modifica sau retrage oricând opțiunile. Politica reprezintă informarea prevăzută la art. 4 alin. (5) lit. b) din Legea nr. 506/2004 privind prelucrarea datelor cu caracter personal și protecția vieții private în sectorul comunicațiilor electronice, cu modificările și completările ulterioare, și se completează cu [Politica de confidențialitate]({{ links.privacy_policy }}).
+Prezenta Politică de cookie-uri („Politica”) explică modul în care **{{ company.legal_name }}** („noi”) utilizează module cookie și tehnologii similare pe site-ul **{{ site.url }}** („Site-ul”), în ce scopuri, cine are acces la informațiile colectate și cum vă puteți exprima, modifica sau retrage oricând opțiunile. Politica reprezintă informarea prevăzută la art. 4 alin. (5) lit. b) din Legea nr. 506/2004 privind prelucrarea datelor cu caracter personal și protecția vieții private în sectorul comunicațiilor electronice, cu modificările și completările ulterioare, și se completează cu [Politica de confidențialitate]({{ links.privacy_policy }}), în care găsiți informațiile generale despre prelucrarea datelor cu caracter personal.
+{% if business.processor %}
+
+Politica se aplică Site-ului și conturilor de utilizator ale serviciilor noastre. Ea **nu se aplică site-urilor sau serviciilor pe care clienții noștri le construiesc ori le operează prin intermediul serviciilor noastre**: pentru acestea, fiecare client răspunde de cookie-urile și tehnologiile similare folosite, de informarea vizitatorilor săi și de obținerea consimțământului acestora atunci când legea îl cere, iar noi acționăm, după caz, ca persoană împuternicită a clientului.
+{% endif %}
 
 ## 1. Cine suntem
 
@@ -82,13 +88,15 @@ La prima vizită pe Site vi se afișează un banner de cookie-uri{% if consent.m
 - **la primul nivel** al bannerului aveți la dispoziție, una lângă alta și prezentate la fel de vizibil, opțiunile **„Accept toate”** și **„Refuz toate”**, precum și opțiunea **„Setări”** (configurarea detaliată a preferințelor);
 - în **„Setări”** puteți accepta sau refuza separat fiecare categorie de cookie-uri care necesită consimțământ; **nicio categorie nu este bifată sau activată implicit**, cu excepția cookie-urilor strict necesare, care nu pot fi dezactivate;
 - refuzul este la fel de simplu ca acceptarea; dacă refuzați cookie-urile, puteți utiliza în continuare Site-ul, cu excepția funcționalităților care depind în mod obiectiv de categoria refuzată (de exemplu, un videoclip integrat de pe o platformă terță);
-- închiderea bannerului fără a face o alegere nu este considerată consimțământ.
+- închiderea bannerului fără a face o alegere nu este considerată consimțământ și echivalează cu refuzul: în acest caz plasăm numai cookie-urile strict necesare.
 
 **Durata opțiunii.** Vă reținem opțiunea (acceptare sau refuz) timp de **{{ consent.validity }}**, după care vă vom solicita din nou să vă exprimați opțiunea. Vă vom solicita din nou consimțământul și mai devreme, dacă adăugăm noi scopuri sau noi parteneri pentru care este necesar acordul dumneavoastră.
 
 **Retragerea sau modificarea consimțământului.** Vă puteți retrage consimțământul sau vă puteți modifica opțiunile **în orice moment**, la fel de simplu cum le-ați exprimat, prin {{ consent.withdraw_method }}. Retragerea consimțământului nu afectează legalitatea prelucrării efectuate înainte de retragere. După retragere, nu vom mai plasa și nu vom mai citi cookie-urile din categoriile respective și vom șterge, în măsura în care este posibil din punct de vedere tehnic, cookie-urile proprii deja plasate; pentru ștergerea cookie-urilor terților deja stocate puteți folosi și setările browserului (secțiunea 7).
 
-**Dovada consimțământului.** Potrivit art. 4 alin. (5^6) din Legea nr. 506/2004 și art. 7 alin. (1) din GDPR, păstrăm o evidență a opțiunilor exprimate: un identificator aleatoriu al consimțământului, data și ora, categoriile acceptate sau refuzate și versiunea bannerului afișat. Această evidență nu este folosită în alt scop.
+**Dovada consimțământului.** Potrivit art. 4 alin. (5^6) din Legea nr. 506/2004 și art. 7 alin. (1) din GDPR, păstrăm o evidență a opțiunilor exprimate: un identificator aleatoriu al consimțământului, care nu vă identifică direct, data și ora, categoriile acceptate sau refuzate, versiunea bannerului afișat și pagina pe care a fost exprimată opțiunea. Păstrăm această evidență {{ consent.proof_retention | default("pe durata termenului general de prescripție de 3 ani") }} de la exprimarea opțiunii, în temeiul interesului nostru legitim de a putea dovedi consimțământul sau refuzul, și nu o folosim în alt scop.
+
+Opțiunea se exprimă separat pentru fiecare browser și pentru fiecare dispozitiv pe care îl folosiți pentru a accesa Site-ul.
 
 ## 5. Cookie-urile pe care le folosim
 
@@ -152,6 +160,20 @@ Aceste cookie-uri și tehnologii similare (inclusiv pixeli de urmărire ai rețe
 {% endfor %}
 {% endif %}
 
+{% if cookieless_tools %}
+### Instrumente care nu folosesc cookie-uri
+
+Următoarele instrumente funcționează, potrivit configurării noastre, fără a plasa cookie-uri și fără a stoca informații în browserul dumneavoastră. Datele cu caracter personal pe care le prelucrează sunt descrise în [Politica de confidențialitate]({{ links.privacy_policy }}).
+
+| Instrument | Furnizor | Scop | Date prelucrate |
+|---|---|---|---|
+{% for t in cookieless_tools -%}
+| {{ t.name }} | {{ t.provider | default(company.legal_name) }} | {{ t.purpose }} | {{ t.data }} |
+{% endfor %}
+
+Dacă un astfel de instrument ar ajunge să stocheze informații în dispozitivul dumneavoastră sau să acceseze informații stocate în acesta, altele decât cele strict necesare, îl vom folosi numai cu consimțământul dumneavoastră și vom actualiza prezenta Politică.
+{% endif %}
+
 ## 6. Cookie-urile terților
 
 Unele dintre cookie-urile de mai sus pot fi plasate și citite de terți ale căror servicii sunt integrate în Site (furnizorii indicați în coloana „Furnizor” care nu sunt {{ company.legal_name }}). Acești terți pot utiliza informațiile colectate, în general, pentru furnizarea serviciului către noi și, în anumite cazuri, în scopuri proprii, precum îmbunătățirea serviciilor lor sau personalizarea publicității pe care o afișează pe alte site-uri. Pentru prelucrările efectuate în scopuri proprii, terții acționează ca operatori independenți, iar pentru colectarea și transmiterea datelor prin instrumentele lor integrate în Site putem avea calitatea de operatori asociați (art. 26 din GDPR). Vă recomandăm să consultați politicile de confidențialitate ale acestor terți.
@@ -161,6 +183,10 @@ Unii dintre acești terți pot transfera datele în afara Spațiului Economic Eu
 {% endif %}
 
 Puteți împiedica accesul terților la informațiile stocate în dispozitivul dumneavoastră prin refuzul categoriilor respective în bannerul de cookie-uri și, suplimentar, prin setările browserului, conform secțiunii 7.
+{% if business.marketplace %}
+
+Partenerii prezentați pe Site nu pot plasa cookie-uri prin intermediul Site-ului. Atunci când accesați o legătură către site-ul unui Partener, se aplică politica de cookie-uri a site-ului respectiv.
+{% endif %}
 
 ## 7. Cum puteți șterge sau bloca cookie-urile din browser
 
@@ -171,7 +197,7 @@ Pe lângă opțiunile din bannerul nostru, puteți folosi setările browserului 
 - Apple Safari: [support.apple.com/ro-ro/guide/safari/sfri11471/mac](https://support.apple.com/ro-ro/guide/safari/sfri11471/mac)
 - Microsoft Edge: [support.microsoft.com/ro-ro/edge/manage-cookies-in-microsoft-edge-view-allow-block-delete-and-use](https://support.microsoft.com/ro-ro/edge/manage-cookies-in-microsoft-edge-view-allow-block-delete-and-use)
 
-Pe dispozitivele mobile, opțiunile se găsesc de regulă în meniul de setări al browserului sau al sistemului de operare (de exemplu, setările de confidențialitate și de publicitate). Vă rugăm să rețineți că ștergerea cookie-urilor șterge și opțiunea exprimată în bannerul nostru, astfel că acesta vă va fi afișat din nou, iar blocarea tuturor cookie-urilor poate face ca unele funcționalități ale Site-ului să nu mai fie disponibile.
+Pe dispozitivele mobile, opțiunile se găsesc de regulă în meniul de setări al browserului sau al sistemului de operare (de exemplu, setările de confidențialitate și de publicitate). Informațiile păstrate în stocarea locală a browserului rămân în dispozitiv până când le ștergeți din setările acestuia. Vă rugăm să rețineți că ștergerea cookie-urilor șterge și opțiunea exprimată în bannerul nostru, astfel că acesta vă va fi afișat din nou, iar blocarea tuturor cookie-urilor poate face ca unele funcționalități ale Site-ului să nu mai fie disponibile.
 
 {% if consent.has_statistics or consent.has_marketing %}
 Unii furnizori de servicii de statistică și de publicitate pun la dispoziție și mecanisme proprii de dezactivare, descrise în politicile lor de confidențialitate (de exemplu, extensia de browser pentru dezactivarea Google Analytics: [tools.google.com/dlpage/gaoptout](https://tools.google.com/dlpage/gaoptout?hl=ro)).

@@ -20,6 +20,8 @@ sources:
   - url: https://www.spaceship.com/ro/legal/hosting-aup/
     retrieved: 2026-12-21
     used_for: "model de politică de utilizare acceptabilă tradusă în română, cu procedura de raportare a abuzurilor"
+  - reference: "Private lawyer-drafted reference documents supplied by the project owner (October–November 2026)"
+    used_for: "interdicția recenziilor false sau plătite, a colectării de date sensibile, de date de card și de parole prin formulare și regulile pentru trimiterea comunicărilor comerciale prin e-mail"
 last_legal_check: 2026-12-21
 ---
 
@@ -40,7 +42,8 @@ Nu folosiți Serviciul pentru a stoca, transmite, publica sau facilita:
 - (e) fraude, înșelăciuni, phishing, schimburi de identitate sau oferte de bunuri și servicii interzise de lege;
 - (f) jocuri de noroc fără licență, scheme piramidale sau alte activități care necesită o autorizare pe care nu o dețineți;
 - (g) hărțuirea, amenințarea sau intimidarea altor persoane;
-- (h) orice alt conținut sau activitate care încalcă legea română sau legislația Uniunii Europene.
+- (h) recenzii false sau plătite, prezentarea ca autentice a unor recenzii care nu sunt autentice ori manipularea în alt mod a evaluărilor (practici interzise de Anexa nr. 1 pct. 26 și 27 din Legea nr. 363/2007);
+- (i) orice alt conținut sau activitate care încalcă legea română sau legislația Uniunii Europene.
 
 ## 2. Securitatea Serviciului și a altor sisteme
 
@@ -55,7 +58,7 @@ Este interzis:
 
 ## 3. Comunicări nesolicitate
 
-Nu folosiți Serviciul pentru a trimite comunicări comerciale nesolicitate („spam”). Comunicările comerciale prin e-mail, SMS sau alte mijloace electronice se pot trimite doar persoanelor care și-au dat în prealabil acordul expres, conform art. 12 din Legea nr. 506/2004 și Regulamentului (UE) 2016/679, și trebuie să conțină o modalitate simplă și gratuită de dezabonare. Este interzisă folosirea listelor de adrese cumpărate, colectate automat sau obținute fără acordul persoanelor vizate.
+Nu folosiți Serviciul pentru a trimite comunicări comerciale nesolicitate („spam”). Comunicările comerciale prin e-mail, SMS sau alte mijloace electronice se pot trimite doar persoanelor care și-au dat în prealabil acordul expres, conform art. 6 alin. (1) din Legea nr. 365/2002, art. 12 din Legea nr. 506/2004 și Regulamentului (UE) 2016/679. Fiecare mesaj comercial identifică clar expeditorul, conține o adresă validă de răspuns și o modalitate simplă, gratuită și funcțională de dezabonare, iar cererile de dezabonare se respectă fără întârziere. Este interzisă folosirea listelor de adrese cumpărate, colectate automat sau obținute fără acordul persoanelor vizate.
 
 ## 4. Utilizarea corectă a Serviciului
 
@@ -65,7 +68,9 @@ Este interzis:
 - (b) să creați conturi multiple sau automate pentru a ocoli limitele planului ori o suspendare;
 - (c) să extrageți automat date din Serviciu („scraping”) sau să îl accesați prin roboți, cu excepția interfețelor de programare (API) pe care le punem la dispoziție, în limitele documentate;
 - (d) să vă dați drept o altă persoană sau organizație ori să creați impresia falsă că sunteți afiliat nouă;
-- (e) să folosiți Serviciul pentru a dezvolta un produs concurent prin copierea funcționalităților sau a interfeței sale.
+- (e) să folosiți Serviciul pentru a dezvolta un produs concurent prin copierea funcționalităților sau a interfeței sale;
+- (f) să colectați prin formularele sau prin alte funcții ale Serviciului categorii speciale de date cu caracter personal (de exemplu, date privind sănătatea, convingerile religioase sau originea etnică), date complete ale cardurilor de plată ori parole ale altor persoane, în afara cazului în care am convenit în scris condițiile unei asemenea prelucrări;
+- (g) să consumați resursele Serviciului într-o măsură disproporționată, care afectează securitatea, stabilitatea sau utilizarea acestuia de către ceilalți clienți.
 
 {% if business.ai_features %}## 5. Funcționalitățile bazate pe inteligență artificială
 
@@ -80,13 +85,13 @@ Când folosiți funcționalitățile bazate pe inteligență artificială ale Se
 
 ## {% if business.ai_features %}6{% else %}5{% endif %}. Utilizare echitabilă și limite de utilizare
 
-Planurile Serviciului includ limitele de utilizare de mai jos, stabilite pentru a asigura o experiență bună tuturor utilizatorilor:
+{% if service.usage_limits %}Planurile Serviciului includ limitele de utilizare de mai jos, stabilite pentru a asigura o experiență bună tuturor utilizatorilor:
 
 | Resursă | Limită |
 |---|---|
 {% for l in service.usage_limits %}| {{ l.resource }} | {{ l.limit }} |
 {% endfor %}
-
+{% endif %}
 Dacă utilizarea dumneavoastră depășește în mod repetat limitele planului sau afectează în mod semnificativ performanța Serviciului pentru ceilalți utilizatori, vă contactăm mai întâi pentru a găsi o soluție, de exemplu trecerea la un plan potrivit. Putem limita temporar viteza sau volumul operațiunilor în exces numai în măsura necesară protejării Serviciului și vă informăm despre aceasta. Limitele nu se reduc pe durata perioadei de facturare plătite.
 
 ## {% if business.ai_features %}7{% else %}6{% endif %}. Raportarea conținutului ilegal și a abuzurilor

@@ -1,0 +1,1267 @@
+# Lexora field registry: every profile field a template can use, and how intake obtains it.
+#
+# The placeholder vocabulary lives in templates/CONVENTIONS.md; this file adds what the
+# intake interview (scripts/intake.py) needs to ask for it. tests/test_intake.py fails if a
+# placeholder in the conventions table or in templates/ro/* has no entry here.
+#
+# Entry keys (all optional except group):
+#   group        key into `groups` below; questions are asked grouped and in group order
+#   type         string (default) | text | bool | int | email | url | date | enum | list
+#   values       enum: the allowed values (Romanian tokens the templates compare against)
+#   items        list of scalars: the item type (string)
+#   item_fields  list of objects: {name: {question, type, values, optional}} per item field
+#   question     English wording; the agent asks it in the user's language
+#   hint         extra guidance for the agent (format, examples, legal context)
+#   default      proposed to the user, never applied silently
+#   default_note why that default (statute, common practice)
+#   optional     an empty answer is fine (the template omits or falls back); `fallback`
+#                names the field the template uses instead
+#   ask_if       Jinja test over other fields (e.g. "business.marketplace"): added to the
+#                template conditions of every use of the field, so it is asked only when the
+#                test holds, waits while it is unknown and is skipped when it is false
+#   source       user (default)  asked at intake
+#                anaf            filled by scripts/anaf.py from the CUI; asked only if ANAF had nothing
+#                scan            signals.*: computed from scan signals; asked only when no scan ran
+#                derived         computed by intake from other fields (`derive`); never asked
+#                generator       set by generate.py (doc.*); never asked
+#                per_contract    differs per contract (DPA): never asked at intake
+#   derive       rule for computed values (source scan / derived):
+#                  {signals: [category or key prefix, ...]}           any matching scan signal
+#                  {any_item: <list>, field: <f>, equals: <v>}        some item has f == v
+#                  {outside_eea: <list>, field: <f>}                  some item's country is outside the EEA
+#   propose      rule for a proposed default computed from known values:
+#                  {format: "{site.url}/..."}       string with {dotted.field} placeholders
+#                  {same_as: <field>}               the current value of another field
+#                  {host_of: <field>}               host name of a URL field
+#                  {today_plus_days: N, date_format: "%d.%m.%Y" | rfc3339}
+#                  {signal_vendors: {<signal category>: <Romanian purpose>}}   processors from scan evidence
+#                  {signals: [category or key prefix, ...]}   true when the scan saw one (never proposes false)
+#                  {signal_vendor: <category or key prefix>}  the vendor names the scan saw for it
+
+groups:
+  identity: Company identity
+  website: Website and service
+  contact: Contact details
+  business_model: Business model
+  signals: What the site does (normally detected by the scan)
+  sales: Orders, delivery and payment
+  returns: Withdrawal and returns
+  warranty_complaints: Guarantees, complaints and disputes
+  privacy: Personal data processing
+  dpo: Data protection officer
+  cookies: Cookies and consent
+  newsletter: Newsletter and marketing messages
+  saas: SaaS / online service
+  subscription: Subscriptions
+  platform: Platform with business partners (marketplace, directory, listings)
+  reviews: Reviews and content moderation
+  ai: AI features
+  security: Security and vulnerability disclosure
+  accessibility: Accessibility (Legea 232/2022)
+  links: Published URLs of the documents
+  dpa: Data processing agreement (per contract)
+  document: Document metadata
+
+fields:
+  # --- identity -------------------------------------------------------------------
+  company.legal_name:
+    group: identity
+    source: anaf
+    question: What is the company's exact legal name?
+  company.cui:
+    group: identity
+    question: What is the company's CUI (fiscal code)?
+    hint: Run scripts/anaf.py <CUI> with the answer; it fills the other company fields.
+  company.reg_com:
+    group: identity
+    source: anaf
+    question: What is the trade register number (Nr. Reg. Com., J…)?
+  company.euid:
+    group: identity
+    optional: true
+    question: What is the company's EUID (European unique identifier)?
+    hint: For Romanian companies it is ROONRC. followed by the trade register number.
+    propose: {format: "ROONRC.{company.reg_com}"}
+  company.address:
+    group: identity
+    source: anaf
+    question: What is the registered office address (sediul social)?
+  company.share_capital:
+    group: identity
+    question: What is the subscribed share capital (e.g. "200 lei")?
+    hint: Legea 31/1990 art. 74 requires it on the website of a company.
+  company.vat_payer:
+    group: identity
+    source: anaf
+    type: bool
+    question: Is the company registered for VAT?
+  company.caen:
+    group: identity
+    source: anaf
+    optional: true
+    question: What is the main CAEN activity code?
+  company.supervisory_authority:
+    group: identity
+    optional: true
+    question: Is the activity subject to a licence or authorisation? If so, which authority issued it (name, address, website)?
+    hint: Legea 365/2002 art. 5 lit. f). Leave empty if not licensed.
+  company.regulated_profession:
+    group: identity
+    optional: true
+    question: Is this a regulated profession (lawyer, doctor, accountant…)? If so, give the professional title, issuing state, professional body and applicable rules.
+    hint: Legea 365/2002 art. 5 lit. g). Leave empty otherwise.
+  company.representative:
+    group: identity
+    question: Who is the legal representative / signatory (name and position)?
+  company.small_enterprise:
+    group: identity
+    type: bool
+    optional: true
+    ask_if: signals.ugc or signals.reviews or business.marketplace
+    question: Is the company a micro or small enterprise (fewer than 50 staff and annual turnover or balance sheet of at most 10 million EUR, Recommendation 2003/361/EC), and not a very large online platform?
+    hint: Exempts it from DSA art. 15, 19, 29 and P2B art. 11(5), 12(7) (transparency reports, trusted flaggers, mediators). Count linked and partner enterprises. If unsure, leave it unanswered; the stricter (non-exempt) wording is used.
+
+  # --- website --------------------------------------------------------------------
+  site.url:
+    group: website
+    type: url
+    question: What is the website's address (URL)?
+  site.name:
+    group: website
+    question: What name is the website known by (brand / site name)?
+    propose: {host_of: site.url}
+
+  # --- contact --------------------------------------------------------------------
+  contact.email:
+    group: contact
+    type: email
+    question: What public e-mail address should customers use?
+  contact.phone:
+    group: contact
+    question: What public phone number should be shown?
+    hint: OUG 34/2014 art. 6 alin. (1) lit. c) requires a phone number for consumer sales.
+  contact.address:
+    group: contact
+    optional: true
+    fallback: company.address
+    question: Is there a correspondence address different from the registered office?
+    propose: {same_as: company.address}
+  contact.privacy_email:
+    group: contact
+    type: email
+    optional: true
+    fallback: contact.email
+    question: Is there a dedicated e-mail address for data-protection requests (e.g. privacy@…)?
+    propose: {same_as: contact.email}
+  contact.complaints_email:
+    group: contact
+    type: email
+    optional: true
+    fallback: contact.email
+    question: Is there a dedicated e-mail address for complaints, returns and withdrawal?
+    propose: {same_as: contact.email}
+  contact.abuse_email:
+    group: contact
+    type: email
+    optional: true
+    fallback: contact.email
+    question: Is there a dedicated e-mail address for abuse and illegal-content notices?
+    propose: {same_as: contact.email}
+  contact.partners_email:
+    group: contact
+    type: email
+    optional: true
+    fallback: contact.email
+    ask_if: business.marketplace
+    question: Is there a dedicated e-mail address for business partners listed on the platform (e.g. parteneri@…)?
+    propose: {same_as: contact.email}
+
+  # --- business model -------------------------------------------------------------
+  business.b2c:
+    group: business_model
+    type: bool
+    question: Do you sell to consumers (private individuals)?
+  business.b2b:
+    group: business_model
+    type: bool
+    question: Do you sell to businesses?
+  business.sells_goods:
+    group: business_model
+    type: bool
+    question: Do you sell physical goods?
+  business.sells_digital:
+    group: business_model
+    type: bool
+    question: Do you sell digital content (downloads, e-books, credits…)?
+  business.saas:
+    group: business_model
+    type: bool
+    question: Do you provide a software service online (SaaS / web app)?
+  business.subscriptions:
+    group: business_model
+    type: bool
+    question: Do you sell subscriptions (recurring payments)?
+  business.marketplace:
+    group: business_model
+    type: bool
+    question: Do third-party businesses (sellers, service providers, listed companies) present their own offers on the site, as on a marketplace, directory, listing or lead-generation platform?
+    hint: Yes turns on the partner (P2B) terms and the platform sections of the terms and privacy policy; whether users also buy from partners through the site is asked separately (marketplace.transactions).
+  business.ai_features:
+    group: business_model
+    type: bool
+    question: Does the site or service offer AI features to its users (chatbot, generated content, recommendations…)?
+    propose: {signals: [ai]}
+  business.children_users:
+    group: business_model
+    type: bool
+    question: Is the service aimed at, or knowingly used by, children under 16?
+  business.processes_cnp:
+    group: business_model
+    type: bool
+    question: Do you collect the CNP (personal numeric code) of customers or users?
+    hint: Legea 190/2018 art. 4 adds safeguards when the CNP is processed.
+  business.processor:
+    group: business_model
+    type: bool
+    question: Do you process personal data on behalf of your clients (e.g. their customers' data stored in your platform)?
+    hint: GDPR art. 28 "processor" role; turns on the processor sections of the ROPA, DPA and procedures.
+  business.sells_used_goods:
+    group: business_model
+    type: bool
+    question: Do you sell second-hand goods?
+  business.b2b_prospecting:
+    group: business_model
+    type: bool
+    ask_if: business.b2b
+    question: Before any contract, do you contact representatives of other companies using data from public sources (websites, registers, directories, professional profiles) to offer your services?
+    hint: Adds the B2B prospecting section to the privacy policy (GDPR art. 14; Legea 506/2004 art. 12 forbids unsolicited electronic marketing without prior consent).
+  business.codes_of_conduct:
+    group: business_model
+    type: list
+    items: string
+    optional: true
+    question: Have you subscribed to any codes of conduct? List each with where it can be consulted.
+    hint: Leave empty if none.
+
+  # --- signals (scan) -------------------------------------------------------------
+  signals.accounts:
+    group: signals
+    type: bool
+    source: scan
+    derive: {signals: [accounts, auth, forms.registration, forms.login]}
+    question: Can users create an account on the site?
+  signals.advertising:
+    group: signals
+    type: bool
+    source: scan
+    derive: {signals: [advertising]}
+    question: Does the site use advertising / remarketing pixels (Meta Pixel, Google Ads…)?
+  signals.ai:
+    group: signals
+    type: bool
+    source: scan
+    derive: {signals: [ai]}
+    question: Does the code call an AI model or AI API?
+  signals.analytics:
+    group: signals
+    type: bool
+    source: scan
+    derive: {signals: [analytics]}
+    question: Does the site use analytics (Google Analytics, Matomo…)?
+  signals.contact_form:
+    group: signals
+    type: bool
+    source: scan
+    derive: {signals: [forms.contact]}
+    question: Does the site have a contact form?
+  signals.newsletter:
+    group: signals
+    type: bool
+    source: scan
+    derive: {signals: [newsletter, forms.newsletter]}
+    question: Does the site have a newsletter sign-up?
+  signals.payments:
+    group: signals
+    type: bool
+    source: scan
+    derive: {signals: [payments]}
+    question: Does the site take online payments?
+  signals.reviews:
+    group: signals
+    type: bool
+    source: scan
+    derive: {signals: [reviews]}
+    question: Does the site display customer reviews?
+  signals.ugc:
+    group: signals
+    type: bool
+    source: scan
+    derive: {signals: [ugc, reviews, forms.comment]}
+    question: Can users publish content on the site (reviews, comments, posts, uploads)?
+
+  accounts.social_login:
+    group: website
+    optional: true
+    ask_if: signals.accounts
+    question: Can users sign in through an external identity provider? Which (e.g. „Google, Apple”)?
+    hint: Romanian phrase. Leave empty if none.
+  accounts.consumer_withdrawal:
+    group: website
+    type: bool
+    ask_if: signals.accounts and business.b2c
+    question: Should the terms treat the free user account as a digital service supplied against personal data, giving consumers a 14-day right to withdraw from the account contract (with an online withdrawal function and a model form)?
+    hint: OUG 34/2014 art. 3 alin. (1^1). Conservative choice for consumer-facing accounts; needs a withdrawal function in the account.
+  accounts.withdrawal_path:
+    group: website
+    optional: true
+    question: Where in the account is the withdrawal function, as a Romanian phrase (e.g. „Setări cont › Retrageți-vă din contract aici”)?
+
+  # --- sales ----------------------------------------------------------------------
+  delivery.zones:
+    group: sales
+    question: Where do you deliver (e.g. "în toată România", "în UE")?
+  delivery.carriers:
+    group: sales
+    question: Which couriers or delivery methods do you use?
+  delivery.times:
+    group: sales
+    question: What are the usual delivery times?
+  delivery.costs:
+    group: sales
+    question: What does delivery cost (and from what order value is it free, if ever)?
+  delivery.eco_options:
+    group: sales
+    optional: true
+    question: Do you offer eco-friendly delivery options? Which?
+    hint: OUG 34/2014 art. 6 alin. (1) lit. g), applicable from 27.09.2026. Leave empty if none.
+  payments.methods:
+    group: sales
+    type: list
+    items: string
+    question: Which payment methods do you accept (e.g. card online, ramburs, transfer bancar)?
+    hint: Romanian phrases, one per item.
+
+  # --- returns --------------------------------------------------------------------
+  returns.period_days:
+    group: returns
+    type: int
+    default: 14
+    default_note: statutory minimum withdrawal period (OUG 34/2014 art. 9); a longer period is allowed
+    question: How many days do consumers have to withdraw from a purchase?
+  returns.cost_borne_by:
+    group: returns
+    type: enum
+    values: [consumer, seller]
+    default: consumer
+    default_note: the consumer bears the direct cost of return unless the seller agrees otherwise (OUG 34/2014 art. 14 alin. (1))
+    question: Who pays the cost of returning goods after withdrawal, the consumer or you?
+  returns.address:
+    group: returns
+    optional: true
+    question: Where should returned goods be sent (if different from the correspondence address)?
+  returns.refund_method:
+    group: returns
+    default: prin același mijloc de plată folosit pentru tranzacția inițială
+    default_note: OUG 34/2014 art. 13 alin. (1) requires the same means of payment unless the consumer agrees otherwise
+    question: How do you refund customers?
+  returns.seller_collects:
+    group: returns
+    type: bool
+    default: false
+    question: Do you collect returned goods yourself (pick-up from the customer)?
+  returns.bulky_cost_estimate:
+    group: returns
+    optional: true
+    question: For bulky goods that cannot be returned by post, what is the estimated maximum return cost (in lei)?
+    hint: Leave empty if not applicable.
+  returns.withdrawal_url:
+    group: returns
+    type: url
+    question: At what URL is (or will be) the online withdrawal function "Retrageți-vă din contract aici"?
+    hint: Mandatory from 19.06.2026 for contracts concluded online (OUG 34/2014 art. 11^1).
+
+  # --- guarantees, complaints, ADR ------------------------------------------------
+  warranty.commercial:
+    group: warranty_complaints
+    type: bool
+    question: Do you offer your own commercial guarantee, on top of the legal guarantee?
+  warranty.commercial_duration:
+    group: warranty_complaints
+    question: How long is the commercial guarantee (e.g. "3 ani de la livrare")?
+  warranty.commercial_conditions:
+    group: warranty_complaints
+    type: text
+    question: Briefly, what does the commercial guarantee cover and under what conditions?
+  complaints.response_days:
+    group: warranty_complaints
+    type: int
+    question: Within how many calendar days do you answer complaints?
+    default: 30
+    default_note: business commitment; 30 days is the usual practice
+  adr.sector_entity_name:
+    group: warranty_complaints
+    optional: true
+    question: Does your sector have a specific alternative dispute resolution entity (e.g. CSALB for banking)? Which?
+    hint: Leave empty if not; ANPC's SAL directorate is then the competent entity.
+  adr.sector_entity_url:
+    group: warranty_complaints
+    type: url
+    optional: true
+    question: What is that dispute resolution entity's website?
+
+  # --- privacy --------------------------------------------------------------------
+  purposes:
+    group: privacy
+    type: list
+    question: For what purposes do you process personal data, on which legal basis, and which data for each?
+    hint: One item per purpose (e.g. order fulfilment, accounting, marketing). Values are Romanian text that goes into the documents.
+    item_fields:
+      purpose: {question: "Purpose (Romanian phrase)"}
+      legal_basis: {question: "Legal basis, e.g. „art. 6 alin. (1) lit. b) GDPR (executarea contractului)”"}
+      data_categories: {question: "Categories of personal data processed"}
+      data_subjects: {question: "Categories of data subjects (customers, visitors, employees…)"}
+      legitimate_interest: {question: "When the basis is legitimate interest: which interest", optional: true}
+  retention:
+    group: privacy
+    type: list
+    question: How long do you keep each category of personal data, and why?
+    item_fields:
+      data_category: {question: "Data category"}
+      period: {question: "Retention period (e.g. „10 ani”)"}
+      basis: {question: "Basis for the period (law or reason)"}
+  processors:
+    group: privacy
+    type: list
+    question: Which service providers receive personal data (hosting, payments, e-mail, analytics, couriers…)?
+    hint: The proposed list comes from the code scan; confirm, correct and complete it.
+    propose:
+      signal_vendors:
+        payments: procesarea plăților online
+        analytics: analiza traficului pe site
+        advertising: publicitate și remarketing
+        newsletter: transmiterea newsletterului
+        email: transmiterea e-mailurilor
+        hosting: găzduirea site-ului
+        ai: funcționalități bazate pe inteligență artificială
+        support: asistență clienți (chat)
+        error_tracking: monitorizarea erorilor
+        maps: afișarea hărților
+    item_fields:
+      name: {question: "Provider name"}
+      purpose: {question: "What they do for you (Romanian phrase)"}
+      country: {question: "Country or countries where they process the data (ISO codes, e.g. IE, US)"}
+      transfer_mechanism: {question: "For transfers outside the EEA: the safeguard (e.g. „clauze contractuale standard”, „cadrul UE-SUA privind protecția datelor”)", optional: true}
+      address: {question: "Provider address (DPA annex IV)", optional: true}
+      contact: {question: "Provider contact person / e-mail (DPA annex IV)", optional: true}
+  indirect_sources:
+    group: privacy
+    type: list
+    optional: true
+    question: Do you obtain personal data from sources other than the person themselves (partners, public registers, marketplaces)? Which data, from where?
+    hint: GDPR art. 14. Leave empty if none.
+    item_fields:
+      data_categories: {question: "Data categories"}
+      source: {question: "Source"}
+  transfers.outside_eea:
+    group: privacy
+    type: bool
+    source: derived
+    derive: {outside_eea: processors, field: country}
+    question: Does any recipient process personal data outside the EEA?
+  automated_decisions.exists:
+    group: privacy
+    type: bool
+    question: Do you take decisions based solely on automated processing that have legal or similarly significant effects on people (GDPR art. 22)?
+    default: false
+  automated_decisions.description:
+    group: privacy
+    type: text
+    question: Describe those automated decisions - the logic involved, their significance and consequences.
+  controllers:
+    group: privacy
+    type: list
+    question: On whose behalf do you process personal data as a processor (clients/controllers), and for which activities?
+    item_fields:
+      name: {question: "Controller (client) name"}
+      contact: {question: "Controller contact"}
+      activities: {question: "Processing activities carried out for them"}
+  security.measures:
+    group: privacy
+    type: list
+    items: string
+    question: Which technical and organisational security measures protect personal data (encryption, access control, backups, training…)?
+    hint: Romanian phrases, one per measure (GDPR art. 32).
+  security.backup_retention:
+    group: privacy
+    optional: true
+    question: At most how long do deleted data persist in backups before they are overwritten (e.g. „30 de zile”)?
+    hint: Leave empty to omit the sentence from the privacy policy.
+
+  # --- DPO ------------------------------------------------------------------------
+  dpo.appointed:
+    group: dpo
+    type: bool
+    question: Have you appointed a data protection officer (DPO)?
+  dpo.name:
+    group: dpo
+    question: What is the DPO's name (person or firm)?
+  dpo.email:
+    group: dpo
+    type: email
+    question: What is the DPO's e-mail address?
+
+  # --- cookies --------------------------------------------------------------------
+  cookies:
+    group: cookies
+    type: list
+    question: Which cookies does the site set (name, provider, purpose, category, duration)?
+    hint: The website crawl fills this (provenance observed:web); ask only for what it left out (unknown cookies' category / purpose), or copy from the consent manager's cookie list.
+    item_fields:
+      name: {question: "Cookie name"}
+      provider: {question: "Who sets it (first party or provider)"}
+      purpose: {question: "Purpose (Romanian phrase)"}
+      category: {question: "Category", type: enum, values: [necesare, preferințe, statistici, marketing]}
+      duration: {question: "Lifetime (e.g. „sesiune”, „1 an”)"}
+  consent.manager:
+    group: cookies
+    optional: true
+    question: Which consent management platform (cookie banner) do you use (Cookiebot, OneTrust, CookieYes, own…)?
+  consent.withdraw_method:
+    group: cookies
+    question: How can users reopen the cookie settings to change their choice?
+    hint: Romanian phrase, e.g. „linkul «Setări cookie-uri» din subsolul paginii”.
+  consent.validity:
+    group: cookies
+    question: How long is a cookie choice kept before asking again?
+    default: 6 luni
+    default_note: common practice; consent must be renewable at any time
+  consent.proof_retention:
+    group: cookies
+    optional: true
+    question: How long do you keep the log that proves each visitor's cookie consent (e.g. „36 de luni”)?
+    hint: Unanswered, the cookie policy says it is kept for the general 3-year limitation period.
+  cookieless_tools:
+    group: cookies
+    type: list
+    optional: true
+    question: Do you use tools that, as configured, neither store nor read anything on the visitor's device (e.g. a cookieless visit counter, an anti-bot check)? For each - name, provider, purpose, data processed, legal basis.
+    hint: Listed in the cookie and privacy policies as not needing cookie consent. Leave empty if none.
+    item_fields:
+      name: {question: "Tool name"}
+      provider: {question: "Provider (empty = the company itself)", optional: true}
+      purpose: {question: "Purpose (Romanian phrase)"}
+      data: {question: "Data processed (Romanian phrase, e.g. „adresa IP trunchiată, pagina vizitată”)"}
+      legal_basis: {question: "Legal basis, e.g. „art. 6 alin. (1) lit. f) GDPR (interes legitim)”", optional: true}
+  consent.has_preferences:
+    group: cookies
+    type: bool
+    source: derived
+    derive: {any_item: cookies, field: category, equals: preferințe}
+  consent.has_statistics:
+    group: cookies
+    type: bool
+    source: derived
+    derive: {any_item: cookies, field: category, equals: statistici}
+  consent.has_marketing:
+    group: cookies
+    type: bool
+    source: derived
+    derive: {any_item: cookies, field: category, equals: marketing}
+
+  # --- newsletter -----------------------------------------------------------------
+  newsletter.provider:
+    group: newsletter
+    question: Which e-mail service sends the newsletter (Mailchimp, Brevo, own server…)?
+    propose: {signal_vendor: newsletter}
+  newsletter.content:
+    group: newsletter
+    question: What does the newsletter contain (Romanian noun phrase, e.g. „noutăți, oferte și promoții”)?
+  newsletter.frequency:
+    group: newsletter
+    question: How often is it sent (e.g. „un mesaj pe săptămână”)?
+  newsletter.proof_retention:
+    group: newsletter
+    question: How long do you keep proof of consent after someone unsubscribes?
+    default: 3 ani
+    default_note: general limitation period (Codul civil art. 2517) for defending a claim
+  newsletter.double_opt_in:
+    group: newsletter
+    type: bool
+    question: Do subscribers confirm by clicking a link in an e-mail (double opt-in)?
+  newsletter.tracking:
+    group: newsletter
+    type: bool
+    question: Do you track opens and clicks in the newsletter (tracking pixels / links)?
+  newsletter.soft_opt_in:
+    group: newsletter
+    type: bool
+    question: Do you send marketing e-mails to existing customers without separate consent (soft opt-in, Legea 506/2004 art. 12(2))?
+  newsletter.sms:
+    group: newsletter
+    type: bool
+    question: Do you also send marketing by SMS?
+
+  # --- SaaS -----------------------------------------------------------------------
+  service.name:
+    group: saas
+    optional: true
+    fallback: site.name
+    question: What is the commercial name of the service / app?
+    propose: {same_as: site.name}
+  service.description:
+    group: saas
+    question: In one sentence, what does the service do (Romanian)?
+  service.min_age:
+    group: saas
+    type: int
+    question: What is the minimum age to create an account?
+    default: 18
+  service.hosting_location:
+    group: saas
+    question: Where is customer data hosted (e.g. „Uniunea Europeană (Frankfurt, Germania)”)?
+  service.export_formats:
+    group: saas
+    question: In which formats can customers export their data (e.g. „CSV, JSON”)?
+  service.exportable_data:
+    group: saas
+    type: text
+    question: Which data can customers export (exhaustive description, Data Act art. 25)?
+  service.export_exclusions:
+    group: saas
+    optional: true
+    question: Which data is excluded from export (e.g. internal logs)?
+  service.data_extraction_days:
+    group: saas
+    type: int
+    default: 30
+    default_note: minimum under the Data Act art. 25
+    question: After termination, for how many days can customers still extract their data?
+  service.data_deletion_days:
+    group: saas
+    type: int
+    question: After how many days is customer data fully erased after termination?
+  service.availability_target:
+    group: saas
+    question: What availability do you commit to (e.g. „99,5%”)?
+  service.status_page_url:
+    group: saas
+    type: url
+    optional: true
+    question: Is there a public status page? Its URL?
+  service.maintenance_window:
+    group: saas
+    question: When does planned maintenance usually happen?
+  service.support_channels:
+    group: saas
+    question: Through which channels do you offer support?
+  service.support_hours:
+    group: saas
+    optional: true
+    question: What are the support hours?
+  service.beta_features:
+    group: saas
+    type: bool
+    question: Do you offer beta / preview features?
+  service.liability_cap_months:
+    group: saas
+    type: int
+    question: For business customers, cap liability at how many months of fees paid?
+  service.free_plan:
+    group: saas
+    type: bool
+    question: Is there a free plan?
+  service.digital_content_examples:
+    group: saas
+    optional: true
+    question: Do you sell digital content separately from the subscription (credits, downloadable templates)? Examples?
+  service.report_url:
+    group: saas
+    type: url
+    optional: true
+    question: Is there a form for reporting illegal content (DSA art. 16)? Its URL?
+  service.automated_moderation:
+    group: saas
+    type: bool
+    question: Do you use automated tools to moderate user content?
+  service.usage_limits:
+    group: saas
+    type: list
+    optional: true
+    question: Are there fair-use limits per plan resource?
+    item_fields:
+      resource: {question: "Resource (e.g. „apeluri API”)"}
+      limit: {question: "Limit (e.g. „10.000 pe lună”)"}
+
+  # --- subscription ---------------------------------------------------------------
+  subscription.plans:
+    group: subscription
+    type: list
+    question: Which subscription plans do you offer?
+    item_fields:
+      name: {question: "Plan name"}
+      price: {question: "Price as displayed, with currency (B2C: including VAT)"}
+      billing_period: {question: "Billing period (e.g. „lunar”, „anual”)"}
+      description: {question: "Short description"}
+  subscription.pricing_url:
+    group: subscription
+    type: url
+    question: At what URL is the pricing page?
+  subscription.trial_days:
+    group: subscription
+    type: int
+    optional: true
+    question: Is there a free trial? How many days?
+  subscription.trial_reminder_days:
+    group: subscription
+    type: int
+    question: How many days before a trial converts to paid do you send a reminder?
+  subscription.annual_plans:
+    group: subscription
+    type: bool
+    question: Do you offer annual billing?
+  subscription.renewal_reminder_days:
+    group: subscription
+    type: int
+    question: How many days before an annual renewal do you send a reminder?
+  subscription.price_change_notice_days:
+    group: subscription
+    type: int
+    question: How many days' notice do you give before a price change?
+    default_note: Legea 193/2000 Anexa lit. a), p) requires reasonable notice
+  subscription.cancellation_path:
+    group: subscription
+    question: Where in the app do users cancel (e.g. „Cont › Facturare › Anulează abonamentul”)?
+  subscription.payment_grace_days:
+    group: subscription
+    type: int
+    question: How many days after a failed payment before access is suspended?
+  subscription.prorated_refunds:
+    group: subscription
+    type: bool
+    question: On cancellation, do you refund unused prepaid periods pro rata?
+
+  # --- platform (business partners) ----------------------------------------------
+  marketplace.transactions:
+    group: platform
+    type: bool
+    ask_if: business.marketplace
+    question: Do users conclude contracts with the partners through the site itself (order, book or pay on the site)? Answer no if the site only lists partners or forwards enquiries (directory / lead generation).
+    hint: Yes makes it an online marketplace (OUG 34/2014 art. 2 pct. 17); it adds OUG 34/2014 art. 6^1 information, DSA art. 30-31 trader traceability and product-safety duties.
+  marketplace.lead_requests:
+    group: platform
+    type: bool
+    ask_if: business.marketplace
+    question: Can users send quote or information requests to partners through a form on the site?
+    hint: Partners then receive the requester's data as independent controllers.
+  marketplace.unclaimed_profiles:
+    group: platform
+    type: bool
+    ask_if: business.marketplace
+    question: Do you create partner profiles from public sources before the business has signed up (unclaimed profiles they can later claim or have removed)?
+  marketplace.labels:
+    group: platform
+    optional: true
+    ask_if: business.marketplace
+    question: Which labels can partner profiles carry and what does each mean (e.g. „«Premium» – partener cu abonament plătit; «Verificat» – identitate verificată”)?
+    hint: Romanian phrase. Leave empty if none.
+  marketplace.lead_response_days:
+    group: platform
+    type: int
+    optional: true
+    ask_if: business.marketplace
+    question: Within how many working days must partners answer quote requests?
+    hint: Leave empty if there is no fixed term.
+  marketplace.obligations_split:
+    group: platform
+    type: text
+    ask_if: business.marketplace
+    question: How are the obligations of a contract concluded on the site split between the partner and you, as a Romanian clause (e.g. „Partenerul răspunde pentru livrare, retur și garanție; Societatea, pentru funcționarea Platformei și procesarea plăților”)?
+    hint: OUG 34/2014 art. 6^1 lit. d). Used only when marketplace.transactions is true.
+  ranking.parameters:
+    group: platform
+    type: list
+    ask_if: business.marketplace
+    question: Which main parameters decide the order of partners and offers in results, from most to least important, and why does each matter?
+    hint: Legea 363/2007 art. 7 alin. (4^1); P2B art. 5; DSA art. 27. Romanian phrases; no need to disclose the algorithm.
+    item_fields:
+      parameter: {question: "Parameter (Romanian phrase, e.g. „relevanța față de căutare”)"}
+      reason: {question: "Why it matters, completing „întrucât …” (e.g. „arată cât de bine corespunde oferta căutării”)"}
+  ranking.paid:
+    group: platform
+    type: bool
+    ask_if: business.marketplace
+    question: Can partners pay to influence their ranking or placement (paid plans, promoted listings)?
+  ranking.paid_label:
+    group: platform
+    optional: true
+    ask_if: business.marketplace
+    question: Which label marks promoted results?
+    default: Promovat
+    default_note: paid placement must be clearly disclosed (Legea 363/2007 Anexa nr. 1 pct. 24); any clear label works
+  ranking.paid_description:
+    group: platform
+    type: text
+    optional: true
+    ask_if: business.marketplace
+    question: How does payment influence ranking or placement, as a Romanian phrase?
+    hint: P2B art. 5(3). Unanswered, the partner terms describe paid plans and promoted listings shown in highlighted, labelled positions.
+  ranking.page_url:
+    group: platform
+    type: url
+    optional: true
+    ask_if: business.marketplace
+    question: Is there a page explaining to users how results are ranked? Its URL?
+  ranking.options:
+    group: platform
+    optional: true
+    ask_if: business.marketplace
+    question: How can users change the order of results (e.g. „după preț, după notă sau după distanță”)?
+    hint: DSA art. 27(1). Romanian phrase; leave empty if they cannot.
+  p2b.change_notice_days:
+    group: platform
+    type: int
+    ask_if: business.marketplace
+    question: How many days' notice do partners get before changes to the partner terms take effect?
+    default: 15
+    default_note: statutory minimum (P2B art. 3(2)); longer when partners need to make significant adaptations
+  p2b.termination_notice_days:
+    group: platform
+    type: int
+    ask_if: business.marketplace
+    question: How many days' notice do partners get before you terminate their contract?
+    default: 30
+    default_note: statutory minimum (P2B art. 4(2)), except the art. 4(4) cases
+  p2b.mediators:
+    group: platform
+    type: list
+    ask_if: business.marketplace and not company.small_enterprise
+    question: Which (at least two) mediators are you willing to use for disputes with partners?
+    hint: P2B art. 12; not required for micro and small enterprises (art. 12(7)). Mediators must be outside the company and its group.
+    item_fields:
+      name: {question: "Mediator name"}
+      contact: {question: "Contact (address, e-mail or website)", optional: true}
+  p2b.other_channels:
+    group: platform
+    type: text
+    ask_if: business.marketplace
+    question: Do you market partners' offers through other distribution channels or affiliate programmes? Which, as a Romanian sentence?
+    hint: P2B art. 3(1)(d). If none, answer with an empty string ("") and the terms say so; unanswered renders a gap.
+  p2b.ancillary_services:
+    group: platform
+    type: text
+    ask_if: business.marketplace
+    question: Do you offer users ancillary goods or services alongside partners' offers (e.g. financing, insurance, delivery)? Describe them as a Romanian sentence.
+    hint: P2B art. 6. If none, answer with an empty string ("") and the terms say so; unanswered renders a gap.
+  p2b.differentiated_treatment:
+    group: platform
+    type: text
+    ask_if: business.marketplace
+    question: Do you or companies you control offer goods or services on the platform in competition with partners, or treat some partners differently (ranking, data access, fees)? Describe it as a Romanian sentence.
+    hint: P2B art. 7. If none, answer with an empty string ("") and the terms say so; unanswered renders a gap.
+  p2b.parity_clauses:
+    group: platform
+    type: text
+    ask_if: business.marketplace
+    question: Do you restrict partners from offering the same goods or services on different terms through other channels (parity clauses)? If so, describe the restriction and its grounds as a Romanian sentence.
+    hint: P2B art. 10. If none, answer with an empty string ("") and the terms say so; unanswered renders a gap.
+  p2b.data_access_details:
+    group: platform
+    type: text
+    optional: true
+    ask_if: business.marketplace
+    question: Anything to add to the standard description of who can access which data generated on the platform (you, partners, third parties), as Romanian sentences?
+    hint: P2B art. 9. Leave empty if the standard description is accurate.
+
+  # --- reviews and moderation -----------------------------------------------------
+  reviews.verified:
+    group: reviews
+    type: bool
+    ask_if: signals.reviews or signals.ugc
+    question: Do you check that reviews come from consumers who actually used or bought what they review (e.g. only verified buyers can review)?
+    hint: Legea 363/2007 art. 7 alin. (6); claiming verification without reasonable and proportionate checks is banned (Anexa nr. 1 pct. 26). No renders the "not individually verified" wording.
+  reviews.verification_measures:
+    group: reviews
+    type: list
+    items: string
+    ask_if: signals.reviews or signals.ugc
+    question: Which concrete measures do you take to ensure reviews are genuine?
+    hint: Romanian phrases, one per measure (e.g. „trimitem invitații de evaluare numai după livrarea comenzii”, „o singură recenzie pe cont pentru aceeași experiență”).
+  reviews.subject:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: What do reviews cover, as an articulated Romanian noun phrase (e.g. „produsele comercializate pe Site”, „serviciile Partenerilor”)?
+  reviews.rating_scale:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: What is the rating scale (e.g. „de la 1 la 5 stele”)?
+  reviews.display_name:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: How is the review author shown (e.g. „prenumele și inițiala numelui de familie ale autorului”)?
+  reviews.sort_order:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: In what order are reviews shown by default (e.g. „de la cea mai recentă la cea mai veche”)?
+  reviews.sort_options:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: Which other orderings can users choose (e.g. „după notă”)?
+    hint: Romanian phrase completing „Utilizatorii le pot ordona și …”. Leave empty if none.
+  reviews.owner_reply:
+    group: reviews
+    type: bool
+    ask_if: signals.reviews or signals.ugc
+    question: Can the reviewed party (you or the partner) publish a public reply to a review?
+  reviews.incentives:
+    group: reviews
+    optional: true
+    ask_if: signals.reviews or signals.ugc
+    question: Do you offer anything in exchange for leaving a review (discount, loyalty points…)? What, as a Romanian phrase?
+    hint: Incentivised reviews must be disclosed and the incentive must not depend on the review being positive. Leave empty if none.
+  reviews.anonymised_on_deletion:
+    group: reviews
+    type: bool
+    ask_if: signals.reviews or signals.ugc
+    question: When a user deletes their account, do their reviews stay published without identifying the author?
+  moderation.timing:
+    group: reviews
+    ask_if: signals.reviews or signals.ugc or business.marketplace
+    question: When do you check user content - before publication, after publication, or both?
+    hint: Romanian phrase completing „Verificăm conținutul …” (e.g. „după publicare”, „înainte de publicare”, „atât înainte, cât și după publicare”) (DSA art. 14).
+  moderation.appeal_response_days:
+    group: reviews
+    type: int
+    ask_if: signals.reviews or signals.ugc or business.marketplace
+    question: Within how many working days do you answer an appeal against a moderation decision?
+    default: 15
+    default_note: business commitment; the DSA (art. 20) only requires timely handling
+
+  # --- AI -------------------------------------------------------------------------
+  ai_systems:
+    group: ai
+    type: list
+    question: Which AI features do you offer, what do they do, which model/provider powers them, and are you the provider or deployer?
+    item_fields:
+      name: {question: "Feature name"}
+      purpose: {question: "What it does (Romanian)"}
+      model_provider: {question: "Model / technology provider (e.g. OpenAI GPT-4o)"}
+      role: {question: "Our role under the AI Act art. 3", type: enum, values: [furnizor, implementator]}
+  ai.chatbot:
+    group: ai
+    type: bool
+    question: Do users interact with an AI chatbot or assistant?
+  ai.chatbot_topics:
+    group: ai
+    question: Which topics does the chatbot cover?
+  ai.human_response_time:
+    group: ai
+    optional: true
+    question: When a conversation is handed to a human, how soon do they answer?
+  ai.generative:
+    group: ai
+    type: bool
+    question: Can users generate content (text, images, audio, video) with AI?
+  ai.content_types:
+    group: ai
+    question: Which content types can be generated?
+  ai.marking_method:
+    group: ai
+    question: How is AI-generated content marked (e.g. „metadate C2PA și filigrane digitale”)?
+  ai.deepfakes:
+    group: ai
+    type: bool
+    question: Do you yourselves publish deepfakes (realistic AI-generated images, audio or video of people or events)?
+  ai.public_interest_text:
+    group: ai
+    type: bool
+    question: Do you publish AI-generated text on matters of public interest without human editorial review?
+  ai.emotion_or_biometric:
+    group: ai
+    type: bool
+    question: Do you use emotion recognition or biometric categorisation?
+  ai.emotion_or_biometric_description:
+    group: ai
+    type: text
+    question: Describe the emotion recognition / biometric categorisation used.
+  ai.human_oversight:
+    group: ai
+    type: text
+    question: How do humans oversee the AI outputs?
+  ai.personal_data:
+    group: ai
+    type: bool
+    question: Do the AI features process personal data?
+  ai.transfers_outside_eea:
+    group: ai
+    type: bool
+    question: Does the AI provider process that data outside the EEA?
+  ai.retention:
+    group: ai
+    question: How long are AI inputs and outputs kept?
+  ai.trains_on_user_data:
+    group: ai
+    type: bool
+    question: Are users' inputs used to train or improve AI models?
+  ai.training_basis:
+    group: ai
+    question: On what legal basis are users' inputs used for training?
+
+  # --- security -------------------------------------------------------------------
+  security.incident_contact:
+    group: security
+    question: Who coordinates security incidents (name/position and contact)?
+  security.scope:
+    group: security
+    type: list
+    items: string
+    question: Which systems are covered by the vulnerability disclosure policy (domains, apps, APIs)?
+    propose: {format: "{site.url}"}
+  security.out_of_scope:
+    group: security
+    type: list
+    items: string
+    optional: true
+    question: Which systems or test types are out of scope (e.g. third-party services, denial of service)?
+  security.contact_email:
+    group: security
+    type: email
+    optional: true
+    fallback: contact.email
+    question: Which e-mail address receives vulnerability reports (e.g. security@…)?
+    propose: {same_as: contact.email}
+  security.contact_url:
+    group: security
+    type: url
+    optional: true
+    question: Is there a web form for vulnerability reports? Its URL?
+  security.encryption_url:
+    group: security
+    type: url
+    optional: true
+    question: Is there an OpenPGP public key for encrypted reports? Its URL?
+  security.ack_days:
+    group: security
+    type: int
+    question: Within how many working days do you acknowledge a vulnerability report?
+  security.triage_days:
+    group: security
+    type: int
+    question: Within how many working days do you triage a report?
+  security.disclosure_days:
+    group: security
+    type: int
+    question: How many days is the coordinated-disclosure window?
+  security.acknowledgments_url:
+    group: security
+    type: url
+    optional: true
+    question: Is there a security hall of fame page? Its URL?
+  security.bug_bounty_url:
+    group: security
+    type: url
+    optional: true
+    question: Is there a bug bounty programme? Its URL?
+  security.hiring_url:
+    group: security
+    type: url
+    optional: true
+    question: Is there a security jobs page? Its URL?
+  security.csaf_url:
+    group: security
+    type: url
+    optional: true
+    question: Do you publish CSAF provider metadata? Its URL?
+  security.nis2_entity:
+    group: security
+    type: bool
+    question: Is the company an essential or important entity under NIS2 (OUG 155/2024)?
+  security.report_retention:
+    group: security
+    question: How long do you keep vulnerability reports?
+  security.expires:
+    group: security
+    type: date
+    question: Until when is security.txt valid (less than one year ahead)?
+    propose: {today_plus_days: 364, date_format: rfc3339}
+  security.preferred_languages:
+    group: security
+    question: In which languages can reports be written?
+  security.canonical_url:
+    group: security
+    type: url
+    optional: true
+    question: What is the canonical URL of security.txt?
+    propose: {format: "{site.url}/.well-known/security.txt"}
+
+  # --- accessibility --------------------------------------------------------------
+  accessibility.in_scope:
+    group: accessibility
+    type: bool
+    question: Is the service covered by the accessibility law Legea 232/2022 (e-commerce, banking, e-books, electronic communications, audiovisual, passenger transport)?
+  accessibility.microenterprise:
+    group: accessibility
+    type: bool
+    question: Is the company a microenterprise (fewer than 10 employees and turnover or balance sheet of at most 2 million EUR)?
+  accessibility.service_type:
+    group: accessibility
+    type: enum
+    values: [comert_electronic, comunicatii_electronice, bancar, audiovizual, transport]
+    default: comert_electronic
+    question: Which kind of service is it (selects the competent authority)?
+  accessibility.status:
+    group: accessibility
+    type: enum
+    values: [conform, parțial conform, neconform]
+    question: How compliant is the site with the accessibility requirements?
+  accessibility.standard:
+    group: accessibility
+    question: Which standard was it assessed against?
+  accessibility.review_date:
+    group: accessibility
+    type: date
+    optional: true
+    question: When was the accessibility statement last reviewed?
+  accessibility.assessment_date:
+    group: accessibility
+    type: date
+    question: When was the latest accessibility assessment?
+  accessibility.assessment_method:
+    group: accessibility
+    question: How was it assessed (e.g. „autoevaluare”, „audit extern realizat de …”)?
+  accessibility.has_mobile_app:
+    group: accessibility
+    type: bool
+    question: Is there also a mobile app?
+  accessibility.main_functions:
+    group: accessibility
+    question: What are the main functions of the service (Romanian phrase)?
+  accessibility.help_url:
+    group: accessibility
+    type: url
+    optional: true
+    fallback: site.url
+    question: Is there a help / FAQ page? Its URL?
+  accessibility.features:
+    group: accessibility
+    type: list
+    items: string
+    question: Which accessibility features does the site offer (keyboard navigation, text alternatives, contrast…)?
+  accessibility.technologies:
+    group: accessibility
+    question: Which technologies does accessibility rely on?
+  accessibility.known_issues:
+    group: accessibility
+    type: list
+    optional: true
+    question: Are there known accessibility problems? For each, what is the accessible alternative and when will it be fixed?
+    item_fields:
+      issue: {question: "Issue"}
+      workaround: {question: "Accessible alternative"}
+      fix_date: {question: "Planned fix date", type: date}
+  accessibility.burden_exceptions:
+    group: accessibility
+    type: list
+    optional: true
+    question: Do you rely on the disproportionate-burden exception for any element? Which, and why?
+    item_fields:
+      element: {question: "Element"}
+      justification: {question: "Justification"}
+      assessment_date: {question: "Date of the assessment", type: date}
+  accessibility.contact_email:
+    group: accessibility
+    type: email
+    optional: true
+    fallback: contact.email
+    question: Which e-mail address receives accessibility feedback?
+    propose: {same_as: contact.email}
+  accessibility.response_days:
+    group: accessibility
+    type: int
+    question: Within how many working days do you answer accessibility feedback?
+
+  # --- links ----------------------------------------------------------------------
+  links.privacy_policy:
+    group: links
+    type: url
+    question: At what URL is the privacy policy published?
+    propose: {format: "{site.url}/politica-de-confidentialitate"}
+  links.cookie_policy:
+    group: links
+    type: url
+    question: At what URL is the cookie policy published?
+    propose: {format: "{site.url}/politica-de-cookie-uri"}
+  links.newsletter_notice:
+    group: links
+    type: url
+    question: At what URL is the newsletter information notice published?
+    propose: {format: "{site.url}/nota-de-informare-newsletter"}
+  links.terms:
+    group: links
+    type: url
+    question: At what URL are the terms and conditions published?
+    propose: {format: "{site.url}/termeni-si-conditii"}
+  links.subscription_terms:
+    group: links
+    type: url
+    question: At what URL are the subscription terms published?
+    propose: {format: "{site.url}/termeni-abonament"}
+  links.acceptable_use:
+    group: links
+    type: url
+    question: At what URL is the acceptable use policy published?
+    propose: {format: "{site.url}/politica-de-utilizare-acceptabila"}
+  links.ai_transparency:
+    group: links
+    type: url
+    question: At what URL is the AI transparency notice published?
+    propose: {format: "{site.url}/transparenta-ia"}
+  links.vulnerability_disclosure:
+    group: links
+    type: url
+    question: At what URL is the vulnerability disclosure policy published?
+    propose: {format: "{site.url}/politica-de-divulgare-a-vulnerabilitatilor"}
+  links.dpa:
+    group: links
+    type: url
+    question: At what URL is the data processing agreement published?
+    propose: {format: "{site.url}/acord-prelucrare-date"}
+  links.review_policy:
+    group: links
+    type: url
+    ask_if: signals.reviews or signals.ugc
+    question: At what URL is the review and moderation policy published?
+    propose: {format: "{site.url}/politica-de-recenzii-si-moderare"}
+  links.business_terms:
+    group: links
+    type: url
+    ask_if: business.marketplace
+    question: At what URL are the terms for business partners published?
+    propose: {format: "{site.url}/termeni-si-conditii-pentru-parteneri"}
+
+  # --- DPA (per contract) ---------------------------------------------------------
+  counterparty.legal_name: {group: dpa, source: per_contract, question: "Legal name of the other party to the DPA"}
+  counterparty.cui: {group: dpa, source: per_contract, question: "Other party's CUI / registration number"}
+  counterparty.address: {group: dpa, source: per_contract, question: "Other party's registered address"}
+  counterparty.contact_person: {group: dpa, source: per_contract, question: "Other party's contact person (name, position)"}
+  counterparty.email: {group: dpa, source: per_contract, type: email, question: "Other party's contact e-mail"}
+  counterparty.security_measures: {group: dpa, source: per_contract, type: text, question: "Processor's technical and organisational measures (when they are the processor)"}
+  counterparty.subprocessors: {group: dpa, source: per_contract, type: text, question: "Processor's sub-processors (when they are the processor)"}
+  dpa.main_contract: {group: dpa, source: per_contract, question: "The main contract this DPA is annexed to (title, number, date)"}
+  dpa.data_subjects: {group: dpa, source: per_contract, question: "Categories of data subjects under this contract"}
+  dpa.data_categories: {group: dpa, source: per_contract, question: "Categories of personal data under this contract"}
+  dpa.sensitive_data: {group: dpa, source: per_contract, question: "Sensitive data processed, and the safeguards applied (or „Nu este cazul”)"}
+  dpa.nature: {group: dpa, source: per_contract, question: "Nature of the processing"}
+  dpa.purpose: {group: dpa, source: per_contract, question: "Purpose of the processing"}
+  dpa.duration: {group: dpa, source: per_contract, question: "Duration of the processing"}
+  dpa.subprocessor_authorisation: {group: dpa, source: per_contract, type: enum, values: [specifică, generală], question: "Sub-processor authorisation: specific or general"}
+  dpa.subprocessor_notice_period: {group: dpa, source: per_contract, question: "Notice before adding a sub-processor (e.g. „30 de zile”)"}
+  dpa.breach_notice_period: {group: dpa, source: per_contract, question: "Time to notify the controller of a breach (e.g. „48 de ore”)"}
+
+  # --- document metadata ----------------------------------------------------------
+  doc.effective_date: {group: document, source: generator, type: date, question: "Effective date (defaults to the generation date)"}
+  doc.version: {group: document, source: generator, question: "Document version (defaults to 1.0)"}

@@ -1,0 +1,9 @@
+source "https://rubygems.org"
+
+gem "rails", "~> 8.0"
+gem "pg"
+gem "devise"
+gem "ruby-openai"
+gem "mailgun-ruby", require: "mailgun"
+gem "bugsnag"
+gem "cloudinary"

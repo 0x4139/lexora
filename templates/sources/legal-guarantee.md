@@ -49,7 +49,7 @@ Inventory: 071 Legal Guarantee of Conformity Policy, 072 Commercial Warranty Pol
 - The template *says* the harmonised notice is shown on product pages. That is only true if the site actually embeds the official graphic (non-editable, colour, with a QR code). Lexora should check product pages and flag a missing notice as a gap in the compliance report. It cannot be "generated" as text.
 - The commercial-guarantee certificate (art. 15(5)-(7)) is a separate document handed over at delivery. This page summarises it but does not replace it.
 
-## Uncertain points / needs legal review
+## Open points for legal review
 
 1. **OUG 141/2021 art. 10(2): 5 years** for single-act supply of digital content. This is what the consolidated text says (the Directive only sets a 2-year floor). It was verified on the official portal, but it is unusual, so confirm it.
 2. **Romanian-language version of the harmonised notice.** I could not read the RO graphic. EUR-Lex refused automated access and the OJ PDF has the annex as an image. Download the RO assets from the Commission's publication page before going live.

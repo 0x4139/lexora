@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<form action="https://secure.euplatesc.ro/tdsprocess/tranzactd.php" method="post">
+  <input type="hidden" name="amount" value="{{ order.total }}">
+  <input type="hidden" name="curr" value="RON">
+  <button type="submit">Plătește cu cardul</button>
+</form>
+{% endblock %}

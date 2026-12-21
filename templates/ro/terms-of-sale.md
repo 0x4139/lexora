@@ -35,6 +35,8 @@ sources:
   - url: https://intercom.help/SellaviRO/ro/articles/12276458-pagina-termeni-și-condiții-șablon
     retrieved: 2026-12-21
     used_for: structura unui șablon românesc de T&C pentru magazine online (pașii tehnici de încheiere a contractului, clauze speciale pentru consumatori, plăți cu cardul)
+  - reference: "Private lawyer-drafted reference documents supplied by the project owner (October–November 2026)"
+    used_for: "formularea informării privind verificarea recenziilor și a interdicției recenziilor false"
 last_legal_check: 2026-12-21
 ---
 
@@ -83,8 +85,8 @@ Toate comunicările scrise transmise prin e-mail sunt păstrate pe un suport dur
 | Prețul total, cu toate taxele incluse, și costurile de livrare | Pagina Produsului, coșul de cumpărături și pagina de finalizare a comenzii; secțiunile „Prețuri și taxe” și „Reduceri de preț” |
 | Modalitățile de plată și de livrare, termenul de livrare, restricțiile de livrare | Secțiunile „Plata” și „Livrarea”; restricțiile și mijloacele de plată sunt afișate cel târziu la începutul procesului de comandă |
 {% if business.b2c %}| Dreptul de retragere, condițiile, termenul, procedura, funcția de retragere online și formularul de retragere | Secțiunea „Dreptul de retragere” și documentele „Informații privind dreptul de retragere” și „Formular standard de retragere” |
-| Excepțiile de la dreptul de retragere | Documentul „Informații privind dreptul de retragere” și pagina Produsului vizat |{% endif %}
-| Garanția legală de conformitate și, după caz, garanțiile comerciale și serviciile post-vânzare | Secțiunea „Garanții” |
+| Excepțiile de la dreptul de retragere | Documentul „Informații privind dreptul de retragere” și pagina Produsului vizat |
+{% endif %}| Garanția legală de conformitate și, după caz, garanțiile comerciale și serviciile post-vânzare | Secțiunea „Garanții” |
 | Politica de soluționare a reclamațiilor și mecanismele extrajudiciare | Secțiunea „Reclamații și soluționarea litigiilor” |
 
 Aceste informații fac parte integrantă din Contract și nu pot fi modificate decât prin acordul expres al părților (art. 6 alin. (5) din OUG nr. 34/2014). Toate informațiile contractuale sunt prezentate în limba română.
@@ -99,14 +101,15 @@ Pentru conținutul digital, pagina Produsului indică, după caz, funcționalita
 {% endif %}
 Acolo unde producătorul ne pune la dispoziție astfel de informații, pagina Produsului indică, de asemenea: punctajul posibilității de reparare; disponibilitatea, costul estimat și procedura de comandare a pieselor de schimb; disponibilitatea instrucțiunilor de reparare și întreținere și eventualele restricții de reparare; pentru bunurile cu elemente digitale și pentru conținutul digital, perioada minimă în care sunt furnizate actualizări de software.
 {% if signals.reviews %}
-**Recenzii.** Pe Site sunt publicate recenzii ale clienților. [DE COMPLETAT: dacă și cum verifică Vânzătorul că recenziile provin de la consumatori care au utilizat sau au achiziționat efectiv Produsul - de exemplu, „Publicăm doar recenzii transmise de clienți care au cumpărat Produsul de pe Site, pe baza unei invitații trimise după livrare.”] Informarea privind modul de verificare a recenziilor este obligatorie potrivit art. 7 alin. (6) din Legea nr. 363/2007.
+**Recenzii.** Pe Site sunt publicate recenzii ale clienților și oferim acces la toate recenziile privind Produsele, atât pozitive, cât și negative. {% if reviews.verified %}Publicăm numai recenzii provenite de la consumatori care au utilizat sau au achiziționat efectiv Produsul, pe care le verificăm astfel: {% elif reviews.verified is defined %}Nu verificăm individual dacă fiecare autor a utilizat sau a achiziționat efectiv Produsul, însă luăm următoarele măsuri pentru a limita recenziile neautentice: {% else %}[DE COMPLETAT: reviews.verified — dacă Vânzătorul verifică faptul că recenziile provin de la consumatori care au utilizat sau au achiziționat efectiv Produsul] Măsurile luate sunt: {% endif %}{% if reviews.verification_measures %}{% for m in reviews.verification_measures %}{{ m }}{% if not loop.last %}; {% endif %}{% endfor %}.{% else %}[DE COMPLETAT: reviews.verification_measures — de exemplu, „publicăm doar recenzii transmise de clienți care au cumpărat Produsul de pe Site, pe baza unei invitații trimise după livrare”].{% endif %} Informarea privind modul de verificare a recenziilor este obligatorie potrivit art. 7 alin. (6) din Legea nr. 363/2007. Nu publicăm și nu comandăm recenzii false și nu eliminăm recenziile pentru simplul motiv că sunt negative (Anexa nr. 1 pct. 26 și 27 din Legea nr. 363/2007).{% if reviews.incentives %} Unele recenzii sunt transmise în urma unei invitații însoțite de un avantaj ({{ reviews.incentives }}), acordat indiferent de caracterul pozitiv sau negativ al recenziei; aceste recenzii sunt marcate ca atare.{% endif %}{% if links.review_policy %} Regulile complete sunt descrise în [Politica de recenzii și moderare]({{ links.review_policy }}).{% endif %}
 {% endif %}
 ## Prețuri și taxe
 
 Prețurile Produselor sunt exprimate în lei (RON).{% if company.vat_payer %} Prețurile afișate sunt prețuri finale și includ taxa pe valoarea adăugată (TVA) în cota legală, precum și toate celelalte taxe aplicabile.{% else %} Vânzătorul nu este înregistrat în scopuri de TVA; prețurile afișate sunt prețuri finale și nu conțin TVA, iar facturile se emit fără TVA.{% endif %}
 
+{% if business.sells_goods %}
 Costurile de livrare nu sunt incluse în prețul Produsului, cu excepția cazului în care se indică altfel, și sunt afișate separat, în mod clar, în coșul de cumpărături și pe pagina de finalizare a comenzii, înainte de plasarea Comenzii. Costuri de livrare aplicabile: {{ delivery.costs }}.
-
+{% endif %}
 Prețul total de plată, cu toate taxele și costurile incluse, vă este afișat în mod clar și foarte vizibil imediat înainte de plasarea Comenzii. Nu veți suporta costuri suplimentare despre care nu ați fost informat înainte de plasarea Comenzii (art. 6 alin. (6) din OUG nr. 34/2014).
 
 Nu vă solicităm nicio plată suplimentară față de prețul Produselor fără consimțământul dumneavoastră expres. Opțiunile cu plată suplimentară (de exemplu, livrarea expresă, ambalarea cadou sau serviciile auxiliare) nu sunt niciodată preselectate (art. 22 din OUG nr. 34/2014).
@@ -154,7 +157,7 @@ Contractul se consideră încheiat în momentul în care vă transmitem, pe un s
 
 ## Anularea Comenzii
 
-**Anularea de către Cumpărător.** Puteți anula Comanda, fără costuri, până la predarea coletului către transportator, contactându-ne la {{ contact.email }} sau la {{ contact.phone }}{% if signals.accounts %} ori din secțiunea „Comenzile mele” a contului dumneavoastră{% endif %}. După predarea către transportator, Consumatorii se pot retrage din Contract potrivit secțiunii „Dreptul de retragere”.
+**Anularea de către Cumpărător.** Puteți anula Comanda, fără costuri, până la predarea coletului către transportator, contactându-ne la {{ contact.email }} sau la {{ contact.phone }}{% if signals.accounts %} ori din secțiunea „Comenzile mele” a contului dumneavoastră{% endif %}.{% if business.b2c %} După predarea către transportator, Consumatorii se pot retrage din Contract potrivit secțiunii „Dreptul de retragere”.{% endif %}
 
 **Indisponibilitatea Produsului după acceptarea Comenzii.** Dacă, după încheierea Contractului, un Produs nu mai poate fi livrat, vă informăm de îndată și vă propunem, după caz, un termen suplimentar de livrare sau un Produs echivalent, pe care îl puteți accepta ori refuza. Dacă refuzați sau dacă nu este posibilă nicio alternativă, Contractul încetează pentru Produsul respectiv și vă rambursăm sumele plătite pentru acesta fără întârzieri nejustificate și în cel mult 7 zile.
 
@@ -192,7 +195,7 @@ Detalii suplimentare se regăsesc în Politica de livrare publicată pe Site.
 {% endif %}{% if business.b2c %}
 ## Dreptul de retragere
 
-În calitate de Consumator, aveți dreptul de a vă retrage din Contract, fără a preciza motivele, în termen de {{ returns.period_days }}{% if returns.period_days >= 20 %} de{% endif %} zile{% if business.sells_goods %} de la ziua în care dumneavoastră sau o terță persoană indicată de dumneavoastră, alta decât transportatorul, intrați în posesia fizică a bunurilor{% endif %}{% if business.sells_digital %}{% if business.sells_goods %} sau, pentru conținutul digital care nu este livrat pe un suport material,{% endif %} de la data încheierii Contractului{% endif %}.
+În calitate de Consumator, aveți dreptul de a vă retrage din Contract, fără a preciza motivele, în termen de {{ returns.period_days }}{% if returns.period_days | default(14) >= 20 %} de{% endif %} zile{% if business.sells_goods %} de la ziua în care dumneavoastră sau o terță persoană indicată de dumneavoastră, alta decât transportatorul, intrați în posesia fizică a bunurilor{% endif %}{% if business.sells_digital %}{% if business.sells_goods %} sau, pentru conținutul digital care nu este livrat pe un suport material,{% endif %} de la data încheierii Contractului{% endif %}.
 
 Vă puteți exercita dreptul de retragere: (a) online, prin funcția „Retrageți-vă din contract aici”, disponibilă la {{ returns.withdrawal_url }}, urmată de apăsarea butonului „Confirmați retragerea”, caz în care vă transmitem, fără întârzieri nejustificate, o confirmare de primire pe e-mail, cu conținutul retragerii și data și ora transmiterii acesteia; (b) prin formularul standard de retragere; sau (c) prin orice altă declarație neechivocă transmisă prin poștă la {{ contact.address | default(company.address) }} ori prin e-mail la {{ contact.complaints_email | default(contact.email) }}.
 

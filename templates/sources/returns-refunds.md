@@ -44,7 +44,7 @@ Related documents: the standard withdrawal form and the right-of-withdrawal info
   - Annex A pt. 3 was replaced with new wording for the online option (in force since publication; not listed in art. III/IV).
 - The withdrawal rules themselves (14 days, refund, costs) are unchanged since OUG 58/2022.
 
-## Uncertain points / needs legal review
+## Open points for legal review
 
 1. **Partial withdrawal and delivery cost.** The template refunds standard delivery "în măsura în care acesta a fost plătit pentru produsele respective". This follows the Commission's CRD guidance logic, but OUG 34/2014 is silent on it. Review the wording.
 2. **Refusing a COD parcel** (shipping-delivery template): we treat refusal as withdrawal only if accompanied by a statement, and we retain the direct return cost only if the consumer was told they bear it. Some Romanian shops charge both shipping legs; that practice is risky and is not reproduced here.

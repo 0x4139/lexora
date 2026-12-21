@@ -37,7 +37,7 @@ Inventory: 009 Acceptable Use Policy, 095 Content Moderation Policy, 096 Notice 
 - **Reg. (EU) 2026/1744** (OJ L 24.7.2026, in force 27.7.2026) adds AI Act art. 5(1)(ba)–(bb), applicable **2.12.2026**.
 - **Legea 219/2026** amended Legea 506/2004 (cookies, art. 4). It does not affect the spam rule used here (seen in another agent's research; I did not read the full text myself).
 
-## Uncertain points / needs legal review
+## Open points for legal review
 
 1. **DSA micro and small enterprise exemption.** Under DSA art. 19, online platforms that are micro or small enterprises are exempt from Section 3 (incl. art. 20, 21, 23). The template still offers internal complaints and mentions out-of-court bodies, as good practice. This is harmless, but a reviewer may want to drop it for tiny B2B SaaS that are mere hosting services, not platforms. Art. 14, 16, 17 and 18 apply to all hosting providers.
 2. **Romanian Digital Services Coordinator.** The template names **ANCOM** as DSC under Legea 50/2024. I did not re-verify this for the task, nor whether any amendment changed it.
@@ -48,3 +48,7 @@ Inventory: 009 Acceptable Use Policy, 095 Content Moderation Policy, 096 Notice 
 ## Placeholders used
 
 `company.legal_name`, `company.cui`, `site.*`, `contact.email`, `business.ai_features`, `signals.ugc`, `doc.*`; new: `contact.abuse_email`, `service.name`, `service.report_url`, `service.automated_moderation`, `service.usage_limits[]` (`.resource`, `.limit`), `links.vulnerability_disclosure`, `links.terms`.
+
+## Reference drafts comparison
+
+A private lawyer-drafted SaaS terms document (November 2026) with an acceptable-use section was compared. Adopted, generalised: the ban on fake or paid reviews (now tied to Legea 363/2007 Anexa 1 pct. 26-27), the ban on collecting special-category data, full card data or passwords through customer forms unless agreed in writing, the ban on disproportionate resource use, and a fuller rule for commercial e-mail (identified sender, valid reply address, working unsubscribe link, prompt handling of opt-outs; Legea 365/2002 art. 6 alin. (1)). Not adopted: card-scheme prohibited-goods lists and a blanket pornography ban (business choices, not legal requirements).

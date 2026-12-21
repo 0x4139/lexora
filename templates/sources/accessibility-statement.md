@@ -46,7 +46,7 @@ The brief asked "ANPC / ANCOM / ADR". The answer is that a typical Lexora client
 - **Legea 232/2022 applies since 28.06.2025.** No amendments are recorded on legislatie.just.ro as of 21.12.2026.
 - **EN 301 549 v4.1.1** was published on 2.9.2026. OJ citation is unconfirmed, so the template default stays **v3.2.1 / WCAG 2.1 AA** (the version cited under the Web Accessibility Directive). Update `accessibility.standard` once v4.1.1 is cited.
 
-## Uncertain points / needs legal review
+## Open points for legal review
 
 1. **Transposition quirk in art. 4(5).** The Romanian text exempts microenterprises from the requirements in "alin. (3)". In the law that paragraph covers urban transport services, whereas in the Directive (art. 4(5)) it refers to the general services requirement. The intended meaning (all service microenterprises are exempt) is clear from the Directive. A lawyer should confirm that ADR reads it that way.
 2. **Is a SaaS product itself in scope?** Legea 232/2022 covers "e-commerce services" (art. 3 pt. 22: services provided at a distance, via websites and mobile apps, by electronic means, at the request of a consumer, with a view to concluding a consumer contract). A B2B-only SaaS is likely out of scope. A B2C SaaS is in scope at least for its sign-up and checkout journey. Whether the core application features are covered is debated. Set `accessibility.in_scope` per client after review.
