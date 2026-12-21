@@ -82,6 +82,19 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    third-party hosts loaded **before consent**, forms, and any `fail` check with its summary.
    If it exits with code 2 (no Chromium), show the install command it printed
    (`uvx --from 'playwright==1.60.*' playwright install chromium`) and ask before running it.
+   **Browser.** With `MORROW_URL` and `MORROW_API_KEY` set, the crawl runs on Morrow (`browser:
+   "morrow"`) in a throwaway profile (`lexora-<domain>-<timestamp>`, ro-RO, Europe/Bucharest,
+   `MORROW_PROXY` if set) that is deleted afterwards; otherwise on local Chromium, and the output
+   has a `browser_note` — mention once that Morrow (README "Optional: Morrow for crawling") copes
+   better with bot protection. `--browser morrow|chromium` overrides; `--keep-profile` keeps the
+   Morrow profile and prints its name (`morrow_profile`). If Morrow is set but unreachable or
+   rejects the key, the crawl exits with code 2 and prints the setup steps (`docker run …`):
+   show them and ask whether to fix Morrow or re-run with `--browser chromium`. **Never start
+   Docker or Morrow yourself.**
+   **Exit country.** `exit_ip_country` is where the crawl's traffic exited. If the output has
+   `warnings` (exit outside the EU/EEA), tell the user the site may show non-EU visitors a
+   different banner/cookies, so findings may not match what Romanian visitors see, and suggest
+   re-crawling from an EU exit (`MORROW_PROXY` with a Romanian/EU proxy).
    If the user only wants the website checks ("don't generate documents"), run it with
    `--checks-only`, report `checks.json`, and stop — skip steps 3–6.
 3. **Identify the company.** Ask for the CUI if not given, then:

@@ -5,8 +5,8 @@
 """Crawl a live website (read-only) and record what it does before consent, with evidence.
 
 Usage:
-    uv run scripts/crawl.py https://site.ro [--max-pages 30] [--out legal] [--browser chromium] [--checks-only]
-                                            [--delay 0.5]
+    uv run scripts/crawl.py https://site.ro [--max-pages 30] [--out legal] [--browser morrow|chromium]
+                                            [--keep-profile] [--checks-only] [--delay 0.5]
 
 Visits up to --max-pages same-site pages (www. and the apex count as one site),
 legal/footer links first, then contact, signup/account, cart and checkout. Honours
@@ -21,8 +21,12 @@ Writes:
   legal/.lexora/shots/*.png        screenshots
 
 --checks-only writes checks.json and screenshots but leaves signals.web.json (and so
-document generation) untouched. Needs Chromium:
-  uvx --from 'playwright==1.60.*' playwright install chromium
+document generation) untouched.
+
+Browser: Morrow when MORROW_URL and MORROW_API_KEY are set (a throwaway ro-RO profile per
+crawl, deleted afterwards unless --keep-profile; MORROW_PROXY optional), else local headless
+Chromium (uvx --from 'playwright==1.60.*' playwright install chromium). --browser overrides.
+The exit-IP country is recorded; a non-EU/EEA exit adds a warning.
 """
 
 from __future__ import annotations
@@ -42,8 +46,9 @@ from urllib.parse import unquote, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
 
 from lexlib import checks as checks_mod
-from lexlib import legal_pages, web_rules
+from lexlib import egress, legal_pages, web_rules
 from lexlib.browser import BACKENDS, BrowserSession, BrowserUnavailable, open_browser
+from lexlib.morrow import select_backend
 from lexlib.paths import OutputDir
 from lexlib.signals import Evidence, Signal, write
 from lexlib.text import slugify
@@ -536,12 +541,15 @@ def build_signals(meta: dict[str, Any]) -> tuple[list[Signal], dict[str, Any]]:
 # --- CLI --------------------------------------------------------------------------------------------
 
 def crawl(url: str, out: OutputDir, max_pages: int, browser: str = "chromium",
-          checks_only: bool = False, delay_s: float = 0.5) -> dict[str, Any]:
+          checks_only: bool = False, delay_s: float = 0.5, keep_profile: bool = False) -> dict[str, Any]:
     shots = out.work / "shots"
     if shots.exists():
         shutil.rmtree(shots)  # screenshots from a previous crawl would be stale evidence
-    with open_browser(browser, target=url) as session:
+    options = {"keep_profile": keep_profile} if browser == "morrow" else {}
+    with open_browser(browser, target=url, **options) as session:
+        exit_info = egress.lookup(session)
         meta = Crawler(session, url, max_pages, shots, delay_s=delay_s).run()
+    egress.merge(meta, exit_info)
     signals, aggregates = build_signals(meta)
     web_meta = {**meta, **aggregates}
     results = checks_mod.run_all(checks_mod.CheckInput(web_meta, [asdict(s) for s in signals]))
@@ -554,6 +562,10 @@ def crawl(url: str, out: OutputDir, max_pages: int, browser: str = "chromium",
         "checks_written_to": str(out.work / "checks.json"),
         "checks": {c["id"]: c["result"] for c in checks_doc["checks"]},
         "screenshots": str(shots),
+        "exit_ip_country": meta["exit_ip_country"],
+        **({"warnings": meta["warnings"]} if meta["warnings"] else {}),
+        **({"morrow_profile": meta["morrow_profile"], "morrow_profile_kept": meta["morrow_profile_kept"]}
+           if "morrow_profile" in meta else {}),
     }
     if not meta["pages"]:
         summary["error"] = f"could not load {meta['start_url']}: " + "; ".join(
@@ -574,8 +586,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("url")
     ap.add_argument("--max-pages", type=int, default=30)
     ap.add_argument("--out", help="output folder (default: ./legal)")
-    ap.add_argument("--browser", default="chromium", choices=sorted(BACKENDS),
-                    help="browser backend (Morrow arrives with issue #9)")
+    ap.add_argument("--browser", default=None, choices=sorted(BACKENDS),
+                    help="browser backend (default: morrow when MORROW_URL and MORROW_API_KEY are set, else chromium)")
+    ap.add_argument("--keep-profile", action="store_true",
+                    help="Morrow: keep the crawl's profile afterwards (its name is printed) instead of deleting it")
     ap.add_argument("--checks-only", action="store_true",
                     help="write checks.json only; leave signals.web.json and documents untouched")
     ap.add_argument("--delay", type=float, default=0.5,
@@ -588,12 +602,26 @@ def main(argv: list[str] | None = None) -> int:
     if args.max_pages < 1:
         print("--max-pages must be at least 1", file=sys.stderr)
         return 1
-    out = OutputDir.at(args.out).ensure()
     try:
-        summary = crawl(url, out, args.max_pages, args.browser, args.checks_only, max(args.delay, 0.0))
+        browser, note = select_backend(args.browser)
     except BrowserUnavailable as e:
         print(str(e), file=sys.stderr)
         return 2
+    if note:
+        print(note, file=sys.stderr)
+    if args.keep_profile and browser != "morrow":
+        print("--keep-profile only applies to Morrow; ignored.", file=sys.stderr)
+    out = OutputDir.at(args.out).ensure()
+    try:
+        summary = crawl(url, out, args.max_pages, browser, args.checks_only, max(args.delay, 0.0),
+                        keep_profile=args.keep_profile)
+    except BrowserUnavailable as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    if note:
+        summary["browser_note"] = note
+    for w in summary.get("warnings", []):
+        print(f"Warning: {w}", file=sys.stderr)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 1 if "error" in summary else 0
 
