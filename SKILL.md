@@ -11,10 +11,15 @@ folder, so any stage can be re-run on its own.
 
 **Status (MVP in progress).** Available now: code scan, ANAF company lookup, assessment of
 all 222 document types with the compliance report, the intake interview for every template
-field (`intake.py`), profile answers, generation and PDF rendering of the **Legal Notice**
-(`legal-notice`). Coming next (see issues on github.com/0x4139/lexora): website crawl and the
-other templates. If the user asks for something not yet available, say so plainly and do
-what is available.
+field (`intake.py`), profile answers, and generation of **every applicable document that has a
+bundled template** (`templates/ro/`: legal notice, terms, terms of sale, withdrawal
+information and form, returns, shipping, legal guarantee, disputes, privacy and cookie policies,
+newsletter notice, SaaS / subscription terms, acceptable use, accessibility, AI transparency,
+vulnerability disclosure, ROPA, breach / DSAR procedures, retention policy, DPA…) as Markdown, one
+PDF each, `all-documents.pdf` and the `[DE COMPLETAT]` gap list in the compliance report.
+Coming next (see issues on github.com/0x4139/lexora): website crawl, fetching templates at run
+time for applicable documents with no bundled template, English output. If the user asks for
+something not yet available, say so plainly and do what is available.
 
 ## Ground rules
 
@@ -72,7 +77,8 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    - Summarise for the user: counts per status, the REQUIRED documents, anything for legal review.
 5. **Ask only for what is missing.** Run
    `uv run "$LEXORA/scripts/intake.py"` (optionally `--docs legal-notice,privacy-policy`; by
-   default it covers the documents of the assessment / last generation, else all templates).
+   default it covers exactly the documents `generate.py` will produce from the assessment — else
+   those of the last generation, else all templates).
    It reads the templates, drops every field already in `legal/profile.yaml`, from ANAF or
    the scan, computes what can be derived (e.g. `signals.*`, `consent.has_marketing`,
    `transfers.outside_eea` — written with provenance `derived`) and prints the remaining
@@ -96,20 +102,45 @@ command for their OS: `brew install pango`, `sudo apt install libpango-1.0-0 lib
    - If `company.cui` is asked (`not_asked.needs_anaf`), run `anaf.py` (step 3) rather than
      asking for the other company fields. `not_asked.per_contract` (DPA counterparty) is
      filled per contract, not at intake.
-6. **Generate:** `uv run "$LEXORA/scripts/generate.py"` (all available documents) or
-   `--only legal-notice`.
-7. **Render PDFs:** `uv run "$LEXORA/scripts/render.py"`.
+6. **Generate:** `uv run "$LEXORA/scripts/generate.py"`. It picks the documents from the
+   assessment — catalog entries in the MVP scope (website-facing documents plus ROPA, breach
+   procedure, DSAR procedure, retention policy, DPA) that are REQUIRED, CONDITIONAL or
+   ALREADY_EXISTS — and consolidates them: each template is generated once, listing every
+   inventory id it covers (`inventory_ids` in `legal/.lexora/generated.json`). Then:
+   - **NEEDS_LEGAL_REVIEW** entries are generated too, flagged `needs_legal_review`: tell the user
+     those drafts must go to a lawyer before use.
+   - **NEEDS_VERIFICATION** entries are *not* generated (`waiting`, with the open questions in
+     `notes`): ask them, store the answers, re-run `assess.py` and `generate.py`.
+   - **NOT_APPLICABLE** entries are never generated; documents generated earlier that no longer
+     apply are removed.
+   - `no_template`: applicable documents with no bundled template yet — say so; they get an
+     assessment status only for now.
+   Derived values (`signals.*`, `consent.has_*`, `transfers.outside_eea`) are recomputed first,
+   so a re-scan is reflected even without a new intake (user answers are never overwritten).
+   `--only privacy-policy,cookie-policy` regenerates just those and keeps the others.
+7. **Render PDFs:** `uv run "$LEXORA/scripts/render.py"` → one PDF per document in `legal/`,
+   named after its Romanian title (`politica-de-confidentialitate.pdf`), and `legal/all-documents.pdf`:
+   cover page (company identity, date, document list), table of contents, then every document —
+   public ones first, internal ones (ROPA, procedures, DPA) after, labelled "Document intern".
+   Only documents whose Markdown changed are re-rendered (`--force` re-renders all); the bundle is
+   always rebuilt.
 8. **Compliance report:** `uv run "$LEXORA/scripts/report.py"` → `legal/compliance-report.pdf`
-   (all 222 entries grouped by status with reason, evidence, provenance and legal basis).
-9. **Report.** List the PDFs written (full paths, including the compliance report), the remaining
-   `[DE COMPLETAT]` gaps per document, and remind the user the documents are drafts for legal
-   review. `legal/profile.yaml` holds their answers — suggest committing it so the next run
-   doesn't ask again.
+   (all 222 entries grouped by status with reason, evidence, provenance and legal basis, then every
+   unresolved `[DE COMPLETAT]` value per generated document with the question that resolves it,
+   applicable documents without a template, and entries awaiting verification).
+9. **Report.** List the PDFs written (full paths: each document, `all-documents.pdf`, the
+   compliance report), the documents flagged for legal review, the remaining `[DE COMPLETAT]` gaps
+   per document (offer to ask the questions now, then `generate.py --only <those documents>` +
+   `render.py`), and remind the user the documents are drafts for legal review.
+   `legal/profile.yaml` holds their answers — suggest committing it so the next run doesn't ask again.
 
 ## Re-runs
 
 `legal/profile.yaml` persists answers, ANAF data and escalations. On a re-run, re-scan,
 re-assess, run `intake.py` (it asks only about new gaps, e.g. the newsletter questions when
-the scan now finds a newsletter form), regenerate, re-render and rebuild the report. To
-regenerate a single document use
-`generate.py --only <slug>`.
+the scan now finds a newsletter form), regenerate, re-render and rebuild the report.
+
+To change only some documents (e.g. "just the privacy and cookie policy" after a new answer), no
+scan or crawl is needed: `profile_set.py …`, then
+`generate.py --only privacy-policy,cookie-policy`, `render.py` (re-renders those two and rebuilds
+`all-documents.pdf`) and `report.py`. Template slugs are the file names in `$LEXORA/templates/ro/`.
