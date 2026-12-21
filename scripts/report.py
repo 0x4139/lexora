@@ -7,11 +7,12 @@
 Usage:
     uv run scripts/report.py [--out legal]
 
+The "Website checks" section lists the crawl's checks (legal/.lexora/checks.json, written by
+crawl.py) grouped by result, with evidence, legal basis, screenshots and the crawl metadata.
+
 Lists all catalog entries grouped by status, each with reason, evidence, provenance and legal
-basis; then the website checks (legal/.lexora/checks.json, written by crawl.py) grouped by result,
-with evidence, legal basis, screenshots and the crawl metadata; then every unresolved [DE COMPLETAT]
-value per generated document (legal/.lexora/generated.json) and the in-scope documents not
-generated (no template yet, or awaiting answers). The Markdown source
+basis, then every unresolved [DE COMPLETAT] value per generated document (legal/.lexora/generated.json)
+and the in-scope documents not generated (no template yet, or awaiting answers). The Markdown source
 is kept at legal/.lexora/compliance-report.md.
 """
 
