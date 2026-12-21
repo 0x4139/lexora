@@ -20,7 +20,7 @@ from typing import Any
 @dataclass(frozen=True)
 class HostRule:
     key: str  # signal key, e.g. "analytics.google_analytics"
-    category: str  # analytics | advertising | payments | embeds | chat | consent | newsletter | cdn | security
+    category: str  # analytics | advertising | payments | embeds | chat | ai | consent | newsletter | cdn | security
     vendor: str
     country: str | None = None  # processor location, used later for processors[] / transfers
 
@@ -73,6 +73,15 @@ HOSTS: dict[str, HostRule] = {
     "tawk.to": HostRule("chat.tawk", "chat", "tawk.to", "US"),
     "crisp.chat": HostRule("chat.crisp", "chat", "Crisp", "FR"),
     "driftt.com": HostRule("chat.drift", "chat", "Drift", "US"),
+    "tidio.co": HostRule("chat.tidio", "chat", "Tidio", "PL/US?"),
+    "zopim.com": HostRule("chat.zendesk", "chat", "Zendesk Chat", "US"),
+    "zdassets.com": HostRule("chat.zendesk", "chat", "Zendesk", "US"),
+    "livechatinc.com": HostRule("chat.livechat", "chat", "LiveChat", "PL/US?"),
+    # AI assistants / chatbots (CK-21)
+    "chatbase.co": HostRule("ai.chatbase", "ai", "Chatbase", "US?"),
+    "botpress.cloud": HostRule("ai.botpress", "ai", "Botpress", "CA"),
+    "voiceflow.com": HostRule("ai.voiceflow", "ai", "Voiceflow", "CA"),
+    "landbot.io": HostRule("ai.landbot", "ai", "Landbot", "ES"),
     # newsletter / e-mail marketing
     "list-manage.com": HostRule("newsletter.mailchimp", "newsletter", "Mailchimp", "US"),
     "chimpstatic.com": HostRule("newsletter.mailchimp", "newsletter", "Mailchimp", "US"),

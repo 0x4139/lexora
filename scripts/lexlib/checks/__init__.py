@@ -1,7 +1,8 @@
 """Website compliance checks (CK-01 … CK-23, see the spec's "Website compliance checks").
 
 A check is a pure function of the crawl output: it receives a ``CheckInput`` (the
-crawl's ``web_meta`` plus the web signals) and returns a ``CheckResult``. Register
+crawl's ``web_meta`` plus the web signals, and ``legal/profile.yaml`` for the ANAF data
+CK-13 compares with) and returns a ``CheckResult``. Register
 it with ``@check("CK-xx")`` in a module of this package; ``run_all`` imports every
 module here, so adding a check never touches the crawler.
 
@@ -114,6 +115,7 @@ CATALOG: dict[str, CheckSpec] = dict([
 class CheckInput:
     meta: dict[str, Any]  # the crawl's web_meta (pages, probes, browser, …)
     signals: list[dict[str, Any]] = field(default_factory=list)  # web signals (asdict form)
+    profile: dict[str, Any] = field(default_factory=dict)  # legal/profile.yaml (CK-13 reads company.* from ANAF)
 
     @property
     def pages(self) -> list[dict[str, Any]]:
