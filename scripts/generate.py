@@ -5,7 +5,7 @@
 """Generate legal documents (Markdown) from the templates, the assessment and legal/profile.yaml.
 
 Usage:
-    uv run scripts/generate.py [--only privacy-policy,cookie-policy] [--out legal] [--lang ro]
+    uv run scripts/generate.py [--only privacy-policy,cookie-policy] [--out legal] [--lang ro|en]
 
 With no ``--only``, the documents come from legal/.lexora/assessment.json (see lexlib/scope.py):
 catalog entries in the MVP scope (``generate: true``) that are REQUIRED, CONDITIONAL, ALREADY_EXISTS
@@ -21,6 +21,10 @@ the user or ANAF are never overwritten.
 
 Unknown values are never invented: they render as ``[DE COMPLETAT: <field>]`` and are listed per
 document in legal/.lexora/generated.json for the compliance report.
+
+``--lang en`` does not generate anything new in Romanian: it prepares the English translation jobs
+for the documents already generated (``translate.py prepare``; ``--only`` limits them) — the agent
+translates the Romanian Markdown, then ``translate.py check`` and ``render.py``.
 """
 
 from __future__ import annotations
@@ -37,6 +41,7 @@ from typing import Any
 from jinja2 import TemplateError
 
 from lexlib import fields as reg
+from lexlib import i18n
 from lexlib import profile as prof
 from lexlib import scope
 from lexlib import signals as sig
@@ -170,6 +175,8 @@ def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = Fal
             "generated_on": today,
             "gaps": find_gaps(body),
         }
+        if old.get(d.slug, {}).get("en"):  # the English version (translate.py); stale once the text changes
+            manifest[d.slug]["en"] = old[d.slug]["en"]
     removed = []
     for slug, d in old.items():
         if slug in manifest:
@@ -183,7 +190,10 @@ def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = Fal
 
 
 def _remove(out: OutputDir, entry: dict[str, Any], keep: dict[str, Any] | None) -> None:
-    for rel in (entry.get("file"), entry.get("pdf")):
+    rels = [entry.get("file"), entry.get("pdf")]
+    if keep is None and entry.get("en"):  # the document is gone: so is its English version
+        rels += [entry["en"].get("file"), entry["en"].get("pdf")]
+    for rel in rels:
         if rel and (keep is None or rel not in (keep.get("file"), keep.get("pdf"))):
             (out.root / rel).unlink(missing_ok=True)
 
@@ -231,9 +241,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--only", help="comma-separated template slugs to (re)generate; others are kept")
     ap.add_argument("--out", help="output folder (default: ./legal)")
-    ap.add_argument("--lang", default="ro", choices=["ro"], help="English arrives with issue #13")
+    ap.add_argument("--lang", default="ro", choices=["ro", "en"],
+                    help="en: prepare the English translation jobs for the generated documents (translate.py)")
     args = ap.parse_args(argv)
     out = OutputDir.at(args.out).ensure()
+    if args.lang == "en":
+        import translate
+        return translate.main(["prepare", "--out", str(out.root), *(["--only", args.only] if args.only else [])])
     if not out.profile.exists():
         print(f"No profile at {out.profile}; run anaf.py first.", file=sys.stderr)
         return 1
@@ -246,7 +260,13 @@ def main(argv: list[str] | None = None) -> int:
     except (NothingToGenerate, TemplateError) as e:
         print(str(e), file=sys.stderr)
         return 1
-    print(json.dumps(summary(result, info, derived), ensure_ascii=False, indent=2, default=str))
+    printed = summary(result, info, derived)
+    outdated = [s for s, v in i18n.versions(out, load_manifest(out)).items() if v["state"] in ("stale", "missing")]
+    if outdated:
+        printed["english_outdated"] = outdated
+        printed.setdefault("notes", []).append("The Romanian text changed for documents with an English version: "
+                                               f"{', '.join(outdated)}. Run generate.py --lang en to re-translate.")
+    print(json.dumps(printed, ensure_ascii=False, indent=2, default=str))
     return 0
 
 
