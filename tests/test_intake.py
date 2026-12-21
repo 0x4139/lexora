@@ -248,10 +248,15 @@ def test_defaults_are_proposed_not_applied(tmp_path):
     assert qs["links.privacy_policy"]["default"] == "https://magazin-exemplu.ro/politica-de-confidentialitate"
     assert qs["contact.address"]["default"] == prof.load(out.profile)["company"]["address"]
     assert qs["contact.address"]["optional"] is True
-    vendors = {p["name"]: p for p in qs["processors"]["default"]}
+    # the scan (#5) pre-fills processors[] with provenance observed:code; intake then asks only
+    # for item fields the scan can't know, such as the transfer mechanism
+    vendors = {p["name"]: p for p in prof.load(out.profile)["processors"]}
     assert vendors["Stripe"]["country"] == "IE/US"
+    assert vendors["Stripe"]["provenance"] == "observed:code"
+    assert "processors" not in qs
+    assert "Stripe" in " ".join(qs["processors[].transfer_mechanism"]["missing_in_items"])
     profile = prof.load(out.profile)
-    for f in ("returns.period_days", "links.privacy_policy", "processors"):
+    for f in ("returns.period_days", "links.privacy_policy"):
         assert not prof.has_field(profile, f)
 
 
@@ -261,7 +266,10 @@ def test_answers_persist_with_provenance_and_second_run_asks_nothing(tmp_path):
     assert len(seen) == len(set(seen)), "a question was asked twice"
     assert {"returns.period_days", "dpo.name", "delivery.zones"} <= set(seen)  # asked once their gate was answered
     profile = prof.load(out.profile)
-    assert all(profile["_provenance"][f] == "user-provided" for f in seen)
+    assert all(profile["_provenance"][f] == "user-provided" for f in seen if "[]." not in f)
+    for f in (f for f in seen if "[]." in f):  # list-item fields carry per-item provenance
+        lst, name = f.split("[].", 1)
+        assert all(it["field_provenance"][name] == "user-provided" for it in prof.get_field(profile, lst))
     assert final["counts"]["questions"] == 0 and not final["pending"]
     # derived from the answers
     assert profile["transfers"]["outside_eea"] is True
@@ -284,6 +292,12 @@ def test_known_false_condition_skips_its_questions(tmp_path):
 def test_new_signal_triggers_only_the_questions_it_needs(tmp_path):
     site = tmp_path / "site"
     shutil.copytree(ROOT / "fixtures" / "shop", site)
+    # start from a shop without a newsletter (the fixture has one since #5)
+    (site / "app" / "components" / "NewsletterForm.tsx").unlink()
+    shutil.rmtree(site / "app" / "api" / "newsletter")
+    pkg = json.loads((site / "package.json").read_text())
+    pkg["dependencies"] = {k: v for k, v in pkg["dependencies"].items() if "mailchimp" not in k}
+    (site / "package.json").write_text(json.dumps(pkg))
     out = setup_shop(tmp_path, site)
     interview(out, SHOP_DOCS)
     assert asked(intake.run(out, SHOP_DOCS)) == []
@@ -375,3 +389,12 @@ def test_cli_prints_json(tmp_path, capsys):
 ])
 def test_country_outside_eea(country, outside):
     assert reg.country_outside_eea(country) is outside
+
+
+def test_profile_set_list_item_assignments(tmp_path):
+    out = OutputDir.at(tmp_path / "legal").ensure()
+    profile_set.main(['processors=[{name: Stripe, country: IE}, {name: Mailchimp}]', "--out", str(out.root)])
+    profile_set.main(["processors[].transfer_mechanism=SCC", "processors[mailchimp].country=US", "--out", str(out.root)])
+    items = {p["name"]: p for p in prof.load(out.profile)["processors"]}
+    assert items["Stripe"]["transfer_mechanism"] == "SCC" and items["Mailchimp"]["country"] == "US"
+    assert items["Mailchimp"]["field_provenance"]["country"] == "user-provided"

@@ -371,7 +371,8 @@ def _item_questions(path: str, entry: dict[str, Any], unit: dict[str, Any], item
             continue
         q = {"field": item_path, "question": spec.get("question", item_path), "type": spec.get("type", "string"),
              "missing_in_items": missing, "optional": bool(spec.get("optional")) or all(r.has_fallback for r in refs),
-             "hint": f"Rewrite the whole list: profile_set.py '{path}=[{{...}}, ...]' with this field added.",
+             "hint": (f"profile_set.py '{path}[].{name}=<value>' sets it on every item missing it; "
+                      f"'{path}[<name or index>].{name}=<value>' sets one item."),
              "used_in": unit["docs"]}
         if "values" in spec:
             q["values"] = spec["values"]
