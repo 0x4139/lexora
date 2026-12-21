@@ -295,7 +295,7 @@ class MorrowBackend:
             pass  # not running / already gone; the delete below reports real problems
         if self.keep_profile:
             self._say(f"Kept Morrow profile {name} (--keep-profile). Delete it when done: "
-                      f"curl -X DELETE -H 'Authorization: Bearer $MORROW_API_KEY' "
+                      f"curl -X DELETE -H \"Authorization: Bearer $MORROW_API_KEY\" "
                       f"{self.client.base_url}/api/v1/profiles/{name}")
             return
         for attempt in range(DELETE_RETRIES):
@@ -316,6 +316,6 @@ class MorrowBackend:
             except MorrowUnavailable as e:
                 err = e
             self._say(f"Warning: could not delete Morrow profile {name}: {str(err).splitlines()[0]}. "
-                      f"Delete it by hand: curl -X DELETE -H 'Authorization: Bearer $MORROW_API_KEY' "
+                      f"Delete it by hand: curl -X DELETE -H \"Authorization: Bearer $MORROW_API_KEY\" "
                       f"{self.client.base_url}/api/v1/profiles/{name}")
             return

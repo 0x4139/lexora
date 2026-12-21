@@ -263,7 +263,9 @@ def test_keep_profile_stops_but_keeps_and_prints_name(server, capsys):
     assert session.detail["morrow_profile_kept"] is True
     backend.stop(session)
     assert server.profiles[name]["status"] == "stopped" and server.deleted() == []
-    assert f"Kept Morrow profile {name}" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert f"Kept Morrow profile {name}" in err
+    assert '-H "Authorization: Bearer $MORROW_API_KEY"' in err  # double quotes: the shell expands the key
 
 
 def test_connect_failure_deletes_profile_and_hides_key(server):
