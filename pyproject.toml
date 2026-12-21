@@ -22,4 +22,5 @@ testpaths = ["tests"]
 markers = [
   "live: calls external services (set LEXORA_LIVE=1)",
   "browser: drives a headless Chromium (skipped when none is installed)",
+  "morrow: crawls through a real Morrow (skipped unless MORROW_URL and MORROW_API_KEY are set)",
 ]

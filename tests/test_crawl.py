@@ -209,7 +209,7 @@ def test_web_signals_merge_with_code_signals(full):
 def test_checks_written_with_schema(full):
     doc = json.loads((full["out"] / ".lexora" / "checks.json").read_text())
     assert doc["schema_version"] == 1 and doc["browser"] == "chromium-local" and doc["target"] == full["doc"]["target"]
-    assert {c["id"] for c in doc["checks"]} == {"CK-18", "CK-19"}
+    assert {c["id"] for c in doc["checks"]} == {f"CK-0{i}" for i in range(1, 9)} | {"CK-18", "CK-19"}
     for c in doc["checks"]:
         assert set(c) == {"id", "title", "result", "summary", "evidence", "legal_basis", "inventory_ids"}
         assert c["result"] in checks.RESULTS and c["legal_basis"] and c["inventory_ids"]
@@ -218,7 +218,7 @@ def test_checks_written_with_schema(full):
     assert by_id["CK-18"]["result"] == "fail" and "plain HTTP" in by_id["CK-18"]["summary"]
     assert by_id["CK-19"]["result"] == "fail" and "not served over HTTPS" in by_id["CK-19"]["summary"]
     assert by_id["CK-19"]["evidence"][0]["detail"]["fields"]["contact"] == ["mailto:security@magazin-test.ro"]
-    assert "CK-01" in doc["not_run"] and "CK-18" not in doc["not_run"]
+    assert "CK-09" in doc["not_run"] and "CK-01" not in doc["not_run"] and "CK-18" not in doc["not_run"]
 
 
 def test_checks_only_leaves_signals_untouched(chromium, site, tmp_path):

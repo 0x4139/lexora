@@ -173,6 +173,21 @@ uv run $LEXORA/scripts/render.py                             # → legal/*.pdf +
 uv run $LEXORA/scripts/report.py                             # → legal/compliance-report.pdf
 ```
 
+English versions (on request) are translated from the generated Romanian documents by the agent;
+the scripts around that translation are deterministic:
+
+```bash
+uv run $LEXORA/scripts/generate.py --lang en                 # = translate.py prepare → legal/.lexora/translate.en.json
+#   … the agent writes legal/md/en/<slug>.md for each job …
+uv run $LEXORA/scripts/translate.py check                    # validates them, records them in generated.json
+uv run $LEXORA/scripts/render.py                             # → legal/privacy-policy.pdf, … + legal/all-documents-en.pdf
+```
+
+`check` rejects a translation that fills, drops or translates a `[DE COMPLETAT: …]` marker, lacks the
+notice that the Romanian version prevails (for consumers in Romania), cites a Romanian act without its
+official Romanian name and an English gloss on first use (`Legea nr. 365/2002 (Law no. 365/2002 on
+electronic commerce)`), changes the headings or tables, or leaves passages in Romanian.
+
 Useful crawl flags: `--max-pages 30`, `--keep-profile`, `--browser morrow|chromium`, `--checks-only`.
 
 ## What you get
@@ -182,12 +197,14 @@ legal/
 ├── compliance-report.pdf        # all 222 types: status, reason, evidence, legal basis
 │                                # + website checks + every [DE COMPLETAT] gap
 ├── all-documents.pdf            # cover page + contents + every generated document
+├── all-documents-en.pdf         # the same in English (only if English was requested)
 ├── politica-de-confidentialitate.pdf
 ├── politica-de-cookie-uri.pdf
 ├── termeni-si-conditii-de-vanzare.pdf
 ├── formular-standard-de-retragere.pdf
 ├── …                            # one PDF per generated document
-├── md/                          # Markdown sources — publish them as web pages
+├── privacy-policy.pdf, …        # English versions, named in English (only if requested)
+├── md/                          # Markdown sources — publish them as web pages (md/en/: English)
 ├── profile.yaml                 # your answers + ANAF data; commit it
 └── .lexora/                     # signals, assessment, screenshots, template cache
 ```
@@ -251,6 +268,7 @@ The other ~190 inventory entries get a status in the report; for applicable ones
 | `MORROW_URL` | Morrow base URL, e.g. `http://localhost:3000`. Unset → local headless Chromium. |
 | `MORROW_API_KEY` | Morrow API key. |
 | `MORROW_PROXY` | Optional proxy for the crawl profile; use a Romanian/EU exit. The report warns if the exit IP is outside the EU. |
+| `LEXORA_GEOIP_URL` | Where the crawl looks up its exit-IP country, through the crawl browser (default `https://api.country.is/`, then `https://ipapi.co/json/`; comma-separated list). `off` disables the lookup. With `MORROW_PROXY`, Morrow's proxy check supplies the country instead. |
 
 ## Repository layout
 

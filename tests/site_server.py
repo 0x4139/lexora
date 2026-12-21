@@ -1,7 +1,7 @@
 """Local servers for the crawl fixture site (no internet in tests).
 
-``serve_fixture_site()`` starts two threads:
-- the site, ``fixtures/site`` on http://127.0.0.1:<port>;
+``serve_fixture_site(name="site")`` starts two threads:
+- the site, ``fixtures/<name>`` on http://127.0.0.1:<port>;
 - a "third party", ``fixtures/thirdparty`` on http://localhost:<port2> (a different host).
 
 Every request is logged as (method, path) so tests can assert what the crawler fetched.
@@ -75,12 +75,13 @@ class FixtureSite:
 
 
 @contextmanager
-def serve_fixture_site() -> Iterator[FixtureSite]:
+def serve_fixture_site(name: str = "site") -> Iterator[FixtureSite]:
+    """Serve ``fixtures/<name>`` (``site``, ``site-violations``, ``site-compliant``) plus the third party."""
     tp_log: list = []
     site_log: list = []
     tp_handler = type("TP", (_Logged,), {"log": tp_log})
     with _serve(tp_handler, FIXTURES / "thirdparty") as tp:
         tp_url = f"http://localhost:{tp.server_address[1]}"
         site_handler = type("Site", (_Site,), {"log": site_log, "third_party": tp_url})
-        with _serve(site_handler, FIXTURES / "site") as site:
+        with _serve(site_handler, FIXTURES / name) as site:
             yield FixtureSite(f"http://127.0.0.1:{site.server_address[1]}/", tp_url, site_log, tp_log)

@@ -18,6 +18,10 @@ is ``consolidated_into`` (followed up the chain), else a template (bundled or ca
 ``legal/.lexora/templates/``) whose front matter ``inventory_ids`` lists it. A template is generated
 once, covering every in-scope entry that maps to it. In-scope entries with no template at all are
 listed under ``no_template`` (the agent fetches one at run time).
+
+A document whose template comes from the project's cache (a run-time template the agent found and
+adapted, not a bundled one) is flagged ``runtime_template`` and every entry it covers is listed in
+``needs_legal_review``: such drafts always go to a lawyer before use.
 """
 
 from __future__ import annotations
@@ -27,22 +31,51 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from lexlib import TEMPLATES_DIR
 from lexlib.templating import read_template
 
 GENERATE_STATUSES = ("REQUIRED", "CONDITIONAL", "ALREADY_EXISTS", "NEEDS_LEGAL_REVIEW")
 WAIT_STATUSES = ("NEEDS_VERIFICATION",)
+CACHE_DIRNAME = "templates"  # legal/.lexora/templates/: run-time templates (+ sources/, fields.yaml)
+
+
+def cache_dir(work_dir: Path) -> Path:
+    return work_dir / CACHE_DIRNAME
+
+
+def cached_templates(work_dir: Path) -> list[Path]:
+    """Template files in the project's cache (``legal/.lexora/templates/*.md|*.j2``)."""
+    base = cache_dir(work_dir)
+    if not base.is_dir():
+        return []
+    return [p for p in sorted(base.iterdir()) if p.suffix in (".md", ".j2") and p.is_file()]
+
+
+def is_cached(path: str | Path, work_dir: Path) -> bool:
+    """True for a run-time template from the project's cache, False for a bundled one."""
+    return Path(path).resolve().parent == cache_dir(work_dir).resolve()
 
 
 def template_index(work_dir: Path) -> dict[str, Path]:
-    """slug -> template path; the project's template cache (``.lexora/templates``) overrides bundled ones."""
+    """slug -> template path; the project's template cache (``.lexora/templates``) overrides bundled ones.
+
+    A cached file whose front matter cannot be read is left out here (generate.py refuses to run
+    until it is fixed; scripts/template_check.py says why)."""
     index: dict[str, Path] = {}
-    for base in (TEMPLATES_DIR, work_dir / "templates"):
+    for base in (TEMPLATES_DIR, cache_dir(work_dir)):
         if not base.is_dir():
             continue
         for p in sorted(base.iterdir()):
             if p.suffix in (".md", ".j2") and p.is_file():
-                index[read_template(p).slug] = p
+                try:
+                    slug = read_template(p).slug
+                except (ValueError, AttributeError, yaml.YAMLError, UnicodeDecodeError):
+                    if base == TEMPLATES_DIR:
+                        raise
+                    continue
+                index[slug] = p
                 index.setdefault(p.stem, p)
     return index
 
@@ -57,6 +90,14 @@ class Document:
     statuses: dict[str, str] = field(default_factory=dict)  # id -> assessment status
     needs_legal_review: list[str] = field(default_factory=list)
     waiting: list[str] = field(default_factory=list)  # NEEDS_VERIFICATION entries that would also map here
+    runtime_template: bool = False  # template from the project's cache, found at run time
+
+    def flag_runtime(self, work_dir: Path) -> "Document":
+        """A document from a cached (run-time) template needs legal review for every entry it covers."""
+        if is_cached(self.template, work_dir):
+            self.runtime_template = True
+            self.needs_legal_review = list(dict.fromkeys([*self.inventory_ids, *self.needs_legal_review]))
+        return self
 
 
 @dataclass
@@ -169,6 +210,7 @@ def select(assessment: dict[str, Any], index: dict[str, Path], work_dir: Path,
                 d.statuses[r["id"]] = r["status"]
     for d in docs.values():
         d.inventory_ids.sort(key=lambda i: order.get(i, 10**6))
+        d.flag_runtime(work_dir)
 
     documents = sorted(docs.values(), key=lambda d: (d.document_type == "internal",
                                                     min(order.get(i, 10**6) for i in d.inventory_ids)))

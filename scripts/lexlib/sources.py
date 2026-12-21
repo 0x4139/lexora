@@ -22,14 +22,14 @@ _ITEM = re.compile(r"^(?:\d+[.)]|[-*+])\s+(.*)$")
 
 
 def sources_file(slug: str, template: str | Path | None = None) -> Path | None:
-    """The sources file of a template: ``sources/<slug>.md`` next to its language folder (bundled
-    ``templates/ro/x.md`` -> ``templates/sources/x.md``) or next to the template itself (a cached
-    run-time template), else the bundled one."""
-    candidates = []
-    if template is not None:
+    """The sources file of a template: ``sources/<slug>.md`` next to the template (a run-time template
+    cached in ``legal/.lexora/templates/``) or next to its language folder (bundled ``templates/ro/x.md``
+    -> ``templates/sources/x.md``). With no template: the bundled one."""
+    if template is None:
+        candidates = [TEMPLATES_DIR.parent / "sources" / f"{slug}.md"]
+    else:
         t = Path(template)
-        candidates += [t.parent.parent / "sources" / f"{slug}.md", t.parent / "sources" / f"{slug}.md"]
-    candidates.append(TEMPLATES_DIR.parent / "sources" / f"{slug}.md")
+        candidates = [t.parent / "sources" / f"{slug}.md", t.parent.parent / "sources" / f"{slug}.md"]
     return next((p for p in candidates if p.is_file()), None)
 
 

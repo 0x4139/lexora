@@ -54,6 +54,41 @@ def load_registry(path: Path = REGISTRY_PATH) -> Registry:
     return Registry(groups=data.get("groups") or {}, fields=data.get("fields") or {})
 
 
+# Fields a run-time template (legal/.lexora/templates/) needs beyond the vocabulary, same format as
+# catalog/fields.yaml. Kept with the template cache so the project carries its own extensions.
+PROJECT_FIELDS = Path("templates") / "fields.yaml"
+
+
+def project_fields_path(work_dir: Path) -> Path:
+    return work_dir / PROJECT_FIELDS
+
+
+def load_project_registry(work_dir: Path | None, base: Registry | None = None) -> Registry:
+    """catalog/fields.yaml plus the project's ``legal/.lexora/templates/fields.yaml``, if any.
+
+    Project entries only add fields and groups: they never replace a catalog entry (the
+    template checker reports such clashes). A file that does not parse is ignored here; the
+    checker reports it."""
+    base = base or load_registry()
+    path = project_fields_path(work_dir) if work_dir is not None else None
+    if path is None or not path.is_file():
+        return base
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError:
+        return base
+    if not isinstance(data, dict):
+        return base
+    groups = dict(base.groups)
+    for k, v in (data.get("groups") or {}).items():
+        groups.setdefault(k, v)
+    fields = dict(base.fields)
+    for k, v in (data.get("fields") or {}).items():
+        if k not in fields and isinstance(v, dict):
+            fields[k] = v
+    return Registry(groups=groups, fields=fields)
+
+
 # --- derivations ------------------------------------------------------------------
 
 def signal_matches(signal: dict[str, Any], pattern: str) -> bool:

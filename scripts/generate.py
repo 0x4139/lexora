@@ -5,7 +5,7 @@
 """Generate legal documents (Markdown) from the templates, the assessment and legal/profile.yaml.
 
 Usage:
-    uv run scripts/generate.py [--only privacy-policy,cookie-policy] [--out legal] [--lang ro]
+    uv run scripts/generate.py [--only privacy-policy,cookie-policy] [--out legal] [--lang ro|en]
 
 With no ``--only``, the documents come from legal/.lexora/assessment.json (see lexlib/scope.py):
 catalog entries in the MVP scope (``generate: true``) that are REQUIRED, CONDITIONAL, ALREADY_EXISTS
@@ -25,6 +25,15 @@ legal/<file name without .j2> (``legal/security.txt``), listed under the documen
 
 Unknown values are never invented: they render as ``[DE COMPLETAT: <field>]`` and are listed per
 document in legal/.lexora/generated.json for the compliance report.
+
+Run-time templates (found and adapted by the agent, cached in legal/.lexora/templates/) are used like
+bundled ones on every later run. Each is checked first (lexlib/template_check.py, as
+scripts/template_check.py does): if any fails, nothing is generated until it is fixed or deleted.
+Documents generated from them are flagged ``runtime_template`` and ``needs_legal_review``.
+
+``--lang en`` does not generate anything new in Romanian: it prepares the English translation jobs
+for the documents already generated (``translate.py prepare``; ``--only`` limits them) — the agent
+translates the Romanian Markdown, then ``translate.py check`` and ``render.py``.
 """
 
 from __future__ import annotations
@@ -41,9 +50,11 @@ from typing import Any
 from jinja2 import TemplateError
 
 from lexlib import fields as reg
+from lexlib import i18n
 from lexlib import profile as prof
 from lexlib import scope
 from lexlib import signals as sig
+from lexlib import template_check
 from lexlib.paths import OutputDir
 from lexlib.templating import Renderer, find_gaps, read_template
 from lexlib.text import slugify
@@ -53,6 +64,27 @@ INTERNAL_LABEL = "Document intern"
 
 class NothingToGenerate(Exception):
     pass
+
+
+class InvalidCachedTemplate(Exception):
+    pass
+
+
+def check_cached_templates(out: OutputDir) -> None:
+    """Refuse to run while a template in legal/.lexora/templates/ (or its fields.yaml) fails the checks."""
+    results, fields_problems = template_check.check_cache(out.work)
+    bad = [r for r in results if not r.ok]
+    if not bad and not fields_problems:
+        return
+    lines = ["Refusing to generate: run-time templates in the cache fail validation. Fix them (re-check with "
+             "`template_check.py <path>`) or delete them; nothing was generated."]
+    for r in bad:
+        lines.append(f"- {r.path}:")
+        lines += [f"    [{p['check']}] {p['message']}" for p in r.problems]
+    if fields_problems:
+        lines.append(f"- {out.work / 'templates' / 'fields.yaml'}:")
+        lines += [f"    [{p['check']}] {p['message']}" for p in fields_problems]
+    raise InvalidCachedTemplate("\n".join(lines))
 
 
 def build_context(profile: dict[str, Any], signals: list[dict[str, Any]]) -> dict[str, Any]:
@@ -95,7 +127,7 @@ def refresh_derived(out: OutputDir) -> dict[str, Any]:
     profile = prof.load(out.profile)
     before = copy.deepcopy(profile)
     signals = sig.load_all(out.work) if any(out.work.glob("signals.*.json")) else None
-    intake.apply_derivations(profile, reg.load_registry(), signals)
+    intake.apply_derivations(profile, reg.load_project_registry(out.work), signals)
     if profile == before:
         return {}
     prof.save(out.profile, profile)
@@ -132,7 +164,8 @@ def plan(out: OutputDir, only: list[str] | None, index: dict[str, Path]) -> tupl
             tpl = read_template(index[slug])
             ids = [str(i) for i in tpl.meta.get("inventory_ids") or []]
             docs.append(scope.Document(slug=slug, template=str(index[slug]), title=tpl.title,
-                                       document_type=tpl.meta.get("document_type") or "public", inventory_ids=ids))
+                                       document_type=tpl.meta.get("document_type") or "public",
+                                       inventory_ids=ids).flag_runtime(out.work))
             if selection is not None:
                 info.setdefault("not_in_scope", []).append(slug)
         return docs, info
@@ -189,6 +222,9 @@ def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = Fal
             "waiting": d.waiting,
             "legal_basis": tpl.meta.get("legal_basis", []),
             "template": str(tpl.path),
+            **({"runtime_template": True, "sources": [s.get("url") or s.get("reference")
+                                                      for s in tpl.meta.get("sources") or []],
+                "last_legal_check": str(tpl.meta.get("last_legal_check"))} if d.runtime_template else {}),
             "generated_on": today,
             "gaps": find_gaps(body),
         }
@@ -197,6 +233,8 @@ def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = Fal
             name = path.name.removesuffix(".j2")
             (out.root / name).write_text(text, encoding="utf-8")
             manifest[d.slug].setdefault("companions", []).append({"file": name, "gaps": find_gaps(text)})
+        if old.get(d.slug, {}).get("en"):  # the English version (translate.py); stale once the text changes
+            manifest[d.slug]["en"] = old[d.slug]["en"]
     removed = []
     for slug, d in old.items():
         if slug in manifest:
@@ -209,8 +247,11 @@ def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = Fal
 
 
 def _remove(out: OutputDir, entry: dict[str, Any], keep: dict[str, Any] | None) -> None:
+    rels = [entry.get("file"), entry.get("pdf"), *(c["file"] for c in entry.get("companions", []))]
+    if keep is None and entry.get("en"):  # the document is gone: so is its English version
+        rels += [entry["en"].get("file"), entry["en"].get("pdf")]
     kept = set() if keep is None else {keep.get("file"), keep.get("pdf"), *(c["file"] for c in keep.get("companions", []))}
-    for rel in (entry.get("file"), entry.get("pdf"), *(c["file"] for c in entry.get("companions", []))):
+    for rel in rels:
         if rel and rel not in kept:
             (out.root / rel).unlink(missing_ok=True)
 
@@ -223,6 +264,7 @@ def summary(result: dict[str, Any], info: dict[str, Any], derived: dict[str, Any
                    "inventory_ids": d["inventory_ids"], "gaps": len(d["gaps"]),
                    **({"companions": [c["file"] for c in d["companions"]]} if d.get("companions") else {}),
                    **({"needs_legal_review": d["needs_legal_review"]} if d["needs_legal_review"] else {}),
+                   **({"runtime_template": d["template"]} if d.get("runtime_template") else {}),
                    **({"waiting": d["waiting"]} if d["waiting"] else {})}
             for slug, d in docs.items()},
         "gaps_total": sum(len(d["gaps"]) for d in docs.values()),
@@ -236,6 +278,10 @@ def summary(result: dict[str, Any], info: dict[str, Any], derived: dict[str, Any
     if review:
         notes.append(f"NEEDS_LEGAL_REVIEW entries {', '.join(sorted(review))} were generated as drafts flagged "
                      "for a lawyer's review.")
+    runtime = [f"{slug} ({d['template']})" for slug, d in docs.items() if d.get("runtime_template")]
+    if runtime:
+        notes.append("Generated from run-time templates (not bundled; found and adapted at run time), so flagged "
+                     "NEEDS_LEGAL_REVIEW: " + ", ".join(runtime) + ".")
     waiting = info.get("waiting") or []
     if waiting:
         fields = sorted({f for w in waiting for f in w["missing_fields"]})
@@ -245,7 +291,9 @@ def summary(result: dict[str, Any], info: dict[str, Any], derived: dict[str, Any
     if info.get("no_template"):
         out["no_template"] = [{k: x[k] for k in ("id", "name", "inventory_ids")} for x in info["no_template"]]
         notes.append(f"{len(info['no_template'])} in-scope documents have no template yet: "
-                     + ", ".join(f"{x['id']} {x['name']}" for x in info["no_template"]) + ".")
+                     + ", ".join(f"{x['id']} {x['name']}" for x in info["no_template"])
+                     + ". Find and adapt one into legal/.lexora/templates/ (SKILL.md, \"Documents without a "
+                     "template\"), then re-run generate.py.")
     if info.get("not_in_scope"):
         out["not_in_scope"] = info["not_in_scope"]
         notes.append("Generated on request although the assessment does not select them: "
@@ -259,13 +307,22 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--only", help="comma-separated template slugs to (re)generate; others are kept")
     ap.add_argument("--out", help="output folder (default: ./legal)")
-    ap.add_argument("--lang", default="ro", choices=["ro"], help="English arrives with issue #13")
+    ap.add_argument("--lang", default="ro", choices=["ro", "en"],
+                    help="en: prepare the English translation jobs for the generated documents (translate.py)")
     args = ap.parse_args(argv)
     out = OutputDir.at(args.out).ensure()
+    if args.lang == "en":
+        import translate
+        return translate.main(["prepare", "--out", str(out.root), *(["--only", args.only] if args.only else [])])
     if not out.profile.exists():
         print(f"No profile at {out.profile}; run anaf.py first.", file=sys.stderr)
         return 1
     only = [s.strip() for s in args.only.split(",") if s.strip()] if args.only else None
+    try:
+        check_cached_templates(out)
+    except InvalidCachedTemplate as e:
+        print(str(e), file=sys.stderr)
+        return 1
     index = scope.template_index(out.work)
     try:
         docs, info = plan(out, only, index)
@@ -274,7 +331,13 @@ def main(argv: list[str] | None = None) -> int:
     except (NothingToGenerate, TemplateError) as e:
         print(str(e), file=sys.stderr)
         return 1
-    print(json.dumps(summary(result, info, derived), ensure_ascii=False, indent=2, default=str))
+    printed = summary(result, info, derived)
+    outdated = [s for s, v in i18n.versions(out, load_manifest(out)).items() if v["state"] in ("stale", "missing")]
+    if outdated:
+        printed["english_outdated"] = outdated
+        printed.setdefault("notes", []).append("The Romanian text changed for documents with an English version: "
+                                               f"{', '.join(outdated)}. Run generate.py --lang en to re-translate.")
+    print(json.dumps(printed, ensure_ascii=False, indent=2, default=str))
     return 0
 
 
