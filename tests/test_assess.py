@@ -137,13 +137,13 @@ def test_out_of_scope_statuses_are_never_produced(tmp_path):
     assert set(STATUSES).isdisjoint(OUT_OF_SCOPE)
 
 
-def test_assessment_does_not_choose_documents_to_generate(tmp_path):
-    """generate.py reads a top-level `generate` key; choosing the scope is issue #10's job."""
+def test_assessment_records_statuses_and_generate_selects_from_them(tmp_path):
+    """The assessment has no document list of its own: generate.py derives it (lexlib/scope.py, #10)."""
     out = shop(tmp_path)
     doc, _ = load(out)
     assert "generate" not in doc
     assert generate.main(["--out", str(out.root)]) == 0
-    assert set(json.loads((out.work / "generated.json").read_text())) == {"legal-notice"}
+    assert {"legal-notice", "terms-of-sale"} <= set(json.loads((out.work / "generated.json").read_text()))
 
 
 def test_assessment_is_deterministic(tmp_path):

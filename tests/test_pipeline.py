@@ -20,7 +20,7 @@ def run_pipeline(tmp_path):
     out = OutputDir.at(tmp_path / "legal").ensure()
     scan_code.main([str(ROOT / "fixtures" / "shop"), "--out", str(out.root)])
     anaf.store(out, anaf.parse(json.loads((DATA / "anaf_found.json").read_text()), 14399840))
-    assert generate.main(["--out", str(out.root)]) == 0
+    assert generate.main(["--out", str(out.root), "--only", "legal-notice"]) == 0
     assert render.main(["--out", str(out.root)]) == 0
     return out
 
