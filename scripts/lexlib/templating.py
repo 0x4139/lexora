@@ -7,6 +7,7 @@ recorded, so the compliance report can list every gap per document.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,13 @@ import yaml
 from jinja2 import ChainableUndefined, Environment, StrictUndefined  # noqa: F401
 
 GAP_PREFIX = "[DE COMPLETAT: "
+GAP_RE = re.compile(r"\[DE COMPLETAT: ([^\]]+)\]")
+
+
+def find_gaps(text: str) -> list[str]:
+    """Every distinct ``[DE COMPLETAT: …]`` marker in a rendered document, in order of appearance:
+    unknown fields (named by their dotted path) and the template's own literal markers alike."""
+    return list(dict.fromkeys(m.strip() for m in GAP_RE.findall(text)))
 
 
 @dataclass
@@ -69,6 +77,11 @@ class Renderer:
                 return Gap(name=f"{self._undefined_name}.{name}")
 
             __getitem__ = __getattr__
+
+            def _unknown_comparison(self, other: Any) -> bool:
+                return False  # `{% if returns.period_days >= 20 %}` with no answer: the condition fails
+
+            __lt__ = __le__ = __gt__ = __ge__ = _unknown_comparison
 
             def __str__(self) -> str:
                 gaps.append(self._undefined_name or "?")

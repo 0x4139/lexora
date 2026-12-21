@@ -2,32 +2,53 @@
 # requires-python = ">=3.11"
 # dependencies = ["jinja2>=3.1", "pyyaml>=6"]
 # ///
-"""Generate legal documents (Markdown) from the bundled templates and legal/profile.yaml.
+"""Generate legal documents (Markdown) from the templates, the assessment and legal/profile.yaml.
 
 Usage:
-    uv run scripts/generate.py [--only legal-notice,privacy-policy] [--out legal] [--lang ro]
+    uv run scripts/generate.py [--only privacy-policy,cookie-policy] [--out legal] [--lang ro]
 
-Unknown values are never invented: they render as ``[DE COMPLETAT: <field>]`` and are
-listed per document in legal/.lexora/generated.json for the compliance report.
+With no ``--only``, the documents come from legal/.lexora/assessment.json (see lexlib/scope.py):
+catalog entries in the MVP scope (``generate: true``) that are REQUIRED, CONDITIONAL, ALREADY_EXISTS
+or NEEDS_LEGAL_REVIEW (flagged), consolidated so each template is generated once and lists every
+inventory id it covers. NEEDS_VERIFICATION entries wait for answers; NOT_APPLICABLE ones are never
+generated; in-scope entries without a template are reported as ``no_template``. Documents generated
+earlier that are no longer in scope are removed. With ``--only``, just those documents are
+(re)generated and the others are kept, so a subset can be refreshed without re-scanning.
+
+Derived profile values (``signals.*``, ``consent.has_*``, ``transfers.outside_eea``) are recomputed
+first, as intake.py does, so a re-scan without a new intake can't leave stale values; values from
+the user or ANAF are never overwritten.
+
+Unknown values are never invented: they render as ``[DE COMPLETAT: <field>]`` and are listed per
+document in legal/.lexora/generated.json for the compliance report.
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
 from typing import Any
 
-from lexlib import TEMPLATES_DIR
+from jinja2 import TemplateError
+
+from lexlib import fields as reg
 from lexlib import profile as prof
+from lexlib import scope
 from lexlib import signals as sig
 from lexlib.paths import OutputDir
-from lexlib.templating import Renderer, read_template
+from lexlib.templating import Renderer, find_gaps, read_template
 from lexlib.text import slugify
 
-DEFAULT_DOCS = ["legal-notice"]  # until the assessment (#3) decides what applies
+INTERNAL_LABEL = "Document intern"
+
+
+class NothingToGenerate(Exception):
+    pass
 
 
 def build_context(profile: dict[str, Any], signals: list[dict[str, Any]]) -> dict[str, Any]:
@@ -40,50 +61,175 @@ def build_context(profile: dict[str, Any], signals: list[dict[str, Any]]) -> dic
     return ctx
 
 
-def select(out: OutputDir, only: list[str] | None) -> list[str]:
+def file_stem(meta: dict[str, Any], title: str) -> str:
+    """Romanian file name: front matter ``file_name`` if set, else the slug of the title without
+    any parenthetical ("Acord de prelucrare ... (clauze ...)" -> acord-de-prelucrare-...)."""
+    if meta.get("file_name"):
+        return slugify(str(meta["file_name"]))
+    return slugify(re.sub(r"\s*\([^)]*\)", "", title)) or slugify(title)
+
+
+def refresh_derived(out: OutputDir) -> dict[str, Any]:
+    """Recompute intake's derived values into the profile; returns the ones that changed."""
+    import intake  # the derivation logic lives with the interview
+
+    profile = prof.load(out.profile)
+    before = copy.deepcopy(profile)
+    signals = sig.load_all(out.work) if any(out.work.glob("signals.*.json")) else None
+    intake.apply_derivations(profile, reg.load_registry(), signals)
+    if profile == before:
+        return {}
+    prof.save(out.profile, profile)
+    prov_before = before.get(prof.PROVENANCE_KEY) or {}
+    prov_after = profile.get(prof.PROVENANCE_KEY) or {}
+    changed = {}
+    for path in sorted(set(prov_before) | set(prov_after)):
+        if "derived" not in (prov_before.get(path), prov_after.get(path)):
+            continue
+        old, new = prof.get_field(before, path), prof.get_field(profile, path)
+        if old != new or prof.has_field(before, path) != prof.has_field(profile, path):
+            changed[path] = new if prof.has_field(profile, path) else "(removed: its inputs are gone)"
+    return changed
+
+
+def plan(out: OutputDir, only: list[str] | None, index: dict[str, Path]) -> tuple[list[scope.Document], dict[str, Any]]:
+    """The documents to generate, and what the selection left out (for the output)."""
+    assessment = scope.load_assessment(out.work)
+    selection = scope.select(assessment, index, out.work) if assessment is not None else None
+    selected = {d.slug: d for d in selection.documents} if selection else {}
+    info: dict[str, Any] = {}
+    if selection is not None and not only:
+        info = {"waiting": selection.waiting, "no_template": selection.no_template}
     if only:
-        return only
-    assessment = out.work / "assessment.json"
-    if assessment.exists():
-        return json.loads(assessment.read_text(encoding="utf-8")).get("generate", DEFAULT_DOCS)
-    return DEFAULT_DOCS
+        unknown = [s for s in only if s not in index or index[s].suffix != ".md"]
+        if unknown:
+            available = sorted({read_template(p).slug for p in index.values() if p.suffix == ".md"})
+            raise NothingToGenerate(f"No template for {', '.join(unknown)}. Available: {', '.join(available)}")
+        docs = []
+        for slug in only:
+            if slug in selected:
+                docs.append(selected[slug])
+                continue
+            tpl = read_template(index[slug])
+            ids = [str(i) for i in tpl.meta.get("inventory_ids") or []]
+            docs.append(scope.Document(slug=slug, template=str(index[slug]), title=tpl.title,
+                                       document_type=tpl.meta.get("document_type") or "public", inventory_ids=ids))
+            if selection is not None:
+                info.setdefault("not_in_scope", []).append(slug)
+        return docs, info
+    if selection is not None:
+        return selection.documents, info
+    manifest = load_manifest(out)
+    if manifest:  # no assessment: regenerate what was generated before
+        return plan(out, list(manifest), index)[0], info
+    raise NothingToGenerate("No assessment at legal/.lexora/assessment.json: run assess.py first, "
+                            "or name the documents with --only.")
 
 
-def template_path(slug: str, out: OutputDir) -> Path:
-    for base in (out.work / "templates", TEMPLATES_DIR):  # project cache overrides bundled
-        p = base / f"{slug}.md"
-        if p.exists():
-            return p
-    raise FileNotFoundError(f"No template for '{slug}' in {out.work / 'templates'} or {TEMPLATES_DIR}")
+def load_manifest(out: OutputDir) -> dict[str, Any]:
+    path = out.work / "generated.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def generate(out: OutputDir, slugs: list[str]) -> dict[str, Any]:
+def generate(out: OutputDir, docs: list[scope.Document], replace_all: bool = False) -> dict[str, Any]:
+    """Render ``docs`` to legal/md/ and record them in legal/.lexora/generated.json.
+
+    ``replace_all``: the manifest becomes exactly ``docs``; documents no longer listed are removed
+    (their Markdown and PDF too). Otherwise other documents are kept as they are.
+    """
     profile = prof.load(out.profile)
     ctx = build_context(profile, sig.load_all(out.work))
     renderer = Renderer()
-    manifest_path = out.work / "generated.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
-    for slug in slugs:
-        tpl = read_template(template_path(slug, out))
-        body = renderer.render(tpl, ctx)
-        filename = slugify(tpl.title) + ".md"
-        (out.md / filename).write_text(body, encoding="utf-8")
-        manifest[slug] = {
+    old = load_manifest(out)
+    manifest = {} if replace_all else dict(old)
+    used = {d["file"] for s, d in manifest.items() if s not in {x.slug for x in docs}}
+    today = date.today().isoformat()
+    for d in docs:
+        tpl = read_template(Path(d.template))
+        try:
+            body = renderer.render(tpl, ctx)
+        except TemplateError as e:
+            raise TemplateError(f"template {d.slug} ({tpl.path}): {e}") from e
+        stem = file_stem(tpl.meta, tpl.title)
+        if f"md/{stem}.md" in used:
+            stem = f"{stem}-{d.slug}"
+        used.add(f"md/{stem}.md")
+        (out.md / f"{stem}.md").write_text(body, encoding="utf-8")
+        manifest[d.slug] = {
             "title": tpl.title,
-            "file": f"md/{filename}",
-            "inventory_ids": tpl.meta.get("inventory_ids", []),
+            "file": f"md/{stem}.md",
+            "pdf": f"{stem}.pdf",
+            "document_type": d.document_type,
+            "label": INTERNAL_LABEL if d.document_type == "internal" else None,
+            "inventory_ids": d.inventory_ids,
+            "statuses": d.statuses,
+            "needs_legal_review": d.needs_legal_review,
+            "waiting": d.waiting,
             "legal_basis": tpl.meta.get("legal_basis", []),
-            "document_type": tpl.meta.get("document_type", "public"),
             "template": str(tpl.path),
-            "gaps": renderer.unique_gaps(),
+            "generated_on": today,
+            "gaps": find_gaps(body),
         }
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {s: manifest[s] for s in slugs}
+    removed = []
+    for slug, d in old.items():
+        if slug in manifest:
+            if manifest[slug]["file"] != d["file"]:
+                _remove(out, d, keep=manifest[slug])
+            continue
+        removed.append(slug)
+        _remove(out, d, keep=None)
+    (out.work / "generated.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"documents": {d.slug: manifest[d.slug] for d in docs}, "removed": removed}
+
+
+def _remove(out: OutputDir, entry: dict[str, Any], keep: dict[str, Any] | None) -> None:
+    for rel in (entry.get("file"), entry.get("pdf")):
+        if rel and (keep is None or rel not in (keep.get("file"), keep.get("pdf"))):
+            (out.root / rel).unlink(missing_ok=True)
+
+
+def summary(result: dict[str, Any], info: dict[str, Any], derived: dict[str, Any]) -> dict[str, Any]:
+    docs = result["documents"]
+    out: dict[str, Any] = {
+        "generated": {
+            slug: {"title": d["title"], "file": d["file"], "pdf": d["pdf"], "document_type": d["document_type"],
+                   "inventory_ids": d["inventory_ids"], "gaps": len(d["gaps"]),
+                   **({"needs_legal_review": d["needs_legal_review"]} if d["needs_legal_review"] else {}),
+                   **({"waiting": d["waiting"]} if d["waiting"] else {})}
+            for slug, d in docs.items()},
+        "gaps_total": sum(len(d["gaps"]) for d in docs.values()),
+    }
+    if result["removed"]:
+        out["removed"] = result["removed"]
+    if derived:
+        out["derived"] = derived
+    notes = []
+    review = {i for d in docs.values() for i in d["needs_legal_review"]}
+    if review:
+        notes.append(f"NEEDS_LEGAL_REVIEW entries {', '.join(sorted(review))} were generated as drafts flagged "
+                     "for a lawyer's review.")
+    waiting = info.get("waiting") or []
+    if waiting:
+        fields = sorted({f for w in waiting for f in w["missing_fields"]})
+        notes.append(f"{len(waiting)} NEEDS_VERIFICATION entries are not generated until answered "
+                     f"(profile_set.py, then assess.py and generate.py): {', '.join(fields)}.")
+        out["waiting"] = [{k: w[k] for k in ("id", "name", "template")} for w in waiting]
+    if info.get("no_template"):
+        out["no_template"] = [{k: x[k] for k in ("id", "name", "inventory_ids")} for x in info["no_template"]]
+        notes.append(f"{len(info['no_template'])} in-scope documents have no template yet: "
+                     + ", ".join(f"{x['id']} {x['name']}" for x in info["no_template"]) + ".")
+    if info.get("not_in_scope"):
+        out["not_in_scope"] = info["not_in_scope"]
+        notes.append("Generated on request although the assessment does not select them: "
+                     + ", ".join(info["not_in_scope"]) + ".")
+    if notes:
+        out["notes"] = notes
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--only", help="comma-separated template slugs")
+    ap.add_argument("--only", help="comma-separated template slugs to (re)generate; others are kept")
     ap.add_argument("--out", help="output folder (default: ./legal)")
     ap.add_argument("--lang", default="ro", choices=["ro"], help="English arrives with issue #13")
     args = ap.parse_args(argv)
@@ -91,13 +237,16 @@ def main(argv: list[str] | None = None) -> int:
     if not out.profile.exists():
         print(f"No profile at {out.profile}; run anaf.py first.", file=sys.stderr)
         return 1
-    slugs = [s.strip() for s in args.only.split(",")] if args.only else select(out, None)
+    only = [s.strip() for s in args.only.split(",") if s.strip()] if args.only else None
+    index = scope.template_index(out.work)
     try:
-        result = generate(out, slugs)
-    except FileNotFoundError as e:
+        docs, info = plan(out, only, index)
+        derived = refresh_derived(out)
+        result = generate(out, docs, replace_all=only is None)
+    except (NothingToGenerate, TemplateError) as e:
         print(str(e), file=sys.stderr)
         return 1
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    print(json.dumps(summary(result, info, derived), ensure_ascii=False, indent=2, default=str))
     return 0
 
 
