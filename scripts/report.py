@@ -27,6 +27,7 @@ from weasyprint import CSS, HTML
 import render
 from lexlib import ASSETS_DIR
 from lexlib import fields as reg
+from lexlib import i18n
 from lexlib import profile as prof
 from lexlib import scope
 from lexlib.assessment import STATUSES, load_signal_docs
@@ -186,6 +187,28 @@ def gaps_section(out: OutputDir) -> str:
     return "\n".join(md) + "\n"
 
 
+def english_section(out: OutputDir) -> str:
+    """The English versions (translate.py, issue #13): which documents have one, and whether it is
+    current. Empty when no English version was ever made."""
+    manifest_path = out.work / "generated.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    state = i18n.versions(out, manifest)
+    if all(v["state"] == "none" for v in state.values()):
+        return ""
+    meaning = {"current": "current", "stale": "out of date — the Romanian text changed; re-translate",
+               "missing": "Markdown missing — re-translate", "none": "none"}
+    rows = [f"| {_cell(d['title'])} | {_cell((state[s]['entry'] or {}).get('title', '—'))} | "
+            f"{_cell((state[s]['entry'] or {}).get('pdf', '—'))} | {meaning[state[s]['state']]} |"
+            for s, d in render.bundle_order(manifest)]
+    current = sum(1 for v in state.values() if v["state"] == "current")
+    return "\n".join([
+        "## English versions", "",
+        f"{current} of the {len(manifest)} generated documents have a current English translation "
+        f"(PDFs next to the Romanian ones, bundled in `{i18n.BUNDLE}`). Each states that the Romanian version "
+        "prevails; `[DE COMPLETAT]` values are the same as in the Romanian document.", "",
+        "| Document | English title | English PDF | Status |", "|---|---|---|---|", *rows]) + "\n"
+
+
 def build_markdown(assessment: dict[str, Any], profile: dict[str, Any], out: OutputDir) -> str:
     company = profile.get("company") or {}
     sources = assessment.get("inputs", {}).get("signals", [])
@@ -235,6 +258,9 @@ def build_markdown(assessment: dict[str, Any], profile: dict[str, Any], out: Out
         md += [f'<h3 class="status {status}">{status} — {len(group)}</h3>', "",
                STATUS_MEANING[status], "", entries_table(group), ""]
     md += ["", website_checks_section(out), "", gaps_section(out)]
+    english = english_section(out)
+    if english:
+        md += ["", english]
     return "\n".join(md) + "\n"
 
 
