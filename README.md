@@ -19,7 +19,7 @@
 </p>
 
 > [!NOTE]
-> **Status: MVP in development.** This README describes the target behaviour from the [spec](spec/spec-design-lexora-mvp.md). The 23 Romanian templates are done ([`templates/`](templates/)); the scanner, crawler and generator are being built — follow the [MVP epic](https://github.com/0x4139/lexora/issues/1).
+> **Status: MVP in development.** This README describes the target behaviour from the [spec](spec/spec-design-lexora-mvp.md). The 25 Romanian templates are done ([`templates/`](templates/)); the scanner, crawler and generator are being built — follow the [MVP epic](https://github.com/0x4139/lexora/issues/1).
 
 > [!WARNING]
 > Lexora produces **drafts for review by a qualified lawyer**, not legal advice. Every uncertain conclusion is flagged `NEEDS_LEGAL_REVIEW` and every unknown value is left as a visible `[DE COMPLETAT: …]` marker — nothing is invented.
