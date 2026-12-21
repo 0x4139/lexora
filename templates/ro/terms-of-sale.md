@@ -35,6 +35,8 @@ sources:
   - url: https://intercom.help/SellaviRO/ro/articles/12276458-pagina-termeni-și-condiții-șablon
     retrieved: 2026-12-21
     used_for: structura unui șablon românesc de T&C pentru magazine online (pașii tehnici de încheiere a contractului, clauze speciale pentru consumatori, plăți cu cardul)
+  - reference: "Private lawyer-drafted reference documents supplied by the project owner (October–November 2026)"
+    used_for: "formularea informării privind verificarea recenziilor și a interdicției recenziilor false"
 last_legal_check: 2026-12-21
 ---
 
@@ -99,7 +101,7 @@ Pentru conținutul digital, pagina Produsului indică, după caz, funcționalita
 {% endif %}
 Acolo unde producătorul ne pune la dispoziție astfel de informații, pagina Produsului indică, de asemenea: punctajul posibilității de reparare; disponibilitatea, costul estimat și procedura de comandare a pieselor de schimb; disponibilitatea instrucțiunilor de reparare și întreținere și eventualele restricții de reparare; pentru bunurile cu elemente digitale și pentru conținutul digital, perioada minimă în care sunt furnizate actualizări de software.
 {% if signals.reviews %}
-**Recenzii.** Pe Site sunt publicate recenzii ale clienților. [DE COMPLETAT: dacă și cum verifică Vânzătorul că recenziile provin de la consumatori care au utilizat sau au achiziționat efectiv Produsul - de exemplu, „Publicăm doar recenzii transmise de clienți care au cumpărat Produsul de pe Site, pe baza unei invitații trimise după livrare.”] Informarea privind modul de verificare a recenziilor este obligatorie potrivit art. 7 alin. (6) din Legea nr. 363/2007.
+**Recenzii.** Pe Site sunt publicate recenzii ale clienților și oferim acces la toate recenziile privind Produsele, atât pozitive, cât și negative. {% if reviews.verified %}Publicăm numai recenzii provenite de la consumatori care au utilizat sau au achiziționat efectiv Produsul, pe care le verificăm astfel: {% elif reviews.verified is defined %}Nu verificăm individual dacă fiecare autor a utilizat sau a achiziționat efectiv Produsul, însă luăm următoarele măsuri pentru a limita recenziile neautentice: {% else %}[DE COMPLETAT: reviews.verified — dacă Vânzătorul verifică faptul că recenziile provin de la consumatori care au utilizat sau au achiziționat efectiv Produsul] Măsurile luate sunt: {% endif %}{% if reviews.verification_measures %}{% for m in reviews.verification_measures %}{{ m }}{% if not loop.last %}; {% endif %}{% endfor %}.{% else %}[DE COMPLETAT: reviews.verification_measures — de exemplu, „publicăm doar recenzii transmise de clienți care au cumpărat Produsul de pe Site, pe baza unei invitații trimise după livrare”].{% endif %} Informarea privind modul de verificare a recenziilor este obligatorie potrivit art. 7 alin. (6) din Legea nr. 363/2007. Nu publicăm și nu comandăm recenzii false și nu eliminăm recenziile pentru simplul motiv că sunt negative (Anexa nr. 1 pct. 26 și 27 din Legea nr. 363/2007).{% if reviews.incentives %} Unele recenzii sunt transmise în urma unei invitații însoțite de un avantaj ({{ reviews.incentives }}), acordat indiferent de caracterul pozitiv sau negativ al recenziei; aceste recenzii sunt marcate ca atare.{% endif %}{% if links.review_policy %} Regulile complete sunt descrise în [Politica de recenzii și moderare]({{ links.review_policy }}).{% endif %}
 {% endif %}
 ## Prețuri și taxe
 
@@ -192,7 +194,7 @@ Detalii suplimentare se regăsesc în Politica de livrare publicată pe Site.
 {% endif %}{% if business.b2c %}
 ## Dreptul de retragere
 
-În calitate de Consumator, aveți dreptul de a vă retrage din Contract, fără a preciza motivele, în termen de {{ returns.period_days }}{% if returns.period_days >= 20 %} de{% endif %} zile{% if business.sells_goods %} de la ziua în care dumneavoastră sau o terță persoană indicată de dumneavoastră, alta decât transportatorul, intrați în posesia fizică a bunurilor{% endif %}{% if business.sells_digital %}{% if business.sells_goods %} sau, pentru conținutul digital care nu este livrat pe un suport material,{% endif %} de la data încheierii Contractului{% endif %}.
+În calitate de Consumator, aveți dreptul de a vă retrage din Contract, fără a preciza motivele, în termen de {{ returns.period_days }}{% if returns.period_days | default(14) >= 20 %} de{% endif %} zile{% if business.sells_goods %} de la ziua în care dumneavoastră sau o terță persoană indicată de dumneavoastră, alta decât transportatorul, intrați în posesia fizică a bunurilor{% endif %}{% if business.sells_digital %}{% if business.sells_goods %} sau, pentru conținutul digital care nu este livrat pe un suport material,{% endif %} de la data încheierii Contractului{% endif %}.
 
 Vă puteți exercita dreptul de retragere: (a) online, prin funcția „Retrageți-vă din contract aici”, disponibilă la {{ returns.withdrawal_url }}, urmată de apăsarea butonului „Confirmați retragerea”, caz în care vă transmitem, fără întârzieri nejustificate, o confirmare de primire pe e-mail, cu conținutul retragerii și data și ora transmiterii acesteia; (b) prin formularul standard de retragere; sau (c) prin orice altă declarație neechivocă transmisă prin poștă la {{ contact.address | default(company.address) }} ori prin e-mail la {{ contact.complaints_email | default(contact.email) }}.
 

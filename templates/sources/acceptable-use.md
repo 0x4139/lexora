@@ -48,3 +48,7 @@ Inventory: 009 Acceptable Use Policy, 095 Content Moderation Policy, 096 Notice 
 ## Placeholders used
 
 `company.legal_name`, `company.cui`, `site.*`, `contact.email`, `business.ai_features`, `signals.ugc`, `doc.*`; new: `contact.abuse_email`, `service.name`, `service.report_url`, `service.automated_moderation`, `service.usage_limits[]` (`.resource`, `.limit`), `links.vulnerability_disclosure`, `links.terms`.
+
+## Reference drafts comparison
+
+A private lawyer-drafted SaaS terms document (November 2026) with an acceptable-use section was compared. Adopted, generalised: the ban on fake or paid reviews (now tied to Legea 363/2007 Anexa 1 pct. 26-27), the ban on collecting special-category data, full card data or passwords through customer forms unless agreed in writing, the ban on disproportionate resource use, and a fuller rule for commercial e-mail (identified sender, valid reply address, working unsubscribe link, prompt handling of opt-outs; Legea 365/2002 art. 6 alin. (1)). Not adopted: card-scheme prohibited-goods lists and a blanket pornography ban (business choices, not legal requirements).
